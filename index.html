@@ -488,6 +488,9 @@ html.xon,html.xon body{overflow:hidden}
 #xres2{position:absolute;inset:0;background:rgba(5,6,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}#xres2[hidden]{display:none}#xres2 img{max-width:90%;max-height:78%;object-fit:contain;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.6)}#xres2 p{display:flex;gap:8px;align-items:center;font-size:20px;font-weight:700;margin:0;color:#6ee7b7}
 .xbot{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 14px 16px;background:rgba(255,255,255,.06)}.xbot .chips{justify-content:center;margin:0}.xbot small{color:#cbd5e1;text-align:center}
 .xgo{font-size:20px!important;padding:14px 40px!important;min-height:58px!important;border-radius:99px!important;margin:0!important}
+.xvid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.xwifi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,10,.88);overflow:auto}.xwifi[hidden]{display:none}
+.xwc{background:#fff;color:#111;border-radius:18px;padding:18px 20px;max-width:520px;width:100%;text-align:center}.xwc h3{margin:0 0 10px;display:flex;gap:8px;align-items:center;justify-content:center}.xwc ol{text-align:left;font-size:14px;line-height:1.5;padding-left:20px}.xwq{display:flex;justify-content:center;margin:6px 0}.xwq img,.xwq canvas{width:220px;height:220px}
 @media(max-width:700px){.xtop button span{display:none}}
 </style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -2067,7 +2070,7 @@ async function init(){
   const m=location.hash.match(/^#g=([0-9a-f]+)\.(\w+)$/i);
   if(m){await kvSet('sync',{gid:m[1],tok:m[2]});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   S=await kvGet('sync')||{};$('#gts').innerHTML=thsw();route()}
-function route(){if($('#xcam'))camClose();clearInterval(timer);if(TW){TW.terminate();TW=null}applyBG(null);stopCam();app.className='';app.onclick=app.oninput=null;const adm=location.hash==='#admin';$('#gts').hidden=adm;adm?admin():guestHome()}
+function route(){if($('#xcam'))camClose();rcStop();clearInterval(timer);if(TW){TW.terminate();TW=null}applyBG(null);stopCam();app.className='';app.onclick=app.oninput=null;const rc=location.hash.match(/^#rc=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(rc){$('#gts').hidden=true;return rcPage(rc[1],rc[2],rc[3])}const adm=location.hash==='#admin';$('#gts').hidden=adm;adm?admin():guestHome()}
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function')tick()});
 
@@ -2297,8 +2300,8 @@ async function events(){const ps=await pAll(),pc=g=>ps.filter(p=>p.status==='pen
   <p class=m style="margin-top:0">Cada evento tem seu próprio <b>link/QR Code</b>, modelo, molduras e limite de fotos. <b>Todos funcionam ao mesmo tempo</b>: as fotos de todos chegam na Fila deste painel, marcadas com o nome do evento. Abaixo você escolhe qual evento está <b>editando</b>.</p>
   <div class=evl>${EVS.map(e=>{const on=e.gid===S.gid,n=pc(e.gid);return `<div class="evi ${on?'on':''}"><div class=evh><b>${esc(e.name)}</b>${on?'<span class="ok tag"><i class=dot></i>editando</span>':''}${n?`<span class="tag warn">${n} aguardando</span>`:''}</div>
     <small class=m>${e.err?'Sem conexão com este evento':'Recebendo fotos'} · Gist ${esc(e.gid.slice(0,8))}…</small>
-    <div class=qb>${on?`<button data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}QR Code</button>`:`<button class=pri data-a=evu data-k="${e.gid}">${ico('check')}Editar este evento</button>`}<button data-a=camo data-k="${e.gid}" title="Fotografar com a câmera ligada no cabo deste computador">${ico('camera')}Câmera</button><button data-a=evl data-k="${e.gid}">${ico('conn')}Copiar link</button><button class="ic btn-del" title="Remover da lista" aria-label="Remover" data-a=evr data-k="${e.gid}">${ico('trash')}</button></div></div>`}).join('')||'<p class=m>Nenhum evento ainda. Informe o token em Conexão e QR Code e crie seu primeiro evento.</p>'}</div></div>`}
-const TABS=[['home','Visão geral','Painel'],['events','Meus eventos','Eventos'],['design','Modelos e molduras','Molduras'],['rules','Regras de uso','Regras'],['queue','Fila de impressão','Fila'],['cam','Câmera do evento (cabo)','Câmera'],['prn','Tamanhos de impressão','Impressão'],['f34','Fotos 3x4','3x4'],['guests','Convidados','Convidados'],['bg','Plano de fundo','Fundo'],['conn','Conexão e QR Code','Conexão']];
+    <div class=qb>${on?`<button data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}QR Code</button>`:`<button class=pri data-a=evu data-k="${e.gid}">${ico('check')}Editar este evento</button>`}<button data-a=camo data-k="${e.gid}" title="Fotografar com a câmera deste aparelho, do cabo ou Wi-Fi">${ico('camera')}Câmera</button><button data-a=evl data-k="${e.gid}">${ico('conn')}Copiar link</button><button class="ic btn-del" title="Remover da lista" aria-label="Remover" data-a=evr data-k="${e.gid}">${ico('trash')}</button></div></div>`}).join('')||'<p class=m>Nenhum evento ainda. Informe o token em Conexão e QR Code e crie seu primeiro evento.</p>'}</div></div>`}
+const TABS=[['home','Visão geral','Painel'],['events','Meus eventos','Eventos'],['design','Modelos e molduras','Molduras'],['rules','Regras de uso','Regras'],['queue','Fila de impressão','Fila'],['cam','Câmera do evento','Câmera'],['prn','Tamanhos de impressão','Impressão'],['f34','Fotos 3x4','3x4'],['guests','Convidados','Convidados'],['bg','Plano de fundo','Fundo'],['conn','Conexão e QR Code','Conexão']];
 /* ---------- ícones vetoriais (SVG, traço 2px) ---------- */
 const ICONS={
 cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -2394,7 +2397,7 @@ async function home(){
   const ok=(b,t,w)=>`<li><i class="dot ${b?'':'w'}"></i>${b?t:w}</li>`;
   return `${pen?`<div class='card alert'><div class=al><span class=ai>${ico('bell')}</span><div><b>${pen} foto(s) aguardando liberação</b><br><span class=m>Revise e escolha quais imprimir.</span></div></div><button class=pri data-a=gq>${ico('print')}Revisar e imprimir</button></div>`:''}<div class=stats>${[['Aguardando',pen,'clock','#f59e0b'],['Impressas',ps.length-pen,'print','#10b981'],['Fotos tiradas',ks.length,'camera','#6366f1'],['Convidados',gs,'users','#ec4899']].map(([a,b,c,d])=>`<div class="card st"><i style="background:${d}22;color:${d}">${ico(c)}</i><div><b>${b}</b><small class=m>${a}</small></div></div>`).join('')}</div>
   <div class=g21><div class=card><h2>Últimas fotos</h2><div class=thumbs>${ps.sort((a,b)=>b.ts-a.ts).slice(0,12).map(p=>`<img src="${p.img}" title="${esc(nm(p.guest))} · ${new Date(p.at||p.ts).toLocaleString('pt-BR')}${p.addr?' · '+esc(p.addr):''}">`).join('')||'<p class=m>Nenhuma foto ainda.</p>'}</div></div>
-  <div><div class=card><h2>Evento atual</h2><img class=evp src="${HP}"><p><b>${esc(cfg.event)}</b><br><span class=m>${tp?tp.n:'Personalizado'} · ${PRT()?cfg.max+' foto(s) por convidado':'sem limite'}<br>${PRT()?'Impressão ligada':'Impressão desligada'} · ${DLD()?'Download ligado':'Download desligado'}</span></p><button class=pri data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}Ver QR Code</button><button data-a=camo data-k="${S.gid||''}" ${S.gid?'':'disabled'}>${ico('camera')}Abrir câmera (cabo)</button></div>
+  <div><div class=card><h2>Evento atual</h2><img class=evp src="${HP}"><p><b>${esc(cfg.event)}</b><br><span class=m>${tp?tp.n:'Personalizado'} · ${PRT()?cfg.max+' foto(s) por convidado':'sem limite'}<br>${PRT()?'Impressão ligada':'Impressão desligada'} · ${DLD()?'Download ligado':'Download desligado'}</span></p><button class=pri data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}Ver QR Code</button><button data-a=camo data-k="${S.gid||''}" ${S.gid?'':'disabled'}>${ico('camera')}Abrir câmera</button></div>
   <div class=card><h2>Status do sistema</h2><ul class=stl>${ok(S.gid,'Sincronização conectada','Sincronização não configurada')}${ok(!AUTO,'Impressão com aprovação manual','Impressão automática ativa (sem aprovação)')}${ok(!dirt,'Alterações publicadas','Há alterações não publicadas')}${'Notification' in window?ok(Notification.permission==='granted','Notificações do navegador ativas','Notificações do navegador desligadas <button class=sm data-a=notif>'+ico('bell')+'Ativar</button>'):''}</ul></div></div></div>`}
 
 async function design(){
@@ -2939,91 +2942,116 @@ async function tick(){
   busy=0}
 
 
-/* ---------- CÂMERA LOCAL (cabo USB) POR EVENTO ----------
-   Roda no computador do painel (#admin). Usa qualquer câmera que o sistema reconheça pelo cabo:
-   webcam USB, câmera profissional pelo app "webcam" do fabricante ou placa de captura HDMI→USB.
-   A foto é montada com a moldura do evento, entra direto na Fila deste computador e (se ligado) já vai para a impressora.
-   Nada passa pela internet: a configuração do evento fica guardada neste computador (IndexedDB, chave evc:<gist>). */
-const XRES={'720':[1280,720],'1080':[1920,1080],'4k':[3840,2160]};
-let XC={dev:'',mir:true,rot:0,res:'1080',auto:true,fmt:''},XS=null,XV=null,XE=null,XFR=null,XRAF=0,XBUSY=0,XRT=null,XGID='';
+/* ---------- CÂMERA DO EVENTO (cabo USB, câmera do próprio iPad ou câmera Wi-Fi) ----------
+   Roda no aparelho do painel (#admin): computador ou iPad.
+   · Cabo/embutida: qualquer câmera que o sistema reconheça (webcam USB, câmera profissional pelo app de webcam,
+     placa de captura HDMI→USB, câmeras frontal/traseira do iPad e câmeras USB-C no iPad).
+   · Wi-Fi: um celular/tablet vira câmera sem fio. Ele abre o link/QR, e a imagem vem pela rede Wi-Fi direto (WebRTC).
+     A internet só é usada alguns segundos para parear (troca de convite pelo Gist do evento).
+   A foto é montada com a moldura do evento, entra na Fila deste aparelho e (se ligado) já vai para a impressora.
+   A configuração do evento fica guardada neste aparelho (IndexedDB, chave evc:<gist>) para funcionar sem internet. */
+const XRES={'720':[1280,720],'1080':[1920,1080],'4k':[3840,2160]},ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+let XC={dev:'',mir:true,rot:0,res:'1080',auto:true,fmt:'',wsid:''},XS=null,XV=null,XE=null,XFR=null,XRAF=0,XBUSY=0,XRT=null,XGID='',XGEN=0,WP=null,WDC=null,WIMG={};
 const xSave=()=>kvSet('xcam',{...XC});
 async function fetchEv(gid){const g=await gh('GET','/'+gid),f=g.files,c={...DEF,...JSON.parse(f['config.json']?await txt(f['config.json']):'{}')},fr={};
   for(const k of[...FK,'bg','logo','vbg']){const ff=f['frame-'+k+'.txt'];if(ff){const u=await txt(ff);if(u.startsWith('data:'))fr[k]=u}}
   let bgg=null;if(c.bgG&&f['bg.txt'])try{bgg=JSON.parse(await txt(f['bg.txt']))}catch(e){}
   const E={cfg:c,fr,bgg,at:Date.now()};try{await kvSet('evc:'+gid,E)}catch(e){}return{E,g}}
-/* configuração do evento: da internet quando der; senão, a última guardada neste computador */
+/* configuração do evento: da internet quando der; senão, a última guardada neste aparelho */
 async function evData(gid){try{return(await fetchEv(gid)).E}catch(e){const E=await kvGet('evc:'+gid);if(E)return{...E,off:1};throw e}}
 async function evFrames(E){const o={};for(const k of[...FK,'bg','logo','vbg'])o[k]=E.fr&&E.fr[k]?await loadImg(E.fr[k]):null;return o}
 /* deixa todos os eventos prontos para usar sem internet (baixa um por vez, em segundo plano) */
 let XPF=0;async function evPrefetch(){if(XPF||!S.tok)return;XPF=1;for(const e of EVS){try{await fetchEv(e.gid)}catch(er){}await sleep(1500)}XPF=0}
 /* monta a foto com o modelo de OUTRO evento sem mexer no evento que está sendo editado (troca síncrona e devolve) */
 function composeFor(E,FRx,f,shots){const o=[cfg,FR];cfg=E.cfg;FR=FRx;try{return compose(f,shots,E.cfg)}finally{cfg=o[0];FR=o[1]}}
-const isBuiltIn=l=>/integrat|integrad|built.?in|facetime|interna|front|frontal|rear|traseira/i.test(l||'');
+const isFront=l=>/front|frontal|facetime|truedepth|user/i.test(l||''),isBack=l=>/back|rear|traseira|environment|ultra|wide|tele|dual|triple/i.test(l||''),
+  isBuiltIn=l=>isFront(l)||isBack(l)||/integrat|integrad|built.?in|interna/i.test(l||'');
+const iceDone=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,4000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});
 async function xDevices(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){return[]}}
-function xStop(){cancelAnimationFrame(XRAF);XRAF=0;clearTimeout(XRT);if(XS)XS.getTracks().forEach(t=>t.stop());XS=null}
-async function xStart(){xStop();const st=$('#xst');if(st){st.className='xst';st.textContent='Abrindo câmera…'}
-  const[w,h]=XRES[XC.res]||XRES['1080'],v={width:{ideal:w},height:{ideal:h}};if(XC.dev)v.deviceId={exact:XC.dev};
-  try{XS=await navigator.mediaDevices.getUserMedia({video:v,audio:false})}
-  catch(e){if(XC.dev){try{delete v.deviceId;XS=await navigator.mediaDevices.getUserMedia({video:v,audio:false})}catch(e2){}}
-    if(!XS){if(st){st.className='xst err';st.textContent='Não encontrei a câmera. Confira o cabo e se outro programa não está usando a câmera. Tentando de novo…'}XRT=setTimeout(()=>{if($('#xcam'))xStart()},2500);return}}
+const xMsg=(t,c)=>{const st=$('#xst');if(st){st.className='xst'+(c?' '+c:'');st.textContent=t}};
+function xStop(){XGEN++;cancelAnimationFrame(XRAF);XRAF=0;clearTimeout(XRT);if(XS)XS.getTracks().forEach(t=>t.stop());XS=null;if(XV)XV.srcObject=null;
+  if(WP){try{WP.close()}catch(e){}WP=null}WDC=null;const w=$('#xwifi');if(w)w.hidden=true}
+async function xStart(){xStop();if(XC.dev==='wifi')return wHost();const gen=XGEN;xMsg('Abrindo câmera…');
+  const[w,h]=XRES[XC.res]||XRES['1080'],v={width:{ideal:w},height:{ideal:h}};if(XC.dev)v.deviceId={exact:XC.dev};else v.facingMode={ideal:'user'};
+  let s0=null;try{s0=await navigator.mediaDevices.getUserMedia({video:v,audio:false})}
+  catch(e){if(XC.dev){try{delete v.deviceId;s0=await navigator.mediaDevices.getUserMedia({video:v,audio:false})}catch(e2){}}
+    if(!s0){if(gen!==XGEN)return;xMsg('Não encontrei a câmera. Confira o cabo, a permissão da câmera e se outro app não está usando. Tentando de novo…','err');XRT=setTimeout(()=>{if($('#xcam')&&gen===XGEN)xStart()},2500);return}}
+  if(gen!==XGEN){s0.getTracks().forEach(t=>t.stop());return}XS=s0;
   const tr=XS.getVideoTracks()[0],s=tr.getSettings?tr.getSettings():{};
-  /* primeira vez: prefere uma câmera externa em vez da embutida do notebook */
-  const ds=await xDevices();if(!XC.dev&&ds.length>1){const ext=ds.find(d=>d.label&&!isBuiltIn(d.label));if(ext&&ext.deviceId!==s.deviceId){XC.dev=ext.deviceId;xSave();return xStart()}}
+  /* primeira vez: câmera externa (cabo) se houver; senão a frontal do iPad/notebook */
+  const ds=await xDevices();if(!XC.dev&&ds.length>1){const ext=ds.find(d=>d.label&&!isBuiltIn(d.label))||ds.find(d=>isFront(d.label));if(ext&&ext.deviceId!==s.deviceId){XC.dev=ext.deviceId;xMirFor(ext.label);xSave();return xStart()}}
   if(s.deviceId&&XC.dev!==s.deviceId){XC.dev=s.deviceId;xSave()}
-  tr.onended=()=>{if(!$('#xcam'))return;const st=$('#xst');if(st){st.className='xst err';st.textContent='Câmera desconectada. Reconecte o cabo: volto a abrir sozinho.'}XRT=setTimeout(xStart,2000)};
-  XV.srcObject=XS;try{await XV.play()}catch(e){}xFill(ds);
-  if(st){st.className='xst ok';st.textContent=(tr.label||'Câmera')+' · '+(s.width||XV.videoWidth)+'×'+(s.height||XV.videoHeight)}xLoop()}
-function xFill(ds){const sel=$('#xdev');if(!sel)return;sel.innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===XC.dev?'selected':''}>${esc(d.label||'Câmera '+(i+1))}</option>`).join('')||'<option>Nenhuma câmera</option>'}
-/* desenha o vídeo girado/espelhado. full=true: resolução cheia (foto); senão, cabe na prévia */
-function xDraw(c,full){const vw=XV.videoWidth,vh=XV.videoHeight;if(!vw)return false;const r=((+XC.rot%360)+360)%360,sw=r%180?vh:vw,sh=r%180?vw:vh;
+  tr.onended=()=>{if(!$('#xcam')||gen!==XGEN)return;xMsg('Câmera desconectada. Reconecte o cabo: volto a abrir sozinho.','err');XRT=setTimeout(xStart,2000)};
+  XV.srcObject=XS;try{await XV.play()}catch(e){}xFill(ds);xMsg((tr.label||'Câmera')+' · '+(s.width||XV.videoWidth)+'×'+(s.height||XV.videoHeight),'ok');xLoop()}
+/* frontal = espelhada; traseira = normal; câmera externa mantém a escolha */
+function xMirFor(l){if(isFront(l))XC.mir=true;else if(isBack(l))XC.mir=false;const m=$('#xmir');if(m)m.checked=XC.mir}
+function xFill(ds){const sel=$('#xdev');if(!sel)return;
+  sel.innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===XC.dev?'selected':''}>${esc(d.label||'Câmera '+(i+1))}</option>`).join('')+`<option value=wifi ${XC.dev==='wifi'?'selected':''}>Celular/tablet via Wi-Fi</option>`;
+  const fl=$('#xflip');if(fl)fl.hidden=ds.length<2&&XC.dev!=='wifi'}
+/* desenha a imagem (vídeo ou foto recebida) girada/espelhada. full=true: resolução cheia (foto); senão, cabe na prévia */
+function xDraw(c,full,src){src=src||XV;const vw=src.videoWidth||src.naturalWidth||src.width,vh=src.videoHeight||src.naturalHeight||src.height;if(!vw)return false;
+  const r=((+XC.rot%360)+360)%360,sw=r%180?vh:vw,sh=r%180?vw:vh;
   if(full){c.width=sw;c.height=sh}else{const R=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(R.width*dpr),H=Math.round(R.height*dpr);if(c.width!==W||c.height!==H){c.width=W;c.height=H}}
   const x=c.getContext('2d'),k=full?1:Math.min(c.width/sw,c.height/sh),dw=sw*k,dh=sh*k;x.setTransform(1,0,0,1,0,0);if(!full){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height)}
-  x.save();x.translate(full?sw/2:c.width/2,full?sh/2:c.height/2);if(XC.mir)x.scale(-1,1);x.rotate(r*Math.PI/180);x.drawImage(XV,-vw*k/2,-vh*k/2,vw*k,vh*k);x.restore();
+  x.save();x.translate(full?sw/2:c.width/2,full?sh/2:c.height/2);if(XC.mir)x.scale(-1,1);x.rotate(r*Math.PI/180);x.drawImage(src,-vw*k/2,-vh*k/2,vw*k,vh*k);x.restore();
   if(!full&&XE){const F=FMT[XC.fmt],b=F&&F.B[0];if(b){const a=b[2]/b[3];let gw=dw,gh=dw/a;if(gh>dh){gh=dh;gw=dh*a}const gx=(c.width-gw)/2,gy=(c.height-gh)/2;
     x.fillStyle='rgba(0,0,0,.5)';x.fillRect((c.width-dw)/2,(c.height-dh)/2,dw,gy-(c.height-dh)/2);x.fillRect((c.width-dw)/2,gy+gh,dw,(c.height+dh)/2-gy-gh);x.fillRect((c.width-dw)/2,gy,gx-(c.width-dw)/2,gh);x.fillRect(gx+gw,gy,(c.width+dw)/2-gx-gw,gh);
     x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;x.strokeRect(gx,gy,gw,gh)}}
   return true}
-function xLoop(){const c=$('#xpv');if(!c||!XS)return;xDraw(c,false);XRAF=requestAnimationFrame(xLoop)}
+function xLoop(){cancelAnimationFrame(XRAF);const c=$('#xpv');if(!c||!XS)return;xDraw(c,false);XRAF=requestAnimationFrame(xLoop)}
 function xUI(){const o=$('#xcam');if(!o||!XE)return;const fs=FK.filter(k=>XE.cfg[k]);if(!fs.includes(XC.fmt))XC.fmt=fs[0]||'pola';
   o.querySelector('#xfm').innerHTML=fs.map(k=>`<button class="chip ${k===XC.fmt?'on':''}" data-x=fmt data-k=${k}>${ico(FMT[k].ic)}${esc(FMT[k].n)}${FMT[k].B.length>1?' · '+FMT[k].B.length+' poses':''}</button>`).join('');
   o.querySelector('#xmir').checked=XC.mir;o.querySelector('#xauto').checked=XC.auto;o.querySelector('#xrot').value=XC.rot;o.querySelector('#xres').value=XC.res}
-async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert('Este navegador não dá acesso à câmera. Use o Google Chrome ou o Microsoft Edge.');
-  XC={...XC,...((await kvGet('xcam'))||{})};XGID=gid;
+async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert(IOS?'Abra a cabine pelo Safari (endereço https) para usar a câmera.':'Este navegador não dá acesso à câmera. Use o Google Chrome ou o Microsoft Edge.');
+  XC={...XC,...((await kvGet('xcam'))||{})};if(!XC.wsid){XC.wsid=Math.random().toString(36).slice(2,10);xSave()}XGID=gid;
   const o=document.createElement('div');o.id='xcam';o.className='xcam';
-  o.innerHTML=`<div class=xtop><b id=xev>Carregando evento…</b><span id=xst class=xst></span><span class=xsp></span><button data-x=cfg title="Ajustes da câmera">${ico('rules')}<span>Ajustes</span></button><button data-x=fs title="Tela cheia">${ico('prn')}<span>Tela cheia</span></button><button data-x=close class=btn-del title="Fechar (Esc)">${ico('x')}<span>Fechar</span></button></div>
+  o.innerHTML=`<div class=xtop><b id=xev>Carregando evento…</b><span id=xst class=xst></span><span class=xsp></span><button id=xflip data-x=flip title="Trocar câmera" hidden>${ico('flip')}<span>Trocar</span></button><button data-x=cfg title="Ajustes da câmera">${ico('rules')}<span>Ajustes</span></button><button data-x=fs title="Tela cheia">${ico('prn')}<span>Tela cheia</span></button><button data-x=close class=btn-del title="Fechar (Esc)">${ico('x')}<span>Fechar</span></button></div>
   <div class=xset hidden><label>Câmera<select id=xdev></select></label><label>Resolução<select id=xres><option value=720>HD 1280×720</option><option value=1080>Full HD 1920×1080</option><option value=4k>4K 3840×2160</option></select></label><label>Girar<select id=xrot><option value=0>Sem giro</option><option value=90>90° (câmera em pé)</option><option value=180>180°</option><option value=270>270°</option></select></label><label class=ck><input type=checkbox id=xmir> Espelhar (efeito espelho)</label><label class=ck><input type=checkbox id=xauto> Imprimir automaticamente ao fotografar</label><button data-x=rescan>${ico('reset')}Procurar câmeras</button></div>
-  <div class=xstage><canvas id=xpv></canvas><div id=xcd></div><div id=xfl></div><div id=xres2 hidden></div></div>
-  <div class=xbot><div id=xfm class=chips></div><button class="pri xgo" data-x=go>${ico('camera')}Fotografar</button><small class=m>Toque no botão ou aperte <b>Espaço</b>/<b>Enter</b> (funciona com botão USB e controle de apresentação).</small></div>`;
-  document.body.appendChild(o);document.documentElement.classList.add('xon');XV=document.createElement('video');XV.muted=true;XV.playsInline=true;
+  <div class=xstage><canvas id=xpv></canvas><div id=xcd></div><div id=xfl></div><div id=xwifi class=xwifi hidden></div><div id=xres2 hidden></div></div>
+  <div class=xbot><div id=xfm class=chips></div><button class="pri xgo" data-x=go>${ico('camera')}Fotografar</button><small class=m>Toque no botão ou aperte <b>Espaço</b>/<b>Enter</b> (funciona com botão Bluetooth/USB e controle de apresentação).</small></div>`;
+  document.body.appendChild(o);document.documentElement.classList.add('xon');
+  /* o vídeo fica na página (invisível): o Safari do iPad só entrega quadros de vídeo que estão no documento */
+  XV=document.createElement('video');XV.muted=true;XV.playsInline=true;XV.autoplay=true;XV.setAttribute('playsinline','');XV.setAttribute('muted','');XV.className='xvid';o.querySelector('.xstage').appendChild(XV);
   o.onclick=xAct;o.onchange=xChg;addEventListener('keydown',xKey,true);navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',xDevChg);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   try{XE=await evData(gid);XFR=await evFrames(XE)}catch(e){XE=null}
-  if(!XE){o.querySelector('#xev').textContent='Evento indisponível';o.querySelector('#xst').className='xst err';o.querySelector('#xst').textContent='Sem internet e este evento ainda não foi aberto neste computador. Conecte uma vez à internet para guardar o modelo.';return}
-  o.querySelector('#xev').textContent=XE.cfg.event+(XE.off?' · sem internet (modelo guardado)':'');xUI();xStart()}
+  if(!XE){o.querySelector('#xev').textContent='Evento indisponível';xMsg('Sem internet e este evento ainda não foi aberto neste aparelho. Conecte uma vez à internet para guardar o modelo.','err');return}
+  o.querySelector('#xev').textContent=XE.cfg.event+(XE.off?' · sem internet (modelo guardado)':'');xUI();xFill(await xDevices());xStart()}
 function camClose(){xStop();removeEventListener('keydown',xKey,true);navigator.mediaDevices&&navigator.mediaDevices.removeEventListener&&navigator.mediaDevices.removeEventListener('devicechange',xDevChg);
-  const o=$('#xcam');if(o)o.remove();document.documentElement.classList.remove('xon');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});XE=XFR=null;if(XV){XV.srcObject=null;XV=null}if(typeof page==='function'&&$('#pg'))page()}
-async function xDevChg(){const ds=await xDevices();xFill(ds);if(!XS||XS.getVideoTracks().every(t=>t.readyState==='ended'))xStart()}
+  const o=$('#xcam');if(o)o.remove();document.documentElement.classList.remove('xon');const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  XE=XFR=null;XV=null;if(typeof page==='function'&&$('#pg'))page()}
+async function xDevChg(){const ds=await xDevices();xFill(ds);if(XC.dev==='wifi')return;if(!XS||XS.getVideoTracks().every(t=>t.readyState==='ended'))xStart()}
 function xKey(e){if(!$('#xcam'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();return camClose()}
   if(e.target.closest&&e.target.closest('select,input'))return;
-  if([' ','Enter','PageDown','PageUp','ArrowRight','ArrowLeft','F5','b','B'].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)xShoot()}}
+  if([' ','Enter','PageDown','PageUp','ArrowRight','ArrowLeft','ArrowUp','ArrowDown','F5','b','B','AudioVolumeUp','VolumeUp'].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)xShoot()}}
 async function xAct(e){const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
   if(a==='close')return camClose();if(a==='go')return xShoot();
   if(a==='cfg'){const s=$('#xcam .xset');s.hidden=!s.hidden;return}
-  if(a==='fs'){try{document.fullscreenElement?await document.exitFullscreen():await $('#xcam').requestFullscreen()}catch(er){}return}
+  if(a==='fs'){const el=$('#xcam'),fe=document.fullscreenElement||document.webkitFullscreenElement;try{if(fe)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else alert('No iPad, para tela cheia: toque em Compartilhar → Adicionar à Tela de Início e abra pelo ícone.')}catch(er){}return}
   if(a==='rescan'){xFill(await xDevices());return xStart()}
+  if(a==='flip'){const ds=await xDevices();if(!ds.length)return;const i=ds.findIndex(d=>d.deviceId===XC.dev),n=ds[(i+1)%ds.length];XC.dev=n.deviceId;xMirFor(n.label);xSave();xFill(ds);return xStart()}
+  if(a==='wcopy'){const l=wLink();try{await navigator.clipboard.writeText(l);b.textContent='Link copiado'}catch(er){prompt('Copie o link e abra no celular:',l)}return}
+  if(a==='wnew'){XC.wsid=Math.random().toString(36).slice(2,10);xSave();return xStart()}
   if(a==='fmt'){XC.fmt=b.dataset.k;xSave();return xUI()}}
-function xChg(e){const t=e.target;if(t.id==='xdev'){XC.dev=t.value;xSave();return xStart()}if(t.id==='xres'){XC.res=t.value;xSave();return xStart()}
+async function xChg(e){const t=e.target;if(t.id==='xdev'){XC.dev=t.value;if(t.value==='wifi')XC.mir=false;else {const d=(await xDevices()).find(d=>d.deviceId===t.value);if(d)xMirFor(d.label)}{const m=$('#xmir');if(m)m.checked=XC.mir}xSave();xFill(await xDevices());return xStart()}
+  if(t.id==='xres'){XC.res=t.value;xSave();return XC.dev==='wifi'?wSend({t:'res',v:XC.res}):xStart()}
   if(t.id==='xrot'){XC.rot=+t.value;return xSave()}if(t.id==='xmir'){XC.mir=t.checked;return xSave()}if(t.id==='xauto'){XC.auto=t.checked;return xSave()}}
+/* pega um quadro em resolução cheia. Na câmera Wi-Fi, pede a foto ao celular (melhor que o vídeo transmitido) */
+async function xGrab(){if(XC.dev==='wifi'&&WDC&&WDC.readyState==='open'){const id=String(Date.now());
+    const u=await new Promise(ok=>{WIMG[id]={p:[],ok};WDC.send(JSON.stringify({t:'snap',id}));setTimeout(()=>{if(WIMG[id]){delete WIMG[id];ok(null)}},12000)});
+    const im=u&&await loadImg(u);if(im){const c=document.createElement('canvas');xDraw(c,true,im);return c}}
+  const c=document.createElement('canvas');xDraw(c,true);return c}
 async function xShoot(){if(XBUSY||!XE||!XS||!XV||!XV.videoWidth)return;XBUSY=1;const o=$('#xcam'),go=o.querySelector('.xgo'),cd=$('#xcd'),fl=$('#xfl');go.disabled=true;
   try{const f=XC.fmt,N=FMT[f].B.length,shots=[],si=Math.max(3,+XE.cfg.si||6);let at=0;
     for(let i=0;i<N;i++){const w=i?si:3;
-      for(let c=w;c>0;c--){cd.innerHTML=`<b>${c}</b>${N>1?`<small>${i&&c>3?'Mude de pose!':'Pose '+(i+1)+' de '+N}</small>`:''}`;cd.style.animation='none';void cd.offsetWidth;cd.style.animation='';await sleep(1000)}
-      cd.innerHTML='';fl.style.opacity=1;const c=document.createElement('canvas');xDraw(c,true);shots.push(c);if(!i)at=Date.now();await sleep(120);fl.style.opacity=0;await sleep(N>1?700:200)}
+      for(let c=w;c>0;c--){const sub=N>1?(i&&c>3?'Mude de pose!':'Pose '+(i+1)+' de '+N):'';cd.innerHTML=`<b>${c}</b>${sub?`<small>${sub}</small>`:''}`;cd.style.animation='none';void cd.offsetWidth;cd.style.animation='';wSend({t:'cd',n:c,s:sub});await sleep(1000)}
+      cd.innerHTML='';wSend({t:'cd',n:''});wSend({t:'fl'});fl.style.opacity=1;shots.push(await xGrab());if(!i)at=Date.now();await sleep(120);fl.style.opacity=0;await sleep(N>1?700:200)}
     const img=cvURL(composeFor(XE,XFR,f,shots),'image/jpeg',.92);shots.forEach(c=>c.width=c.height=0);
     const ts=Date.now(),p={name:'cam:'+XGID.slice(0,7)+':'+ts,ev:XGID,evn:XE.cfg.event,ts,guest:'câmera',fmt:f,img,status:'pending',rx:ts,at,loc:null,src:'cam'};
     await pPut(p);let msg='Foto na fila de impressão.';
-    if(XC.auto){const r=await printPhoto(p);msg=r==='held'?'Foto separada: a folha agrupada sai quando completar.':'Foto enviada para a impressora.'}
-    await badge();const rs=$('#xres2');rs.innerHTML=`<img src="${img}"><p>${ico('checkc')}${msg}</p>`;rs.hidden=false;await sleep(5000);rs.hidden=true;rs.innerHTML=''}
-  catch(er){const st=$('#xst');if(st){st.className='xst err';st.textContent='Falha ao fotografar: '+er.message}}
+    if(XC.auto){const r=await printPhoto(p);msg=r==='held'?'Foto separada: a folha agrupada sai quando completar.':IOS?'Toque em Imprimir para mandar à impressora.':'Foto enviada para a impressora.'}
+    await badge();wSend({t:'ok'});const rs=$('#xres2');rs.innerHTML=`<img src="${img}"><p>${ico('checkc')}${msg}</p>`;rs.hidden=false;await sleep(IOS&&XC.auto?2500:5000);rs.hidden=true;rs.innerHTML=''}
+  catch(er){xMsg('Falha ao fotografar: '+er.message,'err')}
   finally{XBUSY=0;if(go)go.disabled=false}}
 /* imprime uma foto da fila (mesma regra do botão Imprimir: respeita o agrupamento). Devolve 'held' quando fica esperando completar a folha */
 async function printPhoto(p){
@@ -3033,23 +3061,91 @@ async function printPhoto(p){
     if(!GH.includes(p.name))setGH([...GH,p.name]);
     toast(`<span class=ti>${ico('layout')}</span><div><b>${esc(fN(k2))} de ${esc(nm(p.guest))} separada · ${g.length} de ${N}</b><br><span class=m>Falta${N-g.length>1?'m':''} ${N-g.length} para completar a folha. Clique em Imprimir (ou Reimprimir) em outra ${esc(fN(k2).toLowerCase())}.</span></div>`);return 'held'}
   p.status='printed';await pPut(p);printImg(p.img,p.fmt);return 'printed'}
-/* aba "Câmera": escolha do evento + teste das câmeras ligadas no cabo */
+
+/* ---------- CÂMERA WI-FI: lado do painel (recebe a imagem) ---------- */
+const wLink=()=>location.href.split('#')[0]+'#rc='+XGID+'.'+S.tok+'.'+XC.wsid,wSend=m=>{try{if(WDC&&WDC.readyState==='open')WDC.send(JSON.stringify(m))}catch(e){}};
+function wPanel(h){const w=$('#xwifi');if(!w)return;w.hidden=!h;if(h)w.innerHTML=h}
+async function wHost(){const gen=XGEN,gid=XGID,sid=XC.wsid;
+  if(!S.tok){wPanel(`<div class=xwc><h3>Câmera Wi-Fi</h3><p>Para parear um celular é preciso o token do GitHub (aba Conexão e QR Code).</p></div>`);return xMsg('Sem token do GitHub','err')}
+  const show=()=>{wPanel(`<div class=xwc><h3>${ico('camera')} Use um celular ou tablet como câmera Wi-Fi</h3><div id=xwq class=xwq></div><ol><li>Deixe o celular e este aparelho no <b>mesmo Wi-Fi</b>.</li><li>No celular, aponte a câmera para o QR Code (ou abra o link) e permita a câmera.</li><li>A imagem aparece aqui em alguns segundos. Depois de pareado, a imagem vai direto pela rede Wi-Fi.</li></ol><div class=fm><button data-x=wcopy>${ico('conn')}Copiar link</button><button data-x=wnew>${ico('reset')}Novo QR Code</button></div></div>`);
+    const q=$('#xwq');if(q&&window.QRCode)try{new QRCode(q,{text:wLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else if(q)q.innerHTML='<p class=m>QR indisponível sem internet: use Copiar link.</p>'};
+  show();xMsg('Aguardando o celular…');
+  while($('#xcam')&&gen===XGEN){
+    if(!WP||['failed','closed'].includes(WP.connectionState)){
+      try{const g=await gh('GET','/'+gid),f=g.files['rtc-'+sid+'-o.txt'];if(gen!==XGEN)return;
+        if(f){const off=JSON.parse(await txt(f));xMsg('Conectando ao celular…');await wAnswer(off,gid,sid,gen,show)}else if(!WP)xMsg('Aguardando o celular…')}
+      catch(e){if(gen===XGEN)xMsg('Sem internet para parear. Conecte este aparelho à internet por alguns segundos.','err')}}
+    await sleep(2500)}}
+async function wAnswer(off,gid,sid,gen,show){if(WP)try{WP.close()}catch(e){}
+  const pc=new RTCPeerConnection(ICE);WP=pc;let dt=null;
+  pc.ontrack=e=>{if(gen!==XGEN)return;XS=e.streams&&e.streams[0]||new MediaStream([e.track]);XV.srcObject=XS;XV.play().catch(()=>{});wPanel('');xLoop()};
+  pc.ondatachannel=e=>{WDC=e.channel;WDC.onmessage=wMsg;WDC.onopen=()=>wSend({t:'res',v:XC.res})};
+  pc.onconnectionstatechange=()=>{if(WP!==pc||gen!==XGEN)return;const s=pc.connectionState;clearTimeout(dt);
+    if(s==='connected')xMsg('Câmera Wi-Fi conectada','ok');
+    else if(s==='failed'||s==='closed'){xMsg('Celular desconectado. Aguardando ele voltar…','err');XS=null;show()}
+    else if(s==='disconnected'){xMsg('Sinal do celular fraco…','err');dt=setTimeout(()=>{if(WP===pc&&pc.connectionState!=='connected'){try{pc.close()}catch(e){}XS=null;xMsg('Celular desconectado. Aguardando ele voltar…','err');show()}},8000)}};
+  await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
+  await gh('PATCH','/'+gid,{files:{['rtc-'+sid+'-a.txt']:{content:JSON.stringify(pc.localDescription)},['rtc-'+sid+'-o.txt']:null}})}
+function wMsg(e){let m;try{m=JSON.parse(e.data)}catch(er){return}
+  if(m.t==='img'&&WIMG[m.id]){const w=WIMG[m.id];w.p[m.i]=m.d;if(w.p.filter(x=>x!=null).length===m.n){delete WIMG[m.id];w.ok(w.p.join(''))}}
+  if(m.t==='info'){const s=$('#xst');if(s&&WP&&WP.connectionState==='connected')xMsg('Câmera Wi-Fi: '+m.d,'ok')}}
+
+/* ---------- CÂMERA WI-FI: lado do celular (abre pelo link #rc=gist.token.sessão) ---------- */
+let RC=null;
+function rcStop(){if(!RC)return;RC.dead=1;try{RC.pc&&RC.pc.close()}catch(e){}if(RC.st)RC.st.getTracks().forEach(t=>t.stop());RC=null}
+async function rcPage(gid,tok,sid){rcStop();const R=RC={gid,tok,sid,fc:'environment',dead:0,pc:null,dc:null,st:null,res:'1080'};
+  const G=(m,path,body)=>fetch('https://api.github.com/gists/'+gid+(path||''),{method:m,cache:'no-cache',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('GitHub '+r.status);return r.json()});
+  app.innerHTML=`<header class=hero><span class=hi>${ico('camera')}</span><h1>Câmera Wi-Fi</h1><p class=m>Este aparelho é a câmera da cabine. Posicione e deixe a tela ligada.</p></header>
+  <div class=cam><video id=rv playsinline muted autoplay class=nomir></video><div id=cd></div><div id=fl></div></div><p id=rs class=m>Abrindo câmera…</p>
+  <div class=fm><button id=rf>${ico('flip')}Trocar câmera (frontal/traseira)</button></div><p class=m style="font-size:12px">Mantenha este aparelho e o painel no mesmo Wi-Fi. Os disparos são feitos pelo painel.</p>`;
+  const rs=(t,c)=>{const e=$('#rs');if(e){e.className=c||'m';e.textContent=t}},v=$('#rv');
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+  const cam=async()=>{const[w,h]=XRES[R.res]||XRES['1080'],s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:R.fc},width:{ideal:w},height:{ideal:h}},audio:false});
+    if(R.dead){s.getTracks().forEach(t=>t.stop());return}const old=R.st;R.st=s;v.srcObject=s;v.classList.toggle('nomir',R.fc!=='user');await v.play().catch(()=>{});
+    const tr=s.getVideoTracks()[0];if(R.pc){const sn=R.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(sn)await sn.replaceTrack(tr)}if(old)old.getTracks().forEach(t=>t.stop());
+    const st=tr.getSettings?tr.getSettings():{};if(R.dc&&R.dc.readyState==='open')R.dc.send(JSON.stringify({t:'info',d:(R.fc==='user'?'frontal':'traseira')+' · '+(st.width||v.videoWidth)+'×'+(st.height||v.videoHeight)}))};
+  const snap=async id=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const u=c.toDataURL('image/jpeg',.92);c.width=c.height=0;
+    const K=15000,n=Math.ceil(u.length/K);for(let i=0;i<n;i++){if(!R.dc||R.dc.readyState!=='open')return;while(R.dc.bufferedAmount>2e6)await sleep(30);R.dc.send(JSON.stringify({t:'img',id,i,n,d:u.slice(i*K,(i+1)*K)}))}};
+  const onMsg=async e=>{let m;try{m=JSON.parse(e.data)}catch(er){return}
+    if(m.t==='snap')return snap(m.id);
+    if(m.t==='cd'){const d=$('#cd');if(d){d.innerHTML=m.n?`${m.n}${m.s?`<small style="display:block;font-size:22px">${esc(m.s)}</small>`:''}`:'';if(m.n){d.style.animation='none';void d.offsetWidth;d.style.animation=''}}return}
+    if(m.t==='fl'){const f=$('#fl');if(f){f.style.opacity=1;setTimeout(()=>f.style.opacity=0,150)}return}
+    if(m.t==='ok')return rs('Foto recebida pelo painel ✓','ok');
+    if(m.t==='res'&&m.v!==R.res){R.res=m.v;try{await cam()}catch(er){}}};
+  const connect=async()=>{if(R.dead)return;try{R.pc&&R.pc.close()}catch(e){}
+    const pc=new RTCPeerConnection(ICE);R.pc=pc;R.st.getTracks().forEach(t=>pc.addTrack(t,R.st));const dc=pc.createDataChannel('ctl');R.dc=dc;dc.onmessage=onMsg;dc.onopen=()=>{const tr=R.st&&R.st.getVideoTracks()[0],st=tr&&tr.getSettings?tr.getSettings():{};dc.send(JSON.stringify({t:'info',d:(R.fc==='user'?'frontal':'traseira')+' · '+(st.width||v.videoWidth)+'×'+(st.height||v.videoHeight)}))};
+    let retry=null;const again=ms=>{clearTimeout(retry);retry=setTimeout(()=>{if(!R.dead&&R.pc===pc)connect()},ms)};
+    pc.onconnectionstatechange=()=>{if(R.pc!==pc)return;const s=pc.connectionState;
+      if(s==='connected'){clearTimeout(retry);rs('Conectado ao painel ✓ Pronto para fotografar.','ok')}
+      else if(s==='failed'||s==='closed'){rs('Conexão perdida. Reconectando…','err');again(3000)}
+      else if(s==='disconnected'){rs('Sinal fraco…','err');again(9000)}};
+    rs('Conectando ao painel…');await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
+    try{await G('PATCH','',{files:{['rtc-'+sid+'-o.txt']:{content:JSON.stringify(pc.localDescription)}}})}catch(e){rs('Sem internet para parear. Conecte este aparelho à internet por alguns segundos.','err');return again(4000)}
+    for(let i=0;i<30&&!R.dead&&R.pc===pc;i++){await sleep(2000);
+      try{const g=await G('GET'),f=g.files['rtc-'+sid+'-a.txt'];if(f){const a=JSON.parse(f.truncated?await(await fetch(f.raw_url)).text():f.content);await pc.setRemoteDescription(a);await G('PATCH','',{files:{['rtc-'+sid+'-a.txt']:null}}).catch(()=>{});return}}catch(e){}}
+    if(!R.dead&&R.pc===pc){rs('O painel não respondeu. Abra a câmera Wi-Fi no painel. Tentando de novo…','err');again(1000)}};
+  $('#rf').onclick=async()=>{R.fc=R.fc==='user'?'environment':'user';try{await cam()}catch(e){R.fc=R.fc==='user'?'environment':'user'}};
+  try{await cam()}catch(e){return rs('Não consegui abrir a câmera. Permita o acesso e recarregue a página.','err')}
+  connect()}
+
+/* aba "Câmera": escolha do evento + teste das câmeras */
 async function camtab(){const rows=[];for(const e of EVS){let c=null;try{c=await kvGet('evc:'+e.gid)}catch(er){}rows.push([e,c])}
-  return `<div class=card><h2>${ico('camera')} Câmera do evento (ligada por cabo)</h2>
-  <p class=m style="margin-top:-4px">Fotografe direto deste computador com uma câmera ligada no cabo USB. A foto sai com a moldura do evento, entra na <b>Fila de impressão</b> e, com a impressão automática ligada, já vai para a impressora. <b>Não precisa de internet</b> depois que o evento foi aberto uma vez neste computador.</p>
+  return `<div class=card><h2>${ico('camera')} Câmera do evento</h2>
+  <p class=m style="margin-top:-4px">Fotografe direto deste aparelho: com a <b>câmera do próprio iPad</b>, uma câmera <b>ligada no cabo</b> ou um <b>celular/tablet via Wi-Fi</b>. A foto sai com a moldura do evento, entra na <b>Fila de impressão</b> e, com a impressão automática ligada, já vai para a impressora. Depois que o evento foi aberto uma vez aqui, a câmera do aparelho e a do cabo <b>funcionam sem internet</b>.</p>
   <div class=evl>${rows.map(([e,c])=>`<div class="evi ${e.gid===S.gid?'on':''}"><div class=evh><b>${esc(e.name)}</b>${c?`<span class="ok tag"><i class=dot></i>pronto sem internet</span>`:`<span class="tag warn">precisa de internet na 1ª vez</span>`}</div>
-    <small class=m>${c?'Modelo guardado em '+new Date(c.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não guardado neste computador'}</small>
+    <small class=m>${c?'Modelo guardado em '+new Date(c.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não guardado neste aparelho'}</small>
     <div class=qb><button class=pri data-a=camo data-k="${e.gid}">${ico('camera')}Abrir câmera</button></div></div>`).join('')||'<p class=m>Nenhum evento ainda. Crie um em Meus eventos.</p>'}</div>
   <p class=m style="font-size:13px;margin:10px 0 0"><button class=sm data-a=campf>${ico('cloud')}Guardar todos os eventos para usar sem internet</button></p></div>
-  <div class=grid2><div class=card><h2>Câmeras compatíveis</h2><ul class=m style="font-size:13.5px;line-height:1.6;padding-left:20px;margin:0">
-  <li><b>Webcam USB</b> (Logitech C920/C922/Brio e similares): é só ligar no cabo.</li>
-  <li><b>Câmera profissional</b> (Canon, Nikon, Sony, Fujifilm, Panasonic) no cabo USB: instale o app de webcam do fabricante (EOS Webcam Utility, Webcam Utility da Nikon, Imaging Edge Webcam, X Webcam…) e ela aparece na lista.</li>
-  <li><b>Qualquer câmera com saída HDMI</b>: use uma placa de captura HDMI→USB. Ela aparece como “USB Video”.</li></ul>
-  <p class=m style="font-size:13px">Na câmera profissional, desligue o desligamento automático e use fonte/bateria fictícia para eventos longos.</p></div>
-  <div class=card><h2>Testar câmeras ligadas</h2><p class=m style="font-size:13px;margin:-4px 0 8px">Lista as câmeras que este computador está vendo agora.</p><button data-a=camls>${ico('reset')}Procurar câmeras</button><ul id=camls class=m style="font-size:13.5px;padding-left:20px"></ul></div></div>`}
+  <div class=grid2><div class=card><h2>Câmeras que funcionam</h2><ul class=m style="font-size:13.5px;line-height:1.6;padding-left:20px;margin:0">
+  <li><b>iPad / iPhone</b>: câmera frontal ou traseira (botão <b>Trocar</b>). No iPad com USB-C e iPadOS 17 ou mais novo, webcams USB também aparecem na lista. Abra pelo <b>Safari</b> e permita a câmera.</li>
+  <li><b>Webcam USB</b> no computador (Logitech C920/C922/Brio e similares).</li>
+  <li><b>Câmera profissional</b> (Canon, Nikon, Sony, Fujifilm) no computador: pelo app de webcam do fabricante ou por placa de captura HDMI→USB.</li>
+  <li><b>Wi-Fi</b>: qualquer celular ou tablet vira câmera sem fio. Abra a câmera, escolha <b>Celular/tablet via Wi-Fi</b> em Ajustes e leia o QR Code com o celular. Para parear, os dois aparelhos precisam de internet por alguns segundos; depois a imagem vai pela rede Wi-Fi.</li></ul>
+  <p class=m style="font-size:12.5px">Câmeras IP e o Wi-Fi próprio de câmeras profissionais não abrem em navegador (usam protocolos que o Safari/Chrome não aceitam). Para elas, use um celular como câmera Wi-Fi ou ligue a câmera no cabo de um computador.</p></div>
+  <div class=card><h2>Testar câmeras</h2><p class=m style="font-size:13px;margin:-4px 0 8px">Lista as câmeras que este aparelho está vendo agora.</p><button data-a=camls>${ico('reset')}Procurar câmeras</button><ul id=camls class=m style="font-size:13.5px;padding-left:20px"></ul></div></div>`}
 async function camList(){const u=$('#camls');if(!u)return;u.innerHTML='<li>Procurando…</li>';
-  try{const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(t=>t.stop())}catch(e){u.innerHTML='<li class=err>Sem permissão para a câmera (ou nenhuma ligada). Permita o acesso na barra de endereço do navegador.</li>';return}
-  const ds=await xDevices();u.innerHTML=ds.map((d,i)=>`<li>${esc(d.label||'Câmera '+(i+1))}${isBuiltIn(d.label)?' <small>(embutida)</small>':' <small class=ok>(externa)</small>'}</li>`).join('')||'<li>Nenhuma câmera encontrada.</li>'}
+  try{const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(t=>t.stop())}catch(e){u.innerHTML='<li class=err>Sem permissão para a câmera (ou nenhuma ligada). Permita o acesso nos ajustes do navegador.</li>';return}
+  const ds=await xDevices();u.innerHTML=ds.map((d,i)=>`<li>${esc(d.label||'Câmera '+(i+1))} <small>${isFront(d.label)?'(frontal)':isBack(d.label)?'(traseira)':isBuiltIn(d.label)?'(embutida)':'(externa)'}</small></li>`).join('')||'<li>Nenhuma câmera encontrada.</li>'}
 /* funcionamento sem internet quando a página é servida por https (ex.: GitHub Pages): guarda a página no aparelho */
 try{if('serviceWorker' in navigator&&/^https:|^http:\/\/(localhost|127\.)/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 
