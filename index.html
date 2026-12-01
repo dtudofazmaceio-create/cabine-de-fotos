@@ -484,7 +484,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 .xcam .xib{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:#fff;border:0;box-shadow:none;gap:0}
 .xcam .xib .i{width:22px;height:22px;margin:0}.xcam .xib.on{background:#facc15;color:#111}.xcam .xib.na{opacity:.4}.xcam .xib:disabled{opacity:.3}
 .xstage{grid-area:stage;position:relative;min-height:0;overflow:hidden;touch-action:none;background:#000}
-#xpv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#xpv,#xgl{position:absolute;inset:0;width:100%;height:100%;display:block}#xgl[hidden]{display:none}
 .xvid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .xst{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;background:rgba(0,0,0,.7);padding:7px 14px;border-radius:99px;font-size:13px;z-index:4;text-align:center}.xst.err{color:#fca5a5}.xst.ok{color:#6ee7b7}.xst[hidden]{display:none}
 .xzoom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}.xzoom[hidden]{display:none}
@@ -3016,7 +3016,7 @@ async function xStart(){xStop();if(XC.dev==='wifi'){xCaps(null);return wHost()}c
   const ds=await xDevices();if(!XC.dev&&!XC.picked&&ds.length>1){XC.picked=1;const ext=ds.find(d=>d.label&&!isBuiltIn(d.label));if(ext&&ext.deviceId!==s.deviceId){XC.dev=ext.deviceId;xSave();return xStart()}}
   if(s.deviceId&&XC.dev&&XC.dev!==s.deviceId){XC.dev=s.deviceId;xSave()}
   tr.onended=()=>{if(!$('#xcam')||gen!==XGEN)return;xMsg('Câmera desconectada. Reconecte o cabo: volto a abrir sozinho.','err');XRT=setTimeout(xStart,2000)};
-  XV.srcObject=XS;try{await XV.play()}catch(e){}
+  XV.srcObject=XS;try{await XV.play()}catch(e){}if(XG)XG.first=1;
   const rear=s.facingMode==='environment'||isBack(tr.label);xCaps({torch:false,zoom:null,rear,label:tr.label});
   let cap={};try{cap=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
   xCaps({torch:!!cap.torch,zoom:cap.zoom&&cap.zoom.max>cap.zoom.min?{min:cap.zoom.min,max:cap.zoom.max,step:cap.zoom.step,cur:s.zoom}:null,rear,label:tr.label});
@@ -3057,18 +3057,22 @@ function xDraw(c,full,src){src=src||XV;const vw0=src.videoWidth||src.naturalWidt
     x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.strokeRect(gx,gy,gw,gh);
     x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.beginPath();for(let i=1;i<3;i++){x.moveTo(gx+gw*i/3,gy);x.lineTo(gx+gw*i/3,gy+gh);x.moveTo(gx,gy+gh*i/3);x.lineTo(gx+gw,gy+gh*i/3)}x.stroke()}
   return true}
-function xLoop(){cancelAnimationFrame(XRAF);const c=$('#xpv');if(!c||!XS)return;xDraw(c,false);xPrevFilter();XRAF=requestAnimationFrame(xLoop)}
+function xLoop(){cancelAnimationFrame(XRAF);const c=$('#xpv');if(!c||!XS)return;
+  /* prévia já melhorada na placa de vídeo; sem WebGL, prévia comum com filtro leve */
+  if(XPAUSE){XRAF=requestAnimationFrame(xLoop);return}/* pausa enquanto a foto é processada (deixa o processador livre) */
+  if(XG&&xGLDraw(XG,$('#xgl'))){xOverlay(c);if(c.style.filter)c.style.filter=''}else{xDraw(c,false);xPrevFilter()}
+  XRAF=requestAnimationFrame(xLoop)}
 function xUI(){const o=$('#xcam');if(!o||!XE)return;const fs=FK.filter(k=>XE.cfg[k]);if(!fs.includes(XC.fmt))XC.fmt=fs[0]||'pola';
   const fm=o.querySelector('#xfm');fm.hidden=fs.length<2;fm.innerHTML=fs.map(k=>`<button class="${k===XC.fmt?'on':''}" data-x=fmt data-k=${k}>${esc(FMT[k].n)}${FMT[k].B.length>1?' · '+FMT[k].B.length+' poses':''}</button>`).join('');
   const on=fm.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
   o.querySelector('#xmir').checked=XC.mir;o.querySelector('#xenh').value=XC.enh||'auto';o.querySelector('#xskin').checked=!!XC.skin;o.querySelector('#xnr').checked=!!XC.nr;o.querySelector('#xauto').checked=XC.auto;o.querySelector('#xrot').value=XC.rot;o.querySelector('#xres').value=XC.res;xFlashUI()}
 const canFS=()=>{const e=document.documentElement;return!!(e.requestFullscreen||e.webkitRequestFullscreen)&&!/iPhone|iPod/.test(navigator.userAgent)};
 async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert(IOS?'Abra a cabine pelo Safari (endereço https) para usar a câmera.':'Este navegador não dá acesso à câmera. Use o Google Chrome ou o Microsoft Edge.');
-  XC={...XC,...((await kvGet('xcam'))||{})};if((XC.v||0)<3){XC.v=3;XC.res='max';XC.enh=XC.enh||'auto';xSave()}if((ENH[XC.enh]||0)>0)faceDet().catch(()=>{});if(!XC.wsid){XC.wsid=Math.random().toString(36).slice(2,10);xSave()}XGID=gid;XLAST=null;
+  XC={...XC,...((await kvGet('xcam'))||{})};if((XC.v||0)<3){XC.v=3;XC.res='max';XC.enh=XC.enh||'auto';xSave()}if((ENH[XC.enh]||0)>0)faceDet().then(d=>{XFD=d;FDO=1}).catch(()=>{});if(!XC.wsid){XC.wsid=Math.random().toString(36).slice(2,10);xSave()}XGID=gid;XLAST=null;
   const o=document.createElement('div');o.id='xcam';o.className='xcam';
   o.innerHTML=`<div class=xtop><button class=xib data-x=close title="Fechar (Esc)" aria-label="Fechar">${ico('x')}</button><div class=xtt><b id=xev>Carregando evento…</b><small id=xinf></small></div>
     <button class=xib id=xflash data-x=flash aria-label="Flash">${ico('zap')}</button><button class=xib data-x=cfg title="Ajustes da câmera" aria-label="Ajustes">${ico('rules')}</button>${canFS()?`<button class=xib data-x=fs title="Tela cheia" aria-label="Tela cheia">${ico('prn')}</button>`:''}</div>
-  <div class=xstage id=xstage><canvas id=xpv></canvas><span id=xst class=xst hidden></span>
+  <div class=xstage id=xstage><canvas id=xgl></canvas><canvas id=xpv></canvas><span id=xst class=xst hidden></span>
     <div id=xzoom class=xzoom hidden><div class=xzp></div><input type=range id=xzr aria-label="Zoom"></div>
     <div id=xcd></div><div id=xfl></div>
     <div class=xsheet hidden><h3>Ajustes da câmera</h3><label>Câmera<select id=xdev></select></label><label>Resolução<select id=xres><option value=max>Máxima da câmera (melhor qualidade)</option><option value=720>HD 1280×720</option><option value=1080>Full HD 1920×1080</option><option value=4k>4K 3840×2160</option></select></label><label>Girar a imagem<select id=xrot><option value=0>Sem giro</option><option value=90>90° (câmera em pé)</option><option value=180>180°</option><option value=270>270°</option></select></label><label>Melhorar fotos automaticamente<select id=xenh><option value=off>Desligado (foto original)</option><option value=soft>Suave</option><option value=auto>Automático (recomendado)</option><option value=strong>Forte (câmera fraca / pouca luz)</option></select></label><p class=m style="font-size:12px;margin:-4px 0 0;color:#9ca3af">Detecta rostos, ajusta a luz e a pele, tira granulado e manchas coloridas e aplica nitidez para impressão.</p><label class=ck><input type=checkbox id=xskin> Suavizar pele (efeito beleza leve)</label><label class=ck><input type=checkbox id=xnr> Reduzir granulado (junta 3 quadros)</label><label class=ck><input type=checkbox id=xmir> Espelhar (efeito espelho)</label><label class=ck><input type=checkbox id=xauto> Imprimir automaticamente ao fotografar</label><div class=xsr><button data-x=rescan>${ico('reset')}Procurar câmeras</button><button class=pri data-x=cfg>${ico('check')}Pronto</button></div></div>
@@ -3077,7 +3081,7 @@ async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigato
     <div class=xctl><button class=xlast id=xlast data-x=last aria-label="Última foto" disabled></button><button class=xshut data-x=go aria-label="Fotografar"><i></i></button><button class="xib xflip" id=xflip data-x=flip title="Trocar câmera (frontal/traseira)" aria-label="Trocar câmera">${ico('flip')}</button></div>
     <small class=xhint>Toque no botão redondo ou aperte <b>Espaço</b>/<b>Enter</b> (botão Bluetooth/USB). Pinça ou 1x/2x para o zoom.</small></div>
   <div id=xsf class=xsf></div>`;
-  document.body.appendChild(o);document.documentElement.classList.add('xon');
+  document.body.appendChild(o);document.documentElement.classList.add('xon');XG=xGLInit($('#xgl'));if(!XG)$('#xgl').hidden=true;
   /* o vídeo fica na página (invisível): o Safari do iPad só entrega quadros de vídeo que estão no documento */
   XV=document.createElement('video');XV.muted=true;XV.playsInline=true;XV.autoplay=true;XV.setAttribute('playsinline','');XV.setAttribute('muted','');XV.className='xvid';o.querySelector('.xstage').appendChild(XV);
   o.onclick=xAct;o.onchange=xChg;o.oninput=e=>{if(e.target.id==='xzr')xZoom(e.target.value)};xPinch($('#xstage'));
@@ -3094,7 +3098,7 @@ async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigato
     .catch(()=>{if($('#xcam')&&XGID===gid){XNOTE='sem internet · usando o modelo guardado';xInfo(XINF)}})}
 function camClose(){xStop();clearTimeout(XRST);removeEventListener('keydown',xKey,true);navigator.mediaDevices&&navigator.mediaDevices.removeEventListener&&navigator.mediaDevices.removeEventListener('devicechange',xDevChg);
   const o=$('#xcam');if(o)o.remove();document.documentElement.classList.remove('xon');const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
-  XE=XFR=null;XV=null;if(typeof page==='function'&&$('#pg'))page()}
+  XE=XFR=null;XV=null;if(XG){try{const e=XG.gl.getExtension('WEBGL_lose_context');e&&e.loseContext()}catch(er){}XG=null}if(typeof page==='function'&&$('#pg'))page()}
 async function xDevChg(){const ds=await xDevices();xFill(ds);if(XC.dev==='wifi')return;if(!XS||XS.getVideoTracks().every(t=>t.readyState==='ended'))xStart()}
 /* zoom com dois dedos (pinça) e com a roda do mouse */
 function xPinch(el){const P=new Map();let d0=0,z0=1;const dist=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)},skip=e=>e.target.closest('button,input,select,label,.xsheet,.xwifi,.xres2');
@@ -3141,21 +3145,21 @@ async function xLight(on){if(!XC.flash||XC.dev==='wifi')return;
 async function xGrab(){if(XC.dev==='wifi'&&WDC&&WDC.readyState==='open'){const id=String(Date.now());
     const u=await new Promise(ok=>{WIMG[id]={p:[],ok};WDC.send(JSON.stringify({t:'snap',id,fl:!!XC.flash}));setTimeout(()=>{if(WIMG[id]){delete WIMG[id];ok(null)}},12000)});
     const im=u&&await loadImg(u);if(im){const c=document.createElement('canvas');xDraw(c,true,im);return c}}
-  await xLight(true);let c;if(XC.nr&&XC.dev!=='wifi')c=await xStack(XV.videoWidth*XV.videoHeight>3.2e6?4:5);else{c=document.createElement('canvas');xDraw(c,true)}await xLight(false);return c}
+  XPAUSE=1;await xLight(true);let c;if(XC.nr&&XC.dev!=='wifi')c=await xStack(XV.videoWidth*XV.videoHeight>3.2e6?4:5);else{c=document.createElement('canvas');xDraw(c,true)}await xLight(false);XPAUSE=0;return c}
 async function xShoot(){const rs=$('#xres2');if(rs&&!rs.hidden){clearTimeout(XRST);rs.hidden=true;rs.innerHTML=''}
   if(XBUSY||!XE||!XS||!XV||!XV.videoWidth)return;XBUSY=1;const o=$('#xcam'),cd=$('#xcd'),fl=$('#xfl');o.classList.add('busy');const sh=$('#xcam .xsheet');if(sh)sh.hidden=true;
   try{const f=XC.fmt,N=FMT[f].B.length,shots=[],si=Math.max(3,+XE.cfg.si||6);let at=0;
     for(let i=0;i<N;i++){const w=i?si:3;
       for(let c=w;c>0;c--){const sub=N>1?(i&&c>3?'Mude de pose!':'Pose '+(i+1)+' de '+N):'';cd.innerHTML=`<b>${c}</b>${sub?`<small>${sub}</small>`:''}`;cd.style.animation='none';void cd.offsetWidth;cd.style.animation='';wSend({t:'cd',n:c,s:sub});await sleep(1000)}
       cd.innerHTML='';wSend({t:'cd',n:''});wSend({t:'fl'});shots.push(await xGrab());if(!i)at=Date.now();fl.style.opacity=1;await sleep(130);fl.style.opacity=0;await sleep(N>1?700:150)}
-    cd.innerHTML='<small>Melhorando a foto…</small>';for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i);cd.innerHTML='';
+    cd.innerHTML='<small>Melhorando a foto…</small>';XPAUSE=1;try{for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i)}finally{XPAUSE=0}cd.innerHTML='';
     const img=cvURL(composeFor(XE,XFR,f,shots),'image/jpeg',.93);shots.forEach(c=>c.width=c.height=0);
     const ts=Date.now(),p={name:'cam:'+XGID.slice(0,7)+':'+ts,ev:XGID,evn:XE.cfg.event,ts,guest:'câmera',fmt:f,img,status:'pending',rx:ts,at,loc:null,src:'cam'};
     await pPut(p);let msg='Foto na fila de impressão.';
     if(XC.auto){const r=await printPhoto(p);msg=r==='held'?'Foto separada: a folha agrupada sai quando completar.':IOS?'Toque em Imprimir para mandar à impressora.':'Foto enviada para a impressora.'}
     await badge();wSend({t:'ok'});XLAST={p,msg};const lb=$('#xlast');if(lb){lb.disabled=false;lb.style.backgroundImage='url("'+img+'")'}xResult(p,msg)}
   catch(er){xMsg('Falha ao fotografar: '+er.message,'err')}
-  finally{XBUSY=0;if(o)o.classList.remove('busy')}}
+  finally{XBUSY=0;XPAUSE=0;if(o)o.classList.remove('busy')}}
 function xResult(p,msg){const rs=$('#xres2');if(!rs)return;clearTimeout(XRST);
   rs.innerHTML=`<img src="${p.img}" alt="Foto"><p>${ico('checkc')}${esc(msg)}</p><div class=xrb><button data-x=rsp>${ico('print')}<span>Imprimir de novo</span></button><button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
   rs.hidden=false;XRST=setTimeout(()=>{rs.hidden=true;rs.innerHTML=''},IOS&&XC.auto?3500:6000)}
@@ -3380,6 +3384,101 @@ let XPF2=0;function xPrevFilter(){const c=$('#xpv');if(!c)return;const now=Date.
   const br=1+(Math.min(1.45,Math.max(1,.47/Math.max(.08,m)))-1)*lv;c.style.filter=`brightness(${br.toFixed(2)}) contrast(${(1+.08*lv).toFixed(2)}) saturate(${(1+.15*lv).toFixed(2)})`}
 /* fotos dos convidados (celular): mesma melhoria, mais leve (sem juntar quadros) */
 function gEnhance(c){try{return xEnhance(c,{level:.8,skin:.4},[])}catch(e){return c}}
+
+/* prévia ao vivo melhorada (WebGL) */
+
+/* ---------- PRÉVIA AO VIVO JÁ MELHORADA (placa de vídeo / WebGL) ----------
+   Cada quadro da câmera passa por um "shader" na GPU com as mesmas etapas da foto final:
+   balanço de branco, luz por região (medida nos rostos), níveis e contraste, limpeza de manchas coloridas,
+   alisamento do granulado, nitidez em contornos, pele suave, vibrance e redução de ruído entre quadros.
+   Os parâmetros (ganhos, exposição, mapa de luz) são medidos ~3x por segundo numa miniatura do vídeo.
+   Sem WebGL, volta para a prévia comum (com filtro leve). */
+const XGL_VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const XGL_FS=`precision highp float;
+uniform sampler2D uT,uM,uP;uniform vec2 uSrc,uCrop,uCan,uR;uniform float uK,uMir;uniform vec3 uG;
+uniform float uE,uLo,uHi,uCt,uVib,uSh,uDn,uCd,uSk,uTm,uNT;
+float Y(vec3 c){return dot(c,vec3(.299,.587,.114));}
+vec3 T(vec2 u){return texture2D(uT,u).rgb;}
+void main(){vec2 p=vec2(gl_FragCoord.x,uCan.y-gl_FragCoord.y),d=(p-uCan*.5)/uK;d.x*=uMir;
+  vec2 v=vec2(d.x*uR.x-d.y*uR.y,d.x*uR.y+d.y*uR.x);
+  if(abs(v.x)>uCrop.x*.5||abs(v.y)>uCrop.y*.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  vec2 uv=(v+uSrc*.5)/uSrc,t=1./uSrc,t2=t*2.5;
+  vec3 c=T(uv);
+  vec3 b1=(c*4.+(T(uv+vec2(t.x,0.))+T(uv-vec2(t.x,0.))+T(uv+vec2(0.,t.y))+T(uv-vec2(0.,t.y)))*2.
+    +T(uv+t)+T(uv-t)+T(uv+vec2(t.x,-t.y))+T(uv+vec2(-t.x,t.y)))/16.;
+  vec3 b3=(c+T(uv+vec2(t2.x,0.))+T(uv-vec2(t2.x,0.))+T(uv+vec2(0.,t2.y))+T(uv-vec2(0.,t2.y))
+    +T(uv+t2*.7)+T(uv-t2*.7)+T(uv+vec2(t2.x,-t2.y)*.7)+T(uv+vec2(-t2.x,t2.y)*.7))/9.;
+  float yc=Y(c),yb=Y(b3);
+  c=c+((b3-yb)-(c-yc))*uCd;
+  float cb=.5-.1687*c.r-.3313*c.g+.5*c.b,cr=.5+.5*c.r-.4187*c.g-.0813*c.b;
+  float s=clamp(min(min(cb-.302,.518-cb),min(cr-.522,.698-cr))/.031,0.,1.)*step(.16,yc);
+  float w=uSk*s*max(0.,1.-abs(yc-yb)/.09);
+  c=mix(c,b3,w);
+  float e=yc-Y(b1),mid=Y(b1)-yb,a=abs(e),am=abs(mid);
+  if(a<uNT||am<uNT*.4)c-=(c-b1)*uDn*(1.-w)*(a<uNT?1.-a/uNT*.5:1.);
+  if(am>uNT*.3)c+=vec3(uSh*1.6*(1.-w)*min(1.,(am-uNT*.3)/uNT)*mid);
+  float m=max(.02,texture2D(uM,uv).r),q=m*uE;q=q<=.78?q:.78+.22*(1.-exp(-(q-.78)/.22));
+  c=c*uG*clamp(q/m,.7,3.);
+  c=clamp((c-uLo)/(uHi-uLo),0.,1.);c=c+uCt*(c-.5)*(1.-abs(2.*c-1.))*2.;
+  float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(c.r+c.g+c.b)/3.;
+  float kk=uVib*max(0.,1.-(mx-mn))*((c.r>c.g&&c.g>c.b&&c.r-c.b>.08)?.35:1.);c+=(c-l)*kk;
+  vec3 pv=texture2D(uP,gl_FragCoord.xy/uCan).rgb;float df=abs(Y(c)-Y(pv));c=mix(c,pv,uTm*(1.-smoothstep(uNT*.8,uNT*3.,df)));
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
+let XG=null,XPAUSE=0;
+function xGLInit(cv){try{const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false})||cv.getContext('experimental-webgl');if(!gl)return null;
+  /* sem placa de vídeo de verdade (renderização por software) a prévia comum é mais leve */
+  try{const di=gl.getExtension('WEBGL_debug_renderer_info'),rn=di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):'';if(/swiftshader|llvmpipe|software|softpipe/i.test(rn)&&!window.__forceGL)return null}catch(e){}
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,XGL_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,XGL_FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const tex=u=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));return t};
+  const tV=tex(0),tM=tex(1),tP=tex(2);gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,1,1,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,new Uint8Array([110]));
+  const U={};['uT','uM','uP','uSrc','uCrop','uCan','uR','uK','uMir','uG','uE','uLo','uHi','uCt','uVib','uSh','uDn','uCd','uSk','uTm','uNT'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  gl.uniform1i(U.uT,0);gl.uniform1i(U.uM,1);gl.uniform1i(U.uP,2);
+  return{gl,U,tV,tM,tP,pw:0,ph:0,first:1,P:{g:[1,1,1],E:1,lo:0,hi:1},at:0,fat:0,faces:[]}}catch(e){console.warn('WebGL indisponível',e);return null}}
+/* geometria da prévia (mesma do desenho comum): escala, giro, espelho e zoom digital */
+function xGeo(cw,ch,src){src=src||XV;const vw0=src.videoWidth,vh0=src.videoHeight;if(!vw0)return null;const dz=XZ.opt?1:Math.max(1,XZ.z),vw=vw0/dz,vh=vh0/dz,r=((+XC.rot%360)+360)%360,sw=r%180?vh:vw,sh=r%180?vw:vh;
+  const B=XE&&FMT[XC.fmt]&&FMT[XC.fmt].B[0],a=B?B[2]/B[3]:sw/sh,rw=sw/sh>a?sh*a:sw,rh=sw/sh>a?sh:sw/a,k=Math.min(cw/rw,ch/rh);return{vw0,vh0,vw,vh,r,sw,sh,rw,rh,k,B}}
+/* camada por cima: escurece o que fica fora da foto e mostra a grade */
+function xOverlay(c){const R=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(R.width*dpr),H=Math.round(R.height*dpr);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const x=c.getContext('2d');x.clearRect(0,0,W,H);const g=xGeo(W,H);if(!g||!g.B)return;const gw=g.rw*g.k,gh=g.rh*g.k,gx=(W-gw)/2,gy=(H-gh)/2;
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,W,gy);x.fillRect(0,gy+gh,W,H-gy-gh);x.fillRect(0,gy,gx,gh);x.fillRect(gx+gw,gy,W-gx-gw,gh);
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.strokeRect(gx,gy,gw,gh);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.beginPath();for(let i=1;i<3;i++){x.moveTo(gx+gw*i/3,gy);x.lineTo(gx+gw*i/3,gy+gh);x.moveTo(gx,gy+gh*i/3);x.lineTo(gx+gw,gy+gh*i/3)}x.stroke()}
+/* mede a cena numa miniatura e atualiza os parâmetros (suavizados para não piscar) */
+function xGLStats(G){const lv=ENH[XC.enh]??.8,vw=XV.videoWidth,vh=XV.videoHeight,SW=64,SH=Math.max(8,Math.round(64*vh/vw));
+  const t=G.sc||(G.sc=document.createElement('canvas'));t.width=SW;t.height=SH;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(XV,0,0,SW,SH);const d=x.getImageData(0,0,SW,SH).data,N=SW*SH;
+  let sr=0,sg=0,sb=0,cn=0,fy=0,fn=0,cy=0,cw=0;const L=new Float32Array(N);
+  for(let p=0;p<N;p++){const i=p*4,r=d[i],g=d[i+1],b=d[i+2],l=(r*77+g*150+b*29)/65280;L[p]=l;const xx=p%SW,yy=(p/SW)|0,mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    if(l>.1&&l<.92&&mx-mn<90&&!isSkinYC(r,g,b)){sr+=r;sg+=g;sb+=b;cn++}
+    if(G.faces.some(f=>xx/SW>f.x&&xx/SW<f.x+f.w&&yy/SH>f.y&&yy/SH<f.y+f.h)){fy+=l;fn++}
+    const dx=(xx/SW-.5)*2,dy=(yy/SH-.45)*2,w=Math.max(.15,1-(dx*dx+dy*dy)*.8);cy+=l*w;cw+=w}
+  let g=[1,1,1];if(cn>40&&lv>0){const a=[sr/cn,sg/cn,sb/cn],gy=(a[0]+a[1]+a[2])/3,wt=.65*lv;g=a.map(v=>1+(Math.min(1.25,Math.max(.82,gy/v))-1)*wt)}
+  const gm=(g[0]+g[1]+g[2])/3,meter=(fn>3?fy/fn:cy/cw)*gm,E=lv?Math.pow(Math.min(2.8,Math.max(.75,(fn>3?.56:.47)/Math.max(.03,meter))),lv):1;
+  const M=new Float32Array(N);for(let p=0;p<N;p++)M[p]=L[p]*gm;blur1(M,SW,SH,Math.max(2,Math.round(Math.min(SW,SH)/14)));
+  const hist=new Uint32Array(256);for(let p=0;p<N;p++){const m=Math.max(.02,M[p]);let q=m*E;q=q<=.78?q:.78+.22*(1-Math.exp(-(q-.78)/.22));hist[Math.min(255,Math.round(L[p]*gm*Math.min(3,Math.max(.7,q/m))*255))]++}
+  const pct=pp=>{let a=0;for(let i=0;i<256;i++){a+=hist[i];if(a>=N*pp)return i}return 255};let lo=Math.min(pct(.004),36)*lv/255,hi=(255-(255-Math.max(pct(.997),210))*lv)/255;if(hi-lo<.47){lo=0;hi=1}
+  /* granulado da câmera: mede num recorte do centro em resolução real (desvio de cada pixel para a média dos vizinhos) */
+  let nt=.035;try{const S=64,cx=document.createElement('canvas');cx.width=cx.height=S;const q=cx.getContext('2d',{willReadFrequently:true});q.drawImage(XV,(vw-S)/2,(vh-S)/2,S,S,0,0,S,S);const z=q.getImageData(0,0,S,S).data,ds=[];
+    for(let y=1;y<S-1;y+=2)for(let xx=1;xx<S-1;xx+=2){const Y=i=>(z[i]*77+z[i+1]*150+z[i+2]*29)/65280,i=(y*S+xx)*4;ds.push(Math.abs(Y(i)-(Y(i-4)+Y(i+4)+Y(i-S*4)+Y(i+S*4))/4))}
+    ds.sort((a,b)=>a-b);/* quartil inferior: vem das áreas lisas (granulado), não da textura */nt=Math.min(.1,Math.max(.022,ds[ds.length>>2]*2.81*2.6))}catch(e){}
+  const P=G.P,k=G.first?1:.35;P.nt=(P.nt||nt)+(nt-(P.nt||nt))*k;P.g=P.g.map((v,i)=>v+(g[i]-v)*k);P.E+=(E-P.E)*k;P.lo+=(lo-P.lo)*k;P.hi+=(hi-P.hi)*k;
+  const u8=new Uint8Array(N);for(let p=0;p<N;p++)u8[p]=Math.min(255,M[p]*255);const gl=G.gl;gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,SW,SH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,u8);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
+/* rostos na prévia (só quando o detector já está pronto; não espera download) */
+let XFD=null;function xGLFaces(G){if(!XFD||!XV||!XV.videoWidth)return;const vw=XV.videoWidth,vh=XV.videoHeight,k=320/Math.max(vw,vh),t=G.fc||(G.fc=document.createElement('canvas'));t.width=Math.round(vw*k);t.height=Math.round(vh*k);t.getContext('2d').drawImage(XV,0,0,t.width,t.height);
+  try{const r=XFD.detect(t);G.faces=(r.detections||[]).map(d=>{const b=d.boundingBox;return{x:b.originX/t.width,y:b.originY/t.height,w:b.width/t.width,h:b.height/t.height}})}catch(e){}}
+function xGLDraw(G,cv){const gl=G.gl,R=cv.getBoundingClientRect(),dpr=Math.min(1.5,devicePixelRatio||1),W=Math.max(2,Math.round(R.width*dpr)),H=Math.max(2,Math.round(R.height*dpr));
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;G.first=1}const g=xGeo(W,H);if(!g)return false;const now=performance.now();
+  if(now-G.at>330||G.first){G.at=now;try{xGLStats(G)}catch(e){}}if(now-G.fat>1200){G.fat=now;xGLFaces(G)}
+  gl.viewport(0,0,W,H);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tV);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,XV)}catch(e){return false}
+  const U=G.U,lv=ENH[XC.enh]??.8,P=G.P,a=-g.r*Math.PI/180;
+  gl.uniform2f(U.uSrc,g.vw0,g.vh0);gl.uniform2f(U.uCrop,g.vw,g.vh);gl.uniform2f(U.uCan,W,H);gl.uniform2f(U.uR,Math.cos(a),Math.sin(a));gl.uniform1f(U.uK,g.k);gl.uniform1f(U.uMir,XC.mir?-1:1);
+  gl.uniform3f(U.uG,P.g[0],P.g[1],P.g[2]);gl.uniform1f(U.uE,P.E);gl.uniform1f(U.uLo,P.lo);gl.uniform1f(U.uHi,Math.max(P.lo+.3,P.hi));gl.uniform1f(U.uCt,.12*lv);gl.uniform1f(U.uVib,.22*lv);
+  gl.uniform1f(U.uSh,.6*lv);gl.uniform1f(U.uDn,lv?Math.min(.95,.85*lv+.1):0);gl.uniform1f(U.uCd,lv?Math.min(.95,.9*lv+.1):0);gl.uniform1f(U.uSk,XC.skin&&lv?.5:0);gl.uniform1f(U.uNT,P.nt||.035);
+  gl.uniform1f(U.uTm,G.first||!XC.nr||!lv?0:.68);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.drawArrays(gl.TRIANGLES,0,3);
+  /* guarda o quadro para a redução de ruído entre quadros */
+  if(G.pw!==W||G.ph!==H){gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,H,0);G.pw=W;G.ph=H}else gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H);
+  G.first=0;return true}
 
 /* funcionamento sem internet quando a página é servida por https (ex.: GitHub Pages): guarda a página no aparelho */
 try{if('serviceWorker' in navigator&&/^https:|^http:\/\/(localhost|127\.)/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
