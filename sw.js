@@ -2,7 +2,7 @@
    Página: abre na hora com a cópia guardada e baixa a versão nova em segundo plano (vale a partir da abertura seguinte).
    Bibliotecas externas (QR Code, recorte de fundo): usa a cópia guardada e só baixa na primeira vez.
    A sincronização (GitHub) e os mapas nunca são guardados. */
-const CACHE = 'cabine-v2';
+const CACHE = 'cabine-v3';
 const LIBS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|storage\.googleapis\.com)\//;
 
 self.addEventListener('install', e => {
