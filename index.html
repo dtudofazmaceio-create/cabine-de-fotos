@@ -517,6 +517,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 @media (max-height:720px){.xhint{display:none}}
 @media (orientation:landscape) and (max-height:560px){.xcam{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "stage bot"}
   .xbot{flex-direction:row-reverse;align-items:center;padding-top:6px}.xctl{grid-template-columns:auto;grid-template-rows:1fr auto 1fr;width:auto;height:100%;justify-items:center;gap:14px}.xfm{flex-direction:column;max-height:70vh;overflow-y:auto}.xcam .xlast{justify-self:center}.xcam .xflip{justify-self:center}}
+.xfold{border-top:1px solid rgba(255,255,255,.12);padding-top:10px;margin-top:2px}.xfold [hidden]{display:none}
 </style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
 <script async onload="try{mkqr()}catch(e){}" src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -3049,7 +3050,8 @@ function xCaps(c){XTORCH=!!(c&&c.torch);XSCR=!!c&&!c.rear;
   xZUI();xFlashUI()}
 let XNOTE='',XINF='';function xInfo(t){XINF=t||'';const i=$('#xinf');if(i)i.textContent=[XNOTE,XINF,XE?(xIsOrig()?'foto original da câmera':'melhoria '+({soft:'suave',auto:'automática',strong:'forte'}[XC.enh]||'de pele')):''].filter(Boolean).join(' · ')}
 function xFlashUI(){const b=$('#xflash');if(!b)return;const ok=XTORCH||XSCR;b.classList.toggle('on',ok&&XC.flash);b.classList.toggle('na',!ok);
-  b.title=b.ariaLabel=!ok?'Esta câmera não tem flash disponível no navegador':'Flash '+(XC.flash?'ligado':'desligado')+(XTORCH?' (lanterna)':' (tela branca)');
+  if(XC.fold){b.classList.remove('on');b.classList.add('na');b.title=b.ariaLabel='Modo pasta: o flash é o da própria câmera e dispara junto com a foto';b.innerHTML=ico('zap');return}
+  b.title=b.ariaLabel=!ok?'Esta câmera não tem flash disponível no navegador':'Flash '+(XC.flash?'ligado':'desligado')+(XTORCH?' (lanterna)':' (tela branca do aparelho: não aciona o flash da câmera; para isso use "Fotos pela pasta")');
   b.innerHTML=ico('zap')}
 const zf=z=>(Math.round(z*10)/10).toString().replace('.',',')+'x';
 function xZUI(){const w=$('#xzoom');if(!w)return;const show=XZ.max>XZ.min+.05;w.hidden=!show||!XS;if(!show)return;
@@ -3087,7 +3089,7 @@ function xLoop(){cancelAnimationFrame(XRAF);const c=$('#xpv');if(!c||!XS)return;
 function xUI(){const o=$('#xcam');if(!o||!XE)return;const fs=FK.filter(k=>XE.cfg[k]);if(!fs.includes(XC.fmt))XC.fmt=fs[0]||'pola';
   const fm=o.querySelector('#xfm');fm.hidden=fs.length<2;fm.innerHTML=fs.map(k=>`<button class="${k===XC.fmt?'on':''}" data-x=fmt data-k=${k}>${esc(FMT[k].n)}${FMT[k].B.length>1?' · '+FMT[k].B.length+' poses':''}</button>`).join('');
   const on=fm.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
-  o.querySelector('#xmir').checked=XC.mir;o.querySelector('#xenh').value=XC.enh||'auto';o.querySelector('#xskin').checked=!!XC.skin;o.querySelector('#xnr').checked=!!XC.nr;o.querySelector('#xauto').checked=XC.auto;o.querySelector('#xrot').value=XC.rot;o.querySelector('#xres').value=XC.res;xFlashUI()}
+  o.querySelector('#xmir').checked=XC.mir;{const fo=o.querySelector('#xfold');if(fo)fo.checked=!!XC.fold}o.querySelector('#xenh').value=XC.enh||'auto';o.querySelector('#xskin').checked=!!XC.skin;o.querySelector('#xnr').checked=!!XC.nr;o.querySelector('#xauto').checked=XC.auto;o.querySelector('#xrot').value=XC.rot;o.querySelector('#xres').value=XC.res;xFlashUI()}
 const canFS=()=>{const e=document.documentElement;return!!(e.requestFullscreen||e.webkitRequestFullscreen)&&!/iPhone|iPod/.test(navigator.userAgent)};
 async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert(IOS?'Abra a cabine pelo Safari (endereço https) para usar a câmera.':'Este navegador não dá acesso à câmera. Use o Google Chrome ou o Microsoft Edge.');
   XC={...XC,...((await kvGet('xcam'))||{})};if((XC.v||0)<3){XC.v=3;XC.res='max';XC.enh=XC.enh||'auto';xSave()}if((ENH[XC.enh]||0)>0)faceDet().then(d=>{XFD=d;FDO=1}).catch(()=>{});if(!XC.wsid){XC.wsid=Math.random().toString(36).slice(2,10);xSave()}XGID=gid;XLAST=null;
@@ -3097,7 +3099,7 @@ async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigato
   <div class=xstage id=xstage><canvas id=xgl></canvas><canvas id=xpv></canvas><span id=xst class=xst hidden></span>
     <div id=xzoom class=xzoom hidden><div class=xzp></div><input type=range id=xzr aria-label="Zoom"></div>
     <div id=xcd></div><div id=xfl></div>
-    <div class=xsheet hidden><h3>Ajustes da câmera</h3><label>Câmera<select id=xdev></select></label><label>Resolução<select id=xres><option value=max>Máxima da câmera (melhor qualidade)</option><option value=720>HD 1280×720</option><option value=1080>Full HD 1920×1080</option><option value=4k>4K 3840×2160</option></select></label><label>Girar a imagem<select id=xrot><option value=0>Sem giro</option><option value=90>90° (câmera em pé)</option><option value=180>180°</option><option value=270>270°</option></select></label><label>Melhorar fotos automaticamente<select id=xenh><option value=off>Original da câmera (sem tratamento)</option><option value=soft>Suave</option><option value=auto>Automático (recomendado)</option><option value=strong>Forte (câmera fraca / pouca luz)</option></select></label><p class=m style="font-size:12px;margin:-4px 0 0;color:#9ca3af">Detecta rostos, ajusta a luz e a pele, tira granulado e manchas coloridas e aplica nitidez para impressão.</p><label class=ck><input type=checkbox id=xskin> Suavizar pele (efeito beleza leve)</label><label class=ck><input type=checkbox id=xnr> Reduzir granulado (junta 3 quadros)</label><label class=ck><input type=checkbox id=xmir> Espelhar (efeito espelho)</label><label class=ck><input type=checkbox id=xauto> Imprimir automaticamente ao fotografar</label><div class=xsr><button data-x=rescan>${ico('reset')}Procurar câmeras</button><button class=pri data-x=cfg>${ico('check')}Pronto</button></div></div>
+    <div class=xsheet hidden><h3>Ajustes da câmera</h3><label>Câmera<select id=xdev></select></label><label>Resolução<select id=xres><option value=max>Máxima da câmera (melhor qualidade)</option><option value=720>HD 1280×720</option><option value=1080>Full HD 1920×1080</option><option value=4k>4K 3840×2160</option></select></label><label>Girar a imagem<select id=xrot><option value=0>Sem giro</option><option value=90>90° (câmera em pé)</option><option value=180>180°</option><option value=270>270°</option></select></label><label>Melhorar fotos automaticamente<select id=xenh><option value=off>Original da câmera (sem tratamento)</option><option value=soft>Suave</option><option value=auto>Automático (recomendado)</option><option value=strong>Forte (câmera fraca / pouca luz)</option></select></label><p class=m style="font-size:12px;margin:-4px 0 0;color:#9ca3af">Detecta rostos, ajusta a luz e a pele, tira granulado e manchas coloridas e aplica nitidez para impressão.</p><label class=ck><input type=checkbox id=xskin> Suavizar pele (efeito beleza leve)</label><label class=ck><input type=checkbox id=xnr> Reduzir granulado (junta 3 quadros)</label><label class=ck><input type=checkbox id=xmir> Espelhar (efeito espelho)</label><label class=ck><input type=checkbox id=xauto> Imprimir automaticamente ao fotografar</label>${canFold()?`<div class=xfold><label class=ck><input type=checkbox id=xfold> Fotos pela pasta: a câmera tira a foto (flash da câmera, resolução total)</label><small id=xfst class=m style="display:block;font-size:12px;color:#9ca3af;margin:2px 0 6px"></small><div class=xsr><button data-x=fpick>${ico('image')}Escolher pasta</button><button data-x=fperm hidden>${ico('check')}Permitir pasta</button></div></div>`:''}<div class=xsr><button data-x=rescan>${ico('reset')}Procurar câmeras</button><button class=pri data-x=cfg>${ico('check')}Pronto</button></div></div>
     <div id=xwifi class=xwifi hidden></div><div id=xres2 class=xres2 hidden></div></div>
   <div class=xbot><div id=xfm class=xfm></div>
     <div class=xctl><button class=xlast id=xlast data-x=last aria-label="Última foto" disabled></button><button class=xshut data-x=go aria-label="Fotografar"><i></i></button><button class="xib xflip" id=xflip data-x=flip title="Trocar câmera (frontal/traseira)" aria-label="Trocar câmera">${ico('flip')}</button></div>
@@ -3115,10 +3117,10 @@ async function camOpen(gid){if(!gid)return;if(!navigator.mediaDevices||!navigato
   if(!E){const ev=EVS.find(e=>e.gid===gid);E={cfg:{...(gid===S.gid?cfg:DEF),event:(ev&&ev.name)||(gid===S.gid&&cfg.event)||'Evento'},fr:{},bgg:null,tmp:1};XNOTE='modelo do evento não guardado aqui · usando o modelo '+(gid===S.gid?'atual':'padrão')}
   if(!$('#xcam')||XGID!==gid)return;
   XE=E;XFR=E.tmp&&gid===S.gid?{...FR}:await evFrames(E);
-  o.querySelector('#xev').textContent=XE.cfg.event;xInfo('');xUI();xFill(await xDevices());xStart();
+  o.querySelector('#xev').textContent=XE.cfg.event;xInfo('');xUI();xFill(await xDevices());xStart();if(canFold()){await xFoldLoad();if(XC.fold)xFoldStart(false);else xFoldUI()}
   if(!E.tmp)fetchEv(gid).then(async({E:E2})=>{if(!$('#xcam')||XGID!==gid)return;const f2=await evFrames(E2);if(!$('#xcam')||XGID!==gid)return;XE=E2;XFR=f2;o.querySelector('#xev').textContent=E2.cfg.event;xUI()})
     .catch(()=>{if($('#xcam')&&XGID===gid){XNOTE='sem internet · usando o modelo guardado';xInfo(XINF)}})}
-function camClose(){xStop();clearTimeout(XRST);removeEventListener('keydown',xKey,true);navigator.mediaDevices&&navigator.mediaDevices.removeEventListener&&navigator.mediaDevices.removeEventListener('devicechange',xDevChg);
+function camClose(){xStop();xFoldStop();clearTimeout(XRST);removeEventListener('keydown',xKey,true);navigator.mediaDevices&&navigator.mediaDevices.removeEventListener&&navigator.mediaDevices.removeEventListener('devicechange',xDevChg);
   const o=$('#xcam');if(o)o.remove();document.documentElement.classList.remove('xon');const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
   XE=XFR=null;XV=null;if(XG){try{const e=XG.gl.getExtension('WEBGL_lose_context');e&&e.loseContext()}catch(er){}XG=null}if(typeof page==='function'&&$('#pg'))page()}
 async function xDevChg(){const ds=await xDevices();xFill(ds);if(XC.dev==='wifi')return;if(!XS||XS.getVideoTracks().every(t=>t.readyState==='ended'))xStart()}
@@ -3143,9 +3145,10 @@ async function xFlip(){if(XC.dev==='wifi')return wSend({t:'flip'});const ds=awai
 async function xAct(e){const b=e.target.closest('[data-x]');if(!b||b.disabled&&b.dataset.x!=='flash')return;const a=b.dataset.x;
   if(a==='close')return camClose();if(a==='go')return xShoot();
   if(a==='cfg'){const s=$('#xcam .xsheet');s.hidden=!s.hidden;return}
-  if(a==='flash'){if(!(XTORCH||XSCR)){xMsg(XC.dev==='wifi'?'O celular está na câmera traseira sem flash liberado pelo navegador.':'A câmera traseira não tem flash disponível no navegador. Use a frontal (o flash vira tela branca) ou luz ambiente.','err');setTimeout(()=>xMsg(''),4500);return}XC.flash=!XC.flash;xSave();return xFlashUI()}
+  if(a==='flash'){if(XC.fold){xMsg('Modo pasta: o flash da câmera dispara sozinho junto com a foto. Ligue o flash na câmera.','ok');return}if(!(XTORCH||XSCR)){xMsg(XC.dev==='wifi'?'O celular está na câmera traseira sem flash liberado pelo navegador.':'A câmera traseira não tem flash disponível no navegador. Use a frontal (o flash vira tela branca) ou luz ambiente.','err');setTimeout(()=>xMsg(''),4500);return}XC.flash=!XC.flash;xSave();return xFlashUI()}
   if(a==='fs'){const el=$('#xcam'),fe=document.fullscreenElement||document.webkitFullscreenElement;try{if(fe)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}catch(er){}return}
   if(a==='rescan'){xFill(await xDevices());return xStart()}
+  if(a==='fpick')return xFoldPick();if(a==='fperm')return xFoldStart(true);
   if(a==='flip')return xFlip();
   if(a==='zp')return xZoom(+b.dataset.k);
   if(a==='last'){if(XLAST)xResult(XLAST.p,XLAST.msg);return}
@@ -3159,6 +3162,7 @@ async function xChg(e){const t=e.target;if(t.id==='xdev'){XC.dev=t.value;XC.pick
     const m=$('#xmir');if(m)m.checked=XC.mir;xSave();xFill(await xDevices());return xStart()}
   if(t.id==='xres'){XC.res=t.value;xSave();return XC.dev==='wifi'?wSend({t:'res',v:XC.res}):xStart()}
   if(t.id==='xrot'){XC.rot=+t.value;return xSave()}if(t.id==='xmir'){XC.mir=t.checked;return xProfSave()}if(t.id==='xauto'){XC.auto=t.checked;return xSave()}
+  if(t.id==='xfold'){XC.fold=t.checked;xSave();if(XC.fold&&!XPD.dir)return xFoldPick();return xFoldStart(true)}
   if(t.id==='xenh'){XC.enh=t.value;XPF2=0;xProfSave();return xInfo(XINF)}if(t.id==='xskin'){XC.skin=t.checked;xProfSave();return xInfo(XINF)}if(t.id==='xnr'){XC.nr=t.checked;return xProfSave()}}
 /* flash local: lanterna da câmera (quando o navegador libera) ou tela branca (câmera virada para as pessoas) */
 async function xLight(on){if(!XC.flash||XC.dev==='wifi')return;
@@ -3170,11 +3174,17 @@ async function xGrab(){if(XC.dev==='wifi'&&WDC&&WDC.readyState==='open'){const i
     const im=u&&await loadImg(u);if(im){const c=document.createElement('canvas');xDraw(c,true,im);return c}}
   XPAUSE=1;XMAXW=XC.nr&&XC.dev!=='wifi'&&!xIsOrig()?3200:4096;await xLight(true);let c;if(XC.nr&&XC.dev!=='wifi')c=await xStack(XV.videoWidth*XV.videoHeight>3.2e6?4:5);else{c=document.createElement('canvas');xDraw(c,true)}await xLight(false);XPAUSE=0;return c}
 async function xShoot(){const rs=$('#xres2');if(rs&&!rs.hidden){clearTimeout(XRST);rs.hidden=true;rs.innerHTML=''}
+  if(XC.fold){if(XPD.on){const cd=$('#xcd');if(cd){cd.innerHTML='<small>Dispare pela câmera<br>(controle remoto, botão da câmera ou app no computador)</small>';setTimeout(()=>{if(cd.innerHTML.includes('Dispare'))cd.innerHTML=''},3500)}}else xFoldStart(true);return}
   if(XBUSY||!XE||!XS||!XV||!XV.videoWidth)return;XBUSY=1;const o=$('#xcam'),cd=$('#xcd'),fl=$('#xfl');o.classList.add('busy');const sh=$('#xcam .xsheet');if(sh)sh.hidden=true;
   try{const f=XC.fmt,N=FMT[f].B.length,shots=[],si=Math.max(3,+XE.cfg.si||6);let at=0;
     for(let i=0;i<N;i++){const w=i?si:3;
       for(let c=w;c>0;c--){const sub=N>1?(i&&c>3?'Mude de pose!':'Pose '+(i+1)+' de '+N):'';cd.innerHTML=`<b>${c}</b>${sub?`<small>${sub}</small>`:''}`;cd.style.animation='none';void cd.offsetWidth;cd.style.animation='';wSend({t:'cd',n:c,s:sub});await sleep(1000)}
       cd.innerHTML='';wSend({t:'cd',n:''});wSend({t:'fl'});shots.push(await xGrab());if(!i)at=Date.now();fl.style.opacity=1;await sleep(130);fl.style.opacity=0;await sleep(N>1?700:150)}
+    await xProduce(f,shots,at)}
+  catch(er){xMsg('Falha ao fotografar: '+er.message,'err')}
+  finally{XBUSY=0;XPAUSE=0;if(o)o.classList.remove('busy')}}
+/* monta, guarda e (se ligado) imprime: usado pelo disparo do vídeo e pelo modo pasta */
+async function xProduce(f,shots,at){const cd=$('#xcd');
     cd.innerHTML='<small>'+(xIsOrig()?'Preparando a foto…':'Melhorando a foto…')+'</small>';XPAUSE=1;let hd=null;try{try{hd=shots.map((c,i)=>cropHD(c,f,i))}catch(e){hd=null}for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i)}finally{XPAUSE=0}cd.innerHTML='';
     const img=cvURL(composeFor(XE,XFR,f,shots),'image/jpeg',.95);shots.forEach(c=>c.width=c.height=0);
     const ts=Date.now(),p={name:'cam:'+XGID.slice(0,7)+':'+ts,ev:XGID,evn:XE.cfg.event,ts,guest:'câmera',fmt:f,img,status:'pending',rx:ts,at,loc:null,src:'cam',hd:!!(hd&&hd.every(Boolean))};
@@ -3182,11 +3192,49 @@ async function xShoot(){const rs=$('#xres2');if(rs&&!rs.hidden){clearTimeout(XRS
     await pPut(p);let msg='Foto na fila de impressão.';
     if(XC.auto){const r=await printPhoto(p);msg=r==='held'?'Foto separada: a folha agrupada sai quando completar.':IOS?'Toque em Imprimir para mandar à impressora.':'Foto enviada para a impressora.'}
     await badge();wSend({t:'ok'});XLAST={p,msg};const lb=$('#xlast');if(lb){lb.disabled=false;lb.style.backgroundImage='url("'+img+'")'}xResult(p,msg)}
-  catch(er){xMsg('Falha ao fotografar: '+er.message,'err')}
-  finally{XBUSY=0;XPAUSE=0;if(o)o.classList.remove('busy')}}
 function xResult(p,msg){const rs=$('#xres2');if(!rs)return;clearTimeout(XRST);
   rs.innerHTML=`<img src="${p.img}" alt="Foto"><p>${ico('checkc')}${esc(msg)}</p><div class=xrb>${p.hd?`<button data-x=rshd>${ico('download')}<span>Baixar em alta (PNG)</span></button>`:''}<button data-x=rsp>${ico('print')}<span>Imprimir de novo</span></button><button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
   rs.hidden=false;XRST=setTimeout(()=>{rs.hidden=true;rs.innerHTML=''},IOS&&XC.auto?3500:6000)}
+
+/* ---------- FOTOS PELA PASTA (a câmera tira a foto de verdade, com flash) ----------
+   Pelo HDMI/USB o sistema só recebe o vídeo ao vivo: não consegue disparar a câmera nem o flash.
+   Neste modo a própria câmera tira a foto (controle remoto, botão da câmera ou app da Sony/Canon/Nikon no computador),
+   o programa da câmera salva o JPG numa pasta do computador e o sistema pega cada foto nova na hora:
+   resolução total da câmera, flash funcionando. Tirinha: junta as próximas N fotos (uma por pose).
+   O vídeo ao vivo (HDMI) continua aparecendo na tela para as pessoas se posicionarem.
+   Só no Chrome/Edge do computador (o Safari do iPad não deixa sites lerem pastas). */
+const canFold=()=>!!window.showDirectoryPicker;
+let XPD={dir:null,seen:null,timer:0,busy:0,pend:[],at:0,last:0,on:0};
+async function xFoldLoad(){try{XPD.dir=(await kvGet('xfold'))||null}catch(e){XPD.dir=null}}
+async function xFoldPick(){try{const d=await window.showDirectoryPicker({id:'cabine-camera',mode:'read'});XPD.dir=d;try{await kvSet('xfold',d)}catch(e){}XC.fold=true;xSave();xUI();await xFoldStart(true)}catch(e){if(e&&e.name!=='AbortError')xFoldUI('Não consegui abrir a pasta: '+e.message,1)}}
+function xFoldStop(){clearInterval(XPD.timer);XPD.timer=0;XPD.on=0}
+function xFoldUI(msg,warn){const s=$('#xfst');const n=XPD.dir?XPD.dir.name:'';
+  if(s)s.innerHTML=XC.fold?(XPD.on?`Lendo a pasta <b>${esc(n)}</b>. Cada foto nova entra sozinha.`:esc(msg||'')):'Desligado: a foto sai do vídeo ao vivo (sem o flash da câmera).';
+  const fp=$('#xcam [data-x=fperm]');if(fp)fp.hidden=!(XC.fold&&XPD.dir&&!XPD.on);
+  const hn=$('#xcam .xhint');if(hn){if(!hn.dataset.d)hn.dataset.d=hn.innerHTML;hn.innerHTML=XC.fold?'<b>Modo pasta:</b> dispare pela câmera (controle remoto, botão da câmera ou app no computador). A foto entra sozinha, com o flash da câmera.':hn.dataset.d}
+  if(XC.fold&&XPD.on){const N=FMT[XC.fmt]?FMT[XC.fmt].B.length:1;xMsg('Modo pasta: dispare pela câmera'+(N>1?` · pose ${XPD.pend.length+1} de ${N}`:''),'ok')}
+  else if(XC.fold)xMsg(msg||'Modo pasta: escolha a pasta em Ajustes',warn?'err':'');xFlashUI()}
+async function xFoldStart(gest){xFoldStop();if(!XC.fold){xFoldUI();xMsg('');return}if(!canFold())return xFoldUI('Este navegador não lê pastas. Use o Chrome ou o Edge no computador.',1);
+  const d=XPD.dir;if(!d)return xFoldUI('Escolha a pasta onde o programa da câmera salva as fotos.',1);
+  let p='prompt';try{p=await d.queryPermission({mode:'read'})}catch(e){}
+  if(p!=='granted'&&gest)try{p=await d.requestPermission({mode:'read'})}catch(e){}
+  if(p!=='granted')return xFoldUI('Toque em "Permitir pasta" em Ajustes para o sistema ler as fotos da câmera.',1);
+  XPD.seen=new Set();try{for await(const[n,h]of d.entries())if(h.kind==='file')XPD.seen.add(n)}catch(e){return xFoldUI('Não consegui ler a pasta: '+e.message,1)}
+  XPD.on=1;XPD.pend=[];xFoldUI();XPD.timer=setInterval(xFoldPoll,700)}
+async function xFoldPoll(){if(XPD.busy||!XPD.on||!XPD.dir||!$('#xcam'))return;XPD.busy=1;try{
+    const nw=[];for await(const[n,h]of XPD.dir.entries()){if(h.kind!=='file'||XPD.seen.has(n)||!/\.(jpe?g|png)$/i.test(n)||n.startsWith('.'))continue;nw.push([n,h])}
+    nw.sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+    for(const[n,h]of nw){let f=await h.getFile();const s0=f.size;await sleep(400);f=await h.getFile();if(f.size!==s0||f.size<2000)continue;/* ainda gravando: pega na próxima volta */
+      XPD.seen.add(n);await xFoldGot(f)}}
+  catch(e){xMsg('Pasta: '+e.message,'err')}finally{XPD.busy=0}}
+async function xFoldGot(file){if(!XE)return;const f=XC.fmt,N=FMT[f].B.length,cd=$('#xcd');let bm;
+  try{bm=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){try{bm=await createImageBitmap(file)}catch(e2){return xMsg('Não consegui abrir '+file.name,'err')}}
+  const k=Math.min(1,6000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+  if(XPD.pend.length&&Date.now()-XPD.last>120000){XPD.pend.forEach(q=>q.width=q.height=0);XPD.pend=[]}/* tirinha abandonada: recomeça */
+  XPD.pend.push(c);XPD.last=Date.now();if(XPD.pend.length===1)XPD.at=XPD.last;
+  if(XPD.pend.length<N){if(cd){cd.innerHTML=`<b>${XPD.pend.length}/${N}</b><small>Foto recebida! Próxima pose…</small>`;setTimeout(()=>{if(!XBUSY&&cd.innerHTML.includes('Foto recebida'))cd.innerHTML=''},2500)}return xFoldUI()}
+  const shots=XPD.pend.splice(0,N),o=$('#xcam');XBUSY=1;if(o)o.classList.add('busy');try{await xProduce(f,shots,XPD.at)}catch(e){xMsg('Falha ao montar a foto: '+e.message,'err')}finally{XBUSY=0;if(o)o.classList.remove('busy');xFoldUI()}}
+
 /* imprime uma foto da fila (mesma regra do botão Imprimir: respeita o agrupamento). Devolve 'held' quando fica esperando completar a folha */
 async function printPhoto(p){
   if(grpOn()){const k2=p.fmt,N=grpN(),g=(await grpList(k2,[])).filter(x=>x.name!==p.name);g.push(p);
