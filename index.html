@@ -631,9 +631,12 @@ function printImg(src,kind){
   const go=()=>goPrint(f);
   Promise.all([...d.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(go)}
 const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'foto',
-fname=(g,ts)=>'foto-'+slug(cfg.event)+(g?'-'+slug(g):'')+'-'+ts+'.jpg';
+fname=(g,ts)=>'foto-'+slug(cfg.event)+(g?'-'+slug(g):'')+'-'+ts+'.png';
 /* salva a foto: no celular abre "Salvar imagem/Compartilhar"; no computador baixa o arquivo */
 async function saveImg(url,name){let bl;try{bl=await(await fetch(url)).blob()}catch(e){}
+  /* todo download sai em PNG (sem nova compressão) */
+  name=String(name||'foto').replace(/\.(jpe?g|webp)$/i,'')+(/\.png$/i.test(name)?'':'.png');
+  if(bl&&bl.type!=='image/png')try{const b=await createImageBitmap(bl),c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0);const pb=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=0;if(pb)bl=pb}catch(e){}
   const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
   if(bl&&mob&&navigator.canShare){const file=new File([bl],name,{type:bl.type||'image/jpeg'});
     if(navigator.canShare({files:[file]}))try{await navigator.share({files:[file],title:cfg.event});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -2318,7 +2321,7 @@ async function newEv(copy){if(!S.tok){alert('Primeiro informe o token do GitHub 
   const n0=prompt('Nome do novo evento:',copy?(cfg.event||'Evento')+' (cópia)':'');if(!n0||!n0.trim())return;const name=n0.trim().slice(0,60);
   if(dirt&&!copy&&!confirm('Há alterações não publicadas no evento atual. Continuar mesmo assim?'))return;
   try{let files={};
-    if(copy){const g=await gGet();for(const n in g.files)if(n.startsWith('frame-')||n==='bg.txt')files[n]={content:await txt(g.files[n])};for(const k in newFr)files['frame-'+k+'.txt']={content:newFr[k]};files['config.json']={content:JSON.stringify({...cfg,event:name})}}
+    if(copy){const g=await gGet();for(const n in g.files)if(n.startsWith('frame-')||n.startsWith('framehd-')||n==='bg.txt')files[n]={content:await txt(g.files[n])};for(const k in newFr)files['frame-'+k+'.txt']={content:newFr[k]};files['config.json']={content:JSON.stringify({...cfg,event:name})}}
     else files['config.json']={content:JSON.stringify({...DEF,event:name,my:cfg.my||[]})};
     const r=await gh('POST','',{description:'Cabine de Fotos · '+name,public:false,files});await evUpsert(r.id,name);dirt=0;await useEv(r.id);show('design')}
   catch(e){alert('Não consegui criar o evento: '+e.message)}}
@@ -2452,7 +2455,7 @@ async function design(){
   :`<p class=m>Envie o logo da empresa, da marca ou do evento (PNG com fundo transparente fica melhor). Depois <b>arraste o logo na prévia</b> ou use os controles abaixo.</p>
     <label>Logo ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':''}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?lgCtl():''}`,
   png:`<p class=m>Envie um PNG transparente (arte de designer, logo, moldura pronta). Ele é desenhado por cima do modelo.</p>
-    ${FK.map(k=>`<label>${FMT[k].n} · ${FMT[k].W}×${FMT[k].H} px ${FR[k]?'<span class="ok tag"><i class=dot></i>ativa</span>':''}<input type=file data-k=${k} accept=image/*></label>${frRow(k)}`).join('')}
+    ${FK.map(k=>`<label>${FMT[k].n} · envie em alta: ${Math.round(FMT[k].W*2.5)}×${Math.round(FMT[k].H*2.5)} px (mínimo ${FMT[k].W}×${FMT[k].H}) ${FR[k]?'<span class="ok tag"><i class=dot></i>ativa</span>':''}<input type=file data-k=${k} accept=image/*></label>${frRow(k)}`).join('')}
     `};
   return `<div class=studio><div class=card><div class=seg>${DT.map(([k,n,i])=>`<button class="${k===dtab?'on':''}" data-a=sub data-k=${k}>${ico(i)}${n}</button>`).join('')}</div>${P[dtab]}</div>
   <aside class="card pvc"><div class=ph><h2>Prévia ao vivo</h2><div class=seg>${[['all','Todas'],...FK.map(k=>[k,FMT[k].n])].map(([k,n])=>`<button class="${k===pf?'on':''}" data-a=pf data-k=${k}>${n}</button>`).join('')}</div></div>
@@ -2740,7 +2743,7 @@ async function inp(e){const t=e.target;
     if(['qty','paper','gap','guides'].includes(g))saveF34();return upd34()}
   if(t.id==='bgf'){const f=t.files[0];if(f){BG.img=shrink(await createImageBitmap(f),1600).toDataURL('image/jpeg',.8);await kvSet('bg',BG);applyBG(BG);if(cfg.bgG)dirty();await page()}return}
   if(t.dataset.b){const b=t.dataset.b;BG[b]=+t.value;const o=t.parentNode.querySelector('output');if(o)o.textContent=t.value+(t.dataset.u||'');applyBG(BG);updBGp();kvSet('bg',BG);if(cfg.bgG&&BG.img)dirty();return}
-  if(t.type==='file'){const f=t.files[0];if(!f)return;const k=t.dataset.k,W=FMT[k].W,H=FMT[k].H,b=await createImageBitmap(f),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(b,0,0,W,H);newFr[k]=c.toDataURL('image/png');FR[k]=await loadImg(newFr[k]);dirty();return page()}
+  if(t.type==='file'){const f=t.files[0];if(!f)return;const k=t.dataset.k,W=FMT[k].W,H=FMT[k].H,b=await createImageBitmap(f),c=document.createElement('canvas');c.width=W;c.height=H;{const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(b,0,0,W,H)}newFr[k]=c.toDataURL('image/png');{const hs=Math.min(2.5,b.width/W,b.height/H);if(hs>1.15){const h=document.createElement('canvas');h.width=Math.round(W*hs);h.height=Math.round(H*hs);const q=h.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(b,0,0,h.width,h.height);newFrHD[k]=h.toDataURL('image/png');h.width=h.height=0}else delete newFrHD[k]}FR[k]=await loadImg(newFr[k]);dirty();return page()}
   if(t.id==='qpp'){QPP=t.value;return q6prev()}
   const f=t.dataset.f;if(!f)return;
   cfg[f]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(1,+t.value||1):t.type==='range'?+t.value:t.value;if(t.type==='range'){const o=t.parentNode.querySelector('output');o&&(o.textContent=t.value)}dirty();if(f==='prt'||f==='gdl'||f==='intro'||f==='vbOn')return page();if(f==='font'||t.type==='color'||f==='event'||f==='foot'||f==='dt')cfg.tpl=cfg.tpl;prev()}
@@ -2917,13 +2920,14 @@ async function act(e){
       printGrid(L,g.map(p=>p.img));for(const p of g){p.status='printed';await pPut(p)}await sleep(3000)}
     await badge();return page()}
   if(a==='sv')return save();
-  if(a==='dl'){const p=await pGet(k);if(p)saveImg(p.orig||p.img,fname(p.guest,p.ts));return}
-  if(a==='dla'){const ps=(await pAll()).sort((x,y)=>x.ts-y.ts);if(!ps.length||!confirm('Baixar '+ps.length+' foto(s) com moldura?\nSe o navegador perguntar, permita vários downloads.'))return;for(const p of ps){await saveImg(p.orig||p.img,fname(p.guest,p.ts));await sleep(400)}return}
+  if(a==='dlhd')return dlHD(k);
+  if(a==='dl'){const p=await pGet(k);if(p)await dlBest(p);return}
+  if(a==='dla'){const ps=(await pAll()).sort((x,y)=>x.ts-y.ts);if(!ps.length||!confirm('Baixar '+ps.length+' foto(s) com moldura?\nSe o navegador perguntar, permita vários downloads.'))return;for(const p of ps){await dlBest(p);await sleep(400)}return}
   if(a==='pr'){const p=await pGet(k);if(!p)return;await printPhoto(p);await badge();return page()}
   if(a==='hx'){const hs=await grpList(k,[]);setGH(GH.filter(n=>!hs.some(p=>p.name===n)));return page()}
   if(a==='hsolo'){const hs=await grpList(k,[]);if(hs.length){await printGroup(k,hs);await badge()}return page()}
-  if(a==='rm'){if(GH.includes(k))setGH(GH.filter(n=>n!==k));await pDel(k);await badge();return page()}
-  if(a==='lq'){if(confirm('Apagar todas as fotos guardadas neste computador?')){for(const p of await pAll())await pDel(p.name);page()}return}
+  if(a==='rm'){if(GH.includes(k))setGH(GH.filter(n=>n!==k));await pDel(k);kvDel('hd:'+k).catch(()=>{});await badge();return page()}
+  if(a==='lq'){if(confirm('Apagar todas as fotos guardadas neste computador?')){for(const p of await pAll()){await pDel(p.name);kvDel('hd:'+p.name).catch(()=>{})}page()}return}
   if(a==='zr'||a==='za'){if(!S.gid||(a==='za'&&!confirm('Liberar a cota de todos os convidados?')))return;const g=await gGet(),d={};Object.keys(g.files).filter(n=>a==='za'?n.startsWith('c-'):n.startsWith('c-'+k+'-')).forEach(n=>d[n]=null);if(Object.keys(d).length)await gSet(d);return tick()}
   if(a==='qp'){if(!S.gid)return;return printImg(qrCard().toDataURL('image/png'),'qr')}
   if(a==='qd'){if(!S.gid)return;const cv=qrCard(),a2=document.createElement('a');a2.href=cv.toDataURL('image/png');a2.download='qrcode-'+String(cfg.event).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';document.body.appendChild(a2);a2.click();return setTimeout(()=>a2.remove(),500)}
@@ -2949,7 +2953,9 @@ async function save(){
     const dk=Object.keys(delFr).filter(k=>!newFr[k]);if(dk.length){const g=await gGet();dk.forEach(k=>{if(g.files['frame-'+k+'.txt'])files['frame-'+k+'.txt']=null})}
     for(const k in newFr)files['frame-'+k+'.txt']={content:newFr[k]};
     if(cfg.bgG&&BG.img)files['bg.txt']={content:JSON.stringify({img:BG.img,op:BG.op,z:BG.z,x:BG.x,y:BG.y})};else{const g=await gGet();if(g.files['bg.txt'])files['bg.txt']=null}
-    await gSet(files);newFr={};delFr={};dirt=0;evUpsert(S.gid,cfg.event);$('#dr').className='ok';$('#dr').innerHTML=ico('checkc')+'Publicado para os convidados'}
+    {const g0=await gGet();for(const k of new Set([...Object.keys(newFr),...dk]))if(newFrHD[k])files['framehd-'+k+'.txt']={content:newFrHD[k]};else if(g0.files['framehd-'+k+'.txt'])files['framehd-'+k+'.txt']=null}
+    try{await gSet(files)}catch(e){const hk=Object.keys(files).filter(n=>n.startsWith('framehd-')&&files[n]);if(!hk.length)throw e;hk.forEach(n=>delete files[n]);await gSet(files);alert('A moldura em alta resolução é grande demais para o Gist e não foi publicada. A moldura normal foi publicada. Dica: envie a arte em PNG com menos de ~3000 px.')}
+    newFr={};newFrHD={};delFr={};dirt=0;evUpsert(S.gid,cfg.event);$('#dr').className='ok';$('#dr').innerHTML=ico('checkc')+'Publicado para os convidados'}
   catch(e){$('#dr').textContent='Falha ao salvar: '+e.message}
   b.disabled=false}
 
@@ -2999,11 +3005,12 @@ function xProfSave(){if(!XCK)return;XC.prof=XC.prof||{};XC.prof[XCK]={enh:XC.enh
 const xIsOrig=()=>!(ENH[XC.enh]>0)&&!XC.skin;
 async function fetchEv(gid){const g=await gh('GET','/'+gid),f=g.files,c={...DEF,...JSON.parse(f['config.json']?await txt(f['config.json']):'{}')},fr={};
   for(const k of[...FK,'bg','logo','vbg']){const ff=f['frame-'+k+'.txt'];if(ff){const u=await txt(ff);if(u.startsWith('data:'))fr[k]=u}}
+  const frhd={};for(const k of FK){const ff=f['framehd-'+k+'.txt'];if(ff)try{const u=await txt(ff);if(u.startsWith('data:'))frhd[k]=u}catch(e){}}
   let bgg=null;if(c.bgG&&f['bg.txt'])try{bgg=JSON.parse(await txt(f['bg.txt']))}catch(e){}
-  const E={cfg:c,fr,bgg,at:Date.now()};try{await kvSet('evc:'+gid,E)}catch(e){}return{E,g}}
+  const E={cfg:c,fr,frhd,bgg,at:Date.now()};try{await kvSet('evc:'+gid,E)}catch(e){}return{E,g}}
 /* configuração do evento: da internet quando der; senão, a última guardada neste aparelho */
 async function evData(gid){try{return(await fetchEv(gid)).E}catch(e){const E=await kvGet('evc:'+gid);if(E)return{...E,off:1};throw e}}
-async function evFrames(E){const o={};for(const k of[...FK,'bg','logo','vbg'])o[k]=E.fr&&E.fr[k]?await loadImg(E.fr[k]):null;return o}
+async function evFrames(E){const o={};for(const k of[...FK,'bg','logo','vbg']){const u=(E.frhd&&E.frhd[k])||(E.fr&&E.fr[k]);o[k]=u?await loadImg(u):null}return o}
 /* deixa todos os eventos prontos para usar sem internet (baixa um por vez, em segundo plano) */
 let XPF=0;async function evPrefetch(){if(XPF||!S.tok)return;XPF=1;for(const e of EVS){try{await fetchEv(e.gid)}catch(er){}await sleep(1500)}XPF=0}
 /* monta a foto com o modelo de OUTRO evento sem mexer no evento que está sendo editado (troca síncrona e devolve) */
@@ -3142,6 +3149,7 @@ async function xAct(e){const b=e.target.closest('[data-x]');if(!b||b.disabled&&b
   if(a==='flip')return xFlip();
   if(a==='zp')return xZoom(+b.dataset.k);
   if(a==='last'){if(XLAST)xResult(XLAST.p,XLAST.msg);return}
+  if(a==='rshd'){clearTimeout(XRST);if(XLAST)dlHD(XLAST.p.name);return}
   if(a==='rsx'){clearTimeout(XRST);const r=$('#xres2');r.hidden=true;r.innerHTML='';return}
   if(a==='rsp'){clearTimeout(XRST);if(XLAST){printImg(XLAST.p.img,XLAST.p.fmt);b.disabled=true;b.lastChild.textContent='Enviada de novo'}return}
   if(a==='wcopy'){const l=wLink();try{await navigator.clipboard.writeText(l);b.textContent='Link copiado'}catch(er){prompt('Copie o link e abra no celular:',l)}return}
@@ -3167,16 +3175,17 @@ async function xShoot(){const rs=$('#xres2');if(rs&&!rs.hidden){clearTimeout(XRS
     for(let i=0;i<N;i++){const w=i?si:3;
       for(let c=w;c>0;c--){const sub=N>1?(i&&c>3?'Mude de pose!':'Pose '+(i+1)+' de '+N):'';cd.innerHTML=`<b>${c}</b>${sub?`<small>${sub}</small>`:''}`;cd.style.animation='none';void cd.offsetWidth;cd.style.animation='';wSend({t:'cd',n:c,s:sub});await sleep(1000)}
       cd.innerHTML='';wSend({t:'cd',n:''});wSend({t:'fl'});shots.push(await xGrab());if(!i)at=Date.now();fl.style.opacity=1;await sleep(130);fl.style.opacity=0;await sleep(N>1?700:150)}
-    cd.innerHTML='<small>'+(xIsOrig()?'Preparando a foto…':'Melhorando a foto…')+'</small>';XPAUSE=1;try{for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i)}finally{XPAUSE=0}cd.innerHTML='';
+    cd.innerHTML='<small>'+(xIsOrig()?'Preparando a foto…':'Melhorando a foto…')+'</small>';XPAUSE=1;let hd=null;try{try{hd=shots.map((c,i)=>cropHD(c,f,i))}catch(e){hd=null}for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i)}finally{XPAUSE=0}cd.innerHTML='';
     const img=cvURL(composeFor(XE,XFR,f,shots),'image/jpeg',.95);shots.forEach(c=>c.width=c.height=0);
-    const ts=Date.now(),p={name:'cam:'+XGID.slice(0,7)+':'+ts,ev:XGID,evn:XE.cfg.event,ts,guest:'câmera',fmt:f,img,status:'pending',rx:ts,at,loc:null,src:'cam'};
+    const ts=Date.now(),p={name:'cam:'+XGID.slice(0,7)+':'+ts,ev:XGID,evn:XE.cfg.event,ts,guest:'câmera',fmt:f,img,status:'pending',rx:ts,at,loc:null,src:'cam',hd:!!(hd&&hd.every(Boolean))};
+    if(p.hd)try{await kvSet('hd:'+p.name,{shots:hd,enh:xIsOrig()?null:xEnhOpts(),ev:XGID,fmt:f,at:ts})}catch(e){p.hd=false}
     await pPut(p);let msg='Foto na fila de impressão.';
     if(XC.auto){const r=await printPhoto(p);msg=r==='held'?'Foto separada: a folha agrupada sai quando completar.':IOS?'Toque em Imprimir para mandar à impressora.':'Foto enviada para a impressora.'}
     await badge();wSend({t:'ok'});XLAST={p,msg};const lb=$('#xlast');if(lb){lb.disabled=false;lb.style.backgroundImage='url("'+img+'")'}xResult(p,msg)}
   catch(er){xMsg('Falha ao fotografar: '+er.message,'err')}
   finally{XBUSY=0;XPAUSE=0;if(o)o.classList.remove('busy')}}
 function xResult(p,msg){const rs=$('#xres2');if(!rs)return;clearTimeout(XRST);
-  rs.innerHTML=`<img src="${p.img}" alt="Foto"><p>${ico('checkc')}${esc(msg)}</p><div class=xrb><button data-x=rsp>${ico('print')}<span>Imprimir de novo</span></button><button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
+  rs.innerHTML=`<img src="${p.img}" alt="Foto"><p>${ico('checkc')}${esc(msg)}</p><div class=xrb>${p.hd?`<button data-x=rshd>${ico('download')}<span>Baixar em alta (PNG)</span></button>`:''}<button data-x=rsp>${ico('print')}<span>Imprimir de novo</span></button><button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
   rs.hidden=false;XRST=setTimeout(()=>{rs.hidden=true;rs.innerHTML=''},IOS&&XC.auto?3500:6000)}
 /* imprime uma foto da fila (mesma regra do botão Imprimir: respeita o agrupamento). Devolve 'held' quando fica esperando completar a folha */
 async function printPhoto(p){
@@ -3582,6 +3591,34 @@ function fetchT(url,ms,opts){if(navigator.onLine===false)return Promise.reject(n
   return fetch(url,{...(opts||{}),signal:c.signal}).catch(e=>{throw e&&e.name==='AbortError'?new Error('sem resposta da internet'):e}).finally(()=>clearTimeout(t))}
 async function applyEv(E){cfg={...DEF,...E.cfg};const fr={};for(const k of[...FK,'bg','logo','vbg'])fr[k]=E.fr&&E.fr[k]?await loadImg(E.fr[k]):null;Object.assign(FR,fr);BGG=E.bgg||null}
 const evSig=E=>JSON.stringify([E.cfg,E.fr,E.bgg]);
+
+
+/* ---------- ALTA QUALIDADE: fotos originais + moldura em alta + download em PNG ----------
+   · A câmera do evento guarda, junto de cada foto, as fotos originais recortadas na resolução total da câmera
+     (chave hd:<nome> no aparelho; a fila continua leve).
+   · Ao enviar uma moldura, guarda também uma versão em alta (até 2,5× o tamanho do modelo) no Gist,
+     em arquivo separado (framehd-…): os celulares dos convidados continuam baixando só a versão leve.
+   · "Alta (PNG)" remonta a foto com os originais e a moldura em alta, na maior resolução que as fotos permitem
+     (limitada ao máximo que o iPad consegue desenhar), e baixa em PNG, sem perda. */
+let newFrHD={};
+const kvDel=k=>rq(st('kv',1).delete(k));
+function cropHD(c,fmt,idx){const F=FMT[fmt];if(!F||!c||!c.width)return null;const b=F.B[Math.min(idx||0,F.B.length-1)],a=b[2]/b[3];let cw=c.width,ch=c.height;if(cw/ch>a)cw=Math.round(ch*a);else ch=Math.round(cw/a);
+  const k=Math.min(1,4096/Math.max(cw,ch)),t=document.createElement('canvas');t.width=Math.round(cw*k);t.height=Math.round(ch*k);const x=t.getContext('2d');x.imageSmoothingQuality='high';
+  x.drawImage(c,(c.width-cw)/2,(c.height-ch)/2,cw,ch,0,0,t.width,t.height);return cvURL(t,'image/jpeg',.96)}
+async function dlHD(name){const p=await pGet(name),H=await kvGet('hd:'+name);if(!p||!H||!H.shots)return alert('Esta foto não tem os originais guardados neste aparelho.');
+  toast(`<span class=ti>${ico('download')}</span><div><b>Preparando a foto em alta qualidade…</b><br><span class=m>Pode levar alguns segundos.</span></div>`);await sleep(50);
+  try{let E=null;try{E=await kvGet('evc:'+H.ev)}catch(e){}if(!E)E={cfg:{...DEF,event:p.evn||cfg.event},fr:{}};
+    const FRx={};for(const k of[...FK,'bg','logo','vbg']){const u=(E.frhd&&E.frhd[k])||(E.fr&&E.fr[k]);FRx[k]=u?await loadImg(u):null}
+    const shots=[];for(const u of H.shots){const im=await loadImg(u);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);shots.push(c)}
+    if(H.enh){for(const c of shots){let faces=[];try{faces=await findFaces(c)}catch(e){}xEnhance(c,H.enh,faces);await sleep(0)}}
+    const F=FMT[H.fmt]||FMT.pola;let S=Math.max(rsFor(H.fmt,360),...shots.map((c,i)=>c.width/F.B[Math.min(i,F.B.length-1)][2]));
+    S=Math.min(S,4,Math.sqrt(16e6/(F.W*F.H)));S=Math.floor(S*20)/20;
+    const o=[cfg,FR];let cv;cfg={...DEF,...E.cfg};FR=FRx;try{cv=compose(H.fmt,shots,cfg,S)}finally{cfg=o[0];FR=o[1]}
+    const bl=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=cv.height=0;const u=URL.createObjectURL(bl);
+    await saveImg(u,fname(p.guest,p.ts).replace(/\.png$/,'')+'-alta-'+Math.round(F.W*S)+'x'+Math.round(F.H*S)+'.png');setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  catch(e){alert('Não consegui gerar a foto em alta: '+e.message)}}
+/* baixar da fila: com os originais guardados, a versão em alta; senão a foto em PNG */
+async function dlBest(p){let H=null;if(p.hd)try{H=await kvGet('hd:'+p.name)}catch(e){}if(H&&H.shots)return dlHD(p.name);return saveImg(p.orig||p.img,fname(p.guest,p.ts))}
 
 init();
 </script></body></html>

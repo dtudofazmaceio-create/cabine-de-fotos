@@ -1,8 +1,8 @@
 /* Cabine de Fotos · guarda a página neste aparelho para abrir sem internet.
-   Página: abre na hora com a cópia guardada e baixa a versão nova em segundo plano (vale a partir da abertura seguinte).
-   Bibliotecas externas (QR Code, recorte de fundo): usa a cópia guardada e só baixa na primeira vez.
+   Página: com internet abre sempre a versão mais nova; sem internet (ou Wi-Fi sem internet) abre a cópia guardada em até 3 s.
+   Bibliotecas externas (QR Code, recorte de fundo, detector de rostos): usa a cópia guardada e só baixa na primeira vez.
    A sincronização (GitHub) e os mapas nunca são guardados. */
-const CACHE = 'cabine-v2';
+const CACHE = 'cabine-v3';
 const LIBS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|storage\.googleapis\.com)\//;
 
 self.addEventListener('install', e => {
@@ -29,12 +29,16 @@ self.addEventListener('fetch', e => {
 
   if (u.origin !== location.origin) return;
 
-  /* página da cabine: abre na hora com a cópia guardada (funciona em Wi-Fi sem internet, que não falha na hora)
-     e busca a versão nova em segundo plano para a próxima abertura */
+  /* página da cabine: com internet, sempre a versão mais nova (espera no máximo 3 s);
+     sem internet ou Wi-Fi sem internet, abre a cópia guardada */
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(r, { ignoreSearch: true }) || (r.mode === 'navigate' ? await c.match('./index.html') : null);
-    const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; });
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-    return net.catch(() => c.match('./index.html'));
+    const net = fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(r, res.clone()); return res; });
+    if (!hit) return net.catch(() => c.match('./index.html'));
+    const timeout = new Promise(ok => setTimeout(() => ok(null), 3000));
+    const res = await Promise.race([net.catch(() => null), timeout]);
+    if (res && res.ok) return res;
+    e.waitUntil(net.catch(() => {}));
+    return hit;
   }));
 });
