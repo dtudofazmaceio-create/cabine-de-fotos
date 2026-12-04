@@ -523,7 +523,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 </style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
 <script async onload="try{mkqr()}catch(e){}" src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),app=$('#app');
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>{if(!document.hidden||!window.__tw)return setTimeout(r,ms);const id=++__twn;__twc[id]=r;__tw.postMessage([id,ms])}),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DEF={event:'Minha Festa',foot:'',dt:'',max:2,strip:true,pola:true,confirm:true,dup:false,tpl:'aniv',color:'#7c3aed',c2:'#ec4899',text:'#ffffff',acc:'#fde047',font:'"Trebuchet MS",sans-serif',d:'confetti',sz:100,rd:0,pb:'w',up:false,geo:true,bo:60,bz:100,bx:50,by:50,f1015:true,f1015t:false,f1520:true,f1010:true,f7510:true,si:6,ly:'classic',ig:'',tag:'',lgOn:true,lg:{x:88,y:7,w:20,o:100},lgf:{},my:[],sh:'rect',cam:'user',flash:false,gdl:true,prt:true,codp:true,pub:true,intro:true,introConf:true,introBal:true,introLuz:true,vbOn:false,vb:'auto',vbOff:true,introMsg:'Seja bem-vindo à minha festinha!\nEstou muito feliz com a sua presença! Você é muito importante para tornar este dia especial.',introSig:''};
 const PRT=()=>cfg.prt!==false,DLD=()=>!!cfg.gdl||!PRT(),PUB=()=>cfg.pub!==false;
@@ -3018,7 +3018,9 @@ function composeFor(E,FRx,f,shots){const o=[cfg,FR];cfg=E.cfg;FR=FRx;try{return 
 const isFront=l=>/front|frontal|facetime|truedepth/i.test(l||''),isBack=l=>/back|rear|traseira|ultra|wide|tele|dual|triple/i.test(l||''),
   isBuiltIn=l=>isFront(l)||isBack(l)||/integrat|integrad|built.?in|interna/i.test(l||''),
   isMainBack=l=>isBack(l)&&!/ultra|tele|dual|triple|wide angle|grande.angular/i.test(l||'');
-const iceDone=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,4000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});
+/* espera os caminhos de conexão: termina ao completar, ou 0,7 s depois do primeiro caminho local (rede Wi-Fi), no máximo 2,5 s */
+const iceDone=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();let done=0,t1=null;const fin=()=>{if(!done){done=1;clearTimeout(t0);clearTimeout(t1);r()}},t0=setTimeout(fin,2500);
+  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')fin()});pc.addEventListener('icecandidate',e=>{if(e.candidate&&!t1)t1=setTimeout(fin,700)})});
 async function xDevices(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){return[]}}
 const xMsg=(t,c)=>{const st=$('#xst');if(st){st.className='xst'+(c?' '+c:'');st.textContent=t;st.hidden=!t}};
 const xTrack=()=>XS&&XS.getVideoTracks()[0];
@@ -3038,7 +3040,7 @@ async function xStart(){xStop();if(XC.dev==='wifi'){xCaps(null);xProfApply('wifi
   const ds=await xDevices();if(!XC.dev&&!XC.picked&&ds.length>1){XC.picked=1;const ext=ds.find(d=>d.label&&!isBuiltIn(d.label));if(ext&&ext.deviceId!==s.deviceId){XC.dev=ext.deviceId;xSave();return xStart()}}
   if(s.deviceId&&XC.dev&&XC.dev!==s.deviceId){XC.dev=s.deviceId;xSave()}
   tr.onended=()=>{if(!$('#xcam')||gen!==XGEN)return;xMsg('Câmera desconectada. Reconecte o cabo: volto a abrir sozinho.','err');XRT=setTimeout(xStart,2000)};
-  XV.srcObject=XS;try{await XV.play()}catch(e){}if(XG)XG.first=1;xProfApply(tr.label);
+  XV.srcObject=XS;try{await XV.play()}catch(e){}if(XG)XG.first=1;xProfApply(tr.label);tTrack();
   const rear=s.facingMode==='environment'||isBack(tr.label);xCaps({torch:false,zoom:null,rear,label:tr.label});
   let cap={};try{cap=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
   xCaps({torch:!!cap.torch,zoom:cap.zoom&&cap.zoom.max>cap.zoom.min?{min:cap.zoom.min,max:cap.zoom.max,step:cap.zoom.step,cur:s.zoom}:null,rear,label:tr.label});
@@ -3147,7 +3149,7 @@ async function xAct(e){const b=e.target.closest('[data-x]');if(!b||b.disabled&&b
   if(a==='flash'){if(XC.fold){xMsg('Modo pasta: o flash da câmera dispara sozinho junto com a foto. Ligue o flash na câmera.','ok');return}if(!(XTORCH||XSCR||tOn())){xMsg(XC.dev==='wifi'?'O celular está na câmera traseira sem flash liberado pelo navegador.':'A câmera traseira não tem flash disponível no navegador. Use a frontal (o flash vira tela branca) ou luz ambiente.','err');setTimeout(()=>xMsg(''),4500);return}XC.flash=!XC.flash;xSave();return xFlashUI()}
   if(a==='fs'){const el=$('#xcam'),fe=document.fullscreenElement||document.webkitFullscreenElement;try{if(fe)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}catch(er){}return}
   if(a==='rescan'){xFill(await xDevices());return xStart()}
-  if(a==='tela'){XC.tela=true;xSave();if(!TP||['failed','closed'].includes(TP.connectionState))tHost();return tPanel(true)}
+  if(a==='tela'){XC.tela=true;xSave();TWT=Date.now();if(!TP||['failed','closed'].includes(TP.connectionState))tHost();return tPanel(true)}
   if(a==='tclose')return tPanel(false);if(a==='toff'){XC.tela=false;xSave();tStop();tPanel(false);return xInfo(XINF)}
   if(a==='tnew'){XC.tsid=Math.random().toString(36).slice(2,10);xSave();tStop();tHost();return tPanel(true)}
   if(a==='tcopy'){const l=tLink();try{await navigator.clipboard.writeText(l);b.textContent='Link copiado'}catch(er){prompt('Copie o link e abra no iPad:',l)}return}
@@ -3247,53 +3249,62 @@ async function xFoldGot(file){if(!XE)return;const f=XC.fmt,N=FMT[f].B.length,cd=
    No iPad o convidado escolhe o formato e toca no botão para fotografar: o comando volta para o computador.
    Pareamento pelo QR Code (troca de convite pelo Gist do evento, só alguns segundos de internet);
    depois a imagem vai direto pela rede Wi-Fi local (WebRTC). */
-let TP=null,TDC=null,TGEN=0,TCV=null,TST=null;
+let TP=null,TDC=null,TGEN=0,TSND=null,TTW=0,TSL='';
 const tLink=()=>location.href.split('#')[0]+'#tela='+XGID+'.'+S.tok+'.'+XC.tsid;
 const tOn=()=>!!(TP&&TP.connectionState==='connected'&&TDC&&TDC.readyState==='open');
 function tSend(m){try{if(TDC&&TDC.readyState==='open')TDC.send(JSON.stringify(m))}catch(e){}}
 async function tSendBig(t,u,extra){if(!TDC||TDC.readyState!=='open')return;const id=String(Date.now()),K=15000,n=Math.ceil(u.length/K);
   for(let i=0;i<n;i++){if(!TDC||TDC.readyState!=='open')return;while(TDC.bufferedAmount>1e6)await sleep(30);TDC.send(JSON.stringify({t,id,i,n,d:u.slice(i*K,(i+1)*K),...(i?{}:extra||{})}))}}
-function tState(){if(!XE)return;tSend({t:'st',ev:XE.cfg.event,fmts:FK.filter(k=>XE.cfg[k]).map(k=>({k,n:fN(k),p:FMT[k].B.length})),cur:XC.fmt,fold:!!XC.fold,busy:!!XBUSY})}
-/* quadro enviado para o iPad: a mesma imagem da prévia (melhorada) + enquadramento */
-function tFrame(){if(!TCV||!tOn())return;const src=$('#xpv'),gl=$('#xgl');if(!src||!src.width)return;
-  /* recorta a área que entra na foto (com uma pequena margem) para ela aparecer grande no iPad */
-  let sx=0,sy=0,sw=src.width,sh=src.height;const g=xGeo(src.width,src.height);if(g&&g.B){const gw=g.rw*g.k,gh=g.rh*g.k,m=.08;sw=Math.min(src.width,gw*(1+2*m));sh=Math.min(src.height,gh*(1+2*m));sx=(src.width-sw)/2;sy=(src.height-sh)/2}
-  const W=Math.round(Math.min(1280,sw)),H=Math.round(W*sh/sw);if(TCV.width!==W||TCV.height!==H){TCV.width=W;TCV.height=H}const x=TCV.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);
-  if(gl&&!gl.hidden&&gl.width)x.drawImage(gl,sx*gl.width/src.width,sy*gl.height/src.height,sw*gl.width/src.width,sh*gl.height/src.height,0,0,W,H);x.drawImage(src,sx,sy,sw,sh,0,0,W,H)}
+/* como o iPad deve mostrar a imagem: igual à prévia do computador */
+const tView=()=>({fmt:XC.fmt,rot:+XC.rot||0,mir:!!XC.mir,enh:XC.enh,skin:!!XC.skin,nr:!!XC.nr,z:XZ.z,opt:XZ.opt?1:0});
+function tState(){if(!XE)return;tSend({t:'st',ev:XE.cfg.event,fmts:FK.filter(k=>XE.cfg[k]).map(k=>({k,n:fN(k),p:FMT[k].B.length})),cur:XC.fmt,fold:!!XC.fold,busy:!!XBUSY,v:tView()})}
+function tFrame(){if(!tOn())return;const now=Date.now();if(now-TTW<250)return;TTW=now;const v=JSON.stringify(tView());if(v!==TSL){TSL=v;tState()}}
+/* vídeo enviado: a própria câmera (sem redesenho), no máximo ~1280 px, 30 quadros, prioridade para fluidez */
+async function tTrack(){if(!TSND)return;const tr=XS&&XS.getVideoTracks()[0]||null;try{if(TSND.track!==tr)await TSND.replaceTrack(tr)}catch(e){}
+  if(!tr)return;try{const st=tr.getSettings?tr.getSettings():{},w=Math.max(st.width||XV&&XV.videoWidth||1280,st.height||XV&&XV.videoHeight||720),pr=TSND.getParameters();
+    pr.degradationPreference='maintain-framerate';pr.encodings=(pr.encodings&&pr.encodings.length?pr.encodings:[{}]).map(e=>({...e,maxBitrate:5e6,maxFramerate:30,scaleResolutionDownBy:Math.max(1,w/1280)}));await TSND.setParameters(pr)}catch(e){}}
 function tPanel(show){const w=$('#xtela');if(!w)return;w.hidden=!show;if(!show)return;const ok=tOn();
   w.innerHTML=`<div class=xwc><h3>${ico('qr')} Tela do convidado (iPad)</h3>${ok?`<p class=ok style="font-weight:700">${ico('checkc')} iPad conectado</p><p class=m style="font-size:13.5px">O convidado se vê no iPad, escolhe o formato e toca para fotografar. A foto é tirada aqui e impressa pelas regras de impressão.</p>`
     :`<div id=xtq class=xwq></div><ol><li>Deixe o iPad e este computador no <b>mesmo Wi-Fi</b>.</li><li>No iPad, leia o QR Code com a câmera (ou abra o link no Safari).</li><li>Toque em “Tela cheia” no iPad e posicione-o virado para as pessoas.</li></ol><p class=m style="font-size:12.5px">Para parear, os dois precisam de internet por alguns segundos. Depois a imagem vai direto pela rede Wi-Fi.</p>`}
     <div class=fm><button data-x=tcopy>${ico('conn')}Copiar link</button><button data-x=tnew>${ico('reset')}Novo QR Code</button>${XC.tela?`<button class=btn-del data-x=toff>${ico('x')}Desligar tela</button>`:''}<button class=pri data-x=tclose>${ico('check')}Fechar</button></div></div>`;
   const q=$('#xtq');if(q&&window.QRCode)try{new QRCode(q,{text:tLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else if(q)q.innerHTML='<p class=m>QR indisponível sem internet: use Copiar link.</p>'}
-async function tHost(){if(!XC.tela||!S.tok||!XGID)return;const gen=++TGEN,gid=XGID,sid=XC.tsid;
+let TWT=0;
+async function tHost(){if(!XC.tela||!S.tok||!XGID)return;const gen=++TGEN,gid=XGID,sid=XC.tsid;TWT=Date.now();
   while($('#xcam')&&gen===TGEN&&XC.tela){
-    if(!TP||['failed','closed'].includes(TP.connectionState)){
-      try{const g=await gh('GET','/'+gid),f=g.files['tela-'+sid+'-o.txt'];if(gen!==TGEN)return;if(f)await tAnswer(JSON.parse(await txt(f)),gid,sid,gen)}catch(e){}}
-    await sleep(2500)}}
+    /* sem iPad conectado (ou conexão caindo): procura um convite novo; o iPad reconecta sem esperar a conexão antiga expirar */
+    if(!tOn()){
+      try{const g=await gh('GET','/'+gid),f=g.files['tela-'+sid+'-o.txt'];if(gen!==TGEN)return;if(f)await tAnswer(JSON.parse(await txt(f)),gid,sid,gen)}catch(e){}
+      await sleep(Date.now()-TWT<90000?1000:3000)}
+    else{tFrame();await sleep(1000)}}}
 async function tAnswer(off,gid,sid,gen){if(TP)try{TP.close()}catch(e){}
-  if(!TCV){TCV=document.createElement('canvas');TCV.width=640;TCV.height=480}TST=TST||TCV.captureStream(24);
-  const pc=new RTCPeerConnection(ICE);TP=pc;pc.addTrack(TST.getVideoTracks()[0],TST);
-  pc.ondatachannel=e=>{TDC=e.channel;TDC.onmessage=tMsg;TDC.onopen=()=>{tState();xInfo(XINF);if(!$('#xtela').hidden)tPanel(true)}};
-  pc.onconnectionstatechange=()=>{if(TP!==pc||gen!==TGEN)return;xInfo(XINF);const s=pc.connectionState;if(s==='connected'){xMsg('Tela do convidado conectada','ok');setTimeout(()=>xMsg(''),3000)}else if(s==='failed'||s==='closed')xMsg('Tela do convidado desconectada: aguardando o iPad voltar…','err');if(!$('#xtela').hidden)tPanel(true)};
-  await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
-  /* nitidez primeiro: mantém a resolução e dá banda de sobra (rede local) */
-  try{const sn=pc.getSenders().find(x=>x.track&&x.track.kind==='video'),pr=sn.getParameters();pr.degradationPreference='maintain-resolution';pr.encodings=(pr.encodings&&pr.encodings.length?pr.encodings:[{}]).map(e=>({...e,maxBitrate:6e6,maxFramerate:30}));await sn.setParameters(pr)}catch(e){}
+  const pc=new RTCPeerConnection(ICE);TP=pc;
+  pc.ondatachannel=e=>{TDC=e.channel;TDC.onclose=()=>{if(TP===pc){TWT=Date.now();xInfo(XINF)}};TDC.onmessage=tMsg;TDC.onopen=()=>{TSL='';tState();xInfo(XINF);xFlashUI();if(!$('#xtela').hidden)tPanel(true)}};
+  pc.onconnectionstatechange=()=>{if(TP!==pc||gen!==TGEN)return;xInfo(XINF);const s=pc.connectionState;if(s==='connected'){xMsg('Tela do convidado conectada','ok');setTimeout(()=>xMsg(''),3000)}else if(s==='failed'||s==='closed'||s==='disconnected'){TWT=Date.now();if(s!=='disconnected')xMsg('Tela do convidado desconectada: aguardando o iPad voltar…','err')}if(!$('#xtela').hidden)tPanel(true)};
+  await pc.setRemoteDescription(off);const tc=pc.getTransceivers().find(t=>t.receiver&&t.receiver.track&&t.receiver.track.kind==='video');
+  if(tc){tc.direction='sendonly';TSND=tc.sender}else{const tr=XS&&XS.getVideoTracks()[0];if(tr)TSND=pc.addTrack(tr,XS)}
+  await tTrack();await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);await tTrack();
   await gh('PATCH','/'+gid,{files:{['tela-'+sid+'-a.txt']:{content:JSON.stringify(pc.localDescription)},['tela-'+sid+'-o.txt']:null}})}
 function tMsg(e){let m;try{m=JSON.parse(e.data)}catch(er){return}
   if(m.t==='shoot')return xShoot();
   if(m.t==='fmt'&&XE&&XE.cfg[m.k]&&!XBUSY){XC.fmt=m.k;xSave();xUI();if(XC.fold)xFoldUI();return tState()}
   if(m.t==='hello')return tState()}
-function tStop(){TGEN++;if(TP)try{TP.close()}catch(e){}TP=null;TDC=null}
+function tStop(){TGEN++;if(TP)try{TP.close()}catch(e){}TP=null;TDC=null;TSND=null}
 
 /* ---------- TELA DO CONVIDADO: lado do iPad (abre pelo link #tela=gist.token.sessão) ---------- */
 let TV=null;
-function tvStop(){if(!TV)return;TV.dead=1;try{TV.pc&&TV.pc.close()}catch(e){}TV=null}
-async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,img:{}};document.documentElement.classList.add('xon');
+function tvStop(){if(!TV)return;TV.dead=1;cancelAnimationFrame(TV.raf);try{TV.pc&&TV.pc.close()}catch(e){}TV=null}
+async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,img:{},raf:0};document.documentElement.classList.add('xon');
   const G=(m,path,body)=>fetchT('https://api.github.com/gists/'+gid+(path||''),m==='GET'?9000:20000,{method:m,cache:'no-cache',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('GitHub '+r.status);return r.json()});
   app.className='';app.innerHTML=`<div class="xcam tv" id=tv><div class=xtop><div class=xtt><b id=tvev>Cabine de Fotos</b><small id=tvst>Conectando ao computador…</small></div>${canFS()?`<button class=xib id=tvfs aria-label="Tela cheia">${ico('prn')}</button>`:''}</div>
-    <div class=xstage><video id=tvv playsinline muted autoplay></video><div id=xcd></div><div id=tvmsg class=xst hidden></div><div id=tvres class=xres2 hidden></div></div>
+    <div class=xstage><canvas id=xgl></canvas><canvas id=xpv></canvas><div id=xcd></div><div id=tvmsg class=xst hidden></div><div id=tvres class=xres2 hidden></div></div>
     <div class=xbot><div id=xfm class=xfm></div><div class=xctl><span></span><button class=xshut id=tvgo aria-label="Fotografar"><i></i></button><span></span></div><small class=xhint>Toque no botão para tirar a foto</small></div><div id=xsf class=xsf></div></div>`;
-  const st=t=>{const e=$('#tvst');if(e)e.textContent=t},v=$('#tvv');
+  /* vídeo invisível (fonte) + desenho com a mesma prévia do computador: enquadramento, giro, espelho, zoom e melhoria */
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;v.setAttribute('playsinline','');v.className='xvid';$('#tv .xstage').appendChild(v);
+  XV=v;XE={cfg:{}};XG=xGLInit($('#xgl'));if(!XG)$('#xgl').hidden=true;
+  const st=t=>{const e=$('#tvst');if(e)e.textContent=t};
+  const draw=()=>{if(R.dead)return;R.raf=requestAnimationFrame(draw);if(!v.videoWidth)return;const c=$('#xpv'),gl=$('#xgl');
+    if(XG&&!xIsOrig()&&xGLDraw(XG,gl)){gl.hidden=false;xOverlay(c);c.style.filter=''}else{if(gl&&!gl.hidden)gl.hidden=true;xDraw(c,false);if(xIsOrig())c.style.filter='';else xPrevFilter()}};draw();
+  const setView=w=>{if(!w)return;Object.assign(XC,{fmt:w.fmt,rot:w.rot,mir:w.mir,enh:w.enh,skin:w.skin,nr:w.nr});XZ={...XZ,z:w.z||1,opt:w.opt?1:0};XE={cfg:{[w.fmt]:true}};if(XG)XG.first=1};
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   const fsb=$('#tvfs');if(fsb)fsb.onclick=()=>{const el=document.documentElement;try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
   const send=m=>{try{R.dc&&R.dc.readyState==='open'&&R.dc.send(JSON.stringify(m))}catch(e){}};
@@ -3302,7 +3313,7 @@ async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,i
   $('#xfm').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!busy)send({t:'fmt',k:b.dataset.k})};
   addEventListener('keydown',e=>{if(!TV||R.dead)return;if([' ','Enter'].includes(e.key)){e.preventDefault();if(!busy)send({t:'shoot'})}});
   const onMsg=e=>{let m;try{m=JSON.parse(e.data)}catch(er){return}
-    if(m.t==='st'){$('#tvev').textContent=m.ev||'Cabine de Fotos';busy=m.busy;const f=$('#xfm');f.hidden=(m.fmts||[]).length<2;f.innerHTML=(m.fmts||[]).map(x=>`<button class="${x.k===m.cur?'on':''}" data-k=${x.k}>${esc(x.n)}${x.p>1?' · '+x.p+' poses':''}</button>`).join('');
+    if(m.t==='st'){setView(m.v);$('#tvev').textContent=m.ev||'Cabine de Fotos';busy=m.busy;const f=$('#xfm');f.hidden=(m.fmts||[]).length<2;f.innerHTML=(m.fmts||[]).map(x=>`<button class="${x.k===m.cur?'on':''}" data-k=${x.k}>${esc(x.n)}${x.p>1?' · '+x.p+' poses':''}</button>`).join('');
       $('.xhint').textContent=m.fold?'Toque no botão e olhe para a câmera':'Toque no botão para tirar a foto';return}
     if(m.t==='cd'){const d=$('#xcd');busy=1;$('#tv').classList.add('busy');d.innerHTML=m.n?`<b>${m.n}</b>${m.s?`<small>${esc(m.s)}</small>`:''}`:'';if(m.n){d.style.animation='none';void d.offsetWidth;d.style.animation=''}return}
     if(m.t==='light'){const f=$('#xsf');if(f){f.style.transition='none';f.style.opacity=m.on?1:0}return}
@@ -3312,13 +3323,16 @@ async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,i
     if(m.t==='res'){const w=R.img[m.id]||(R.img[m.id]={p:[],msg:''});if(m.msg!=null)w.msg=m.msg;w.p[m.i]=m.d;if(w.p.filter(x=>x!=null).length===m.n){delete R.img[m.id];const r=$('#tvres');
       r.innerHTML=`<img src="${w.p.join('')}" alt="Sua foto"><p>${ico('checkc')}${esc(w.msg||'Sua foto está pronta!')}</p>`;r.hidden=false;busy=0;$('#tv').classList.remove('busy');$('#xcd').innerHTML='';setTimeout(()=>{r.hidden=true;r.innerHTML=''},7000)}}};
   const connect=async()=>{if(R.dead)return;try{R.pc&&R.pc.close()}catch(e){}
-    const pc=new RTCPeerConnection(ICE);R.pc=pc;pc.addTransceiver('video',{direction:'recvonly'});const dc=pc.createDataChannel('ctl');R.dc=dc;dc.onmessage=onMsg;dc.onopen=()=>send({t:'hello'});
-    pc.ontrack=e=>{v.srcObject=e.streams&&e.streams[0]||new MediaStream([e.track]);v.play().catch(()=>{})};
+    const pc=new RTCPeerConnection(ICE);R.pc=pc;const tc=pc.addTransceiver('video',{direction:'recvonly'});
+    /* H.264 primeiro: codificação/decodificação por hardware (menos atraso e menos esforço) */
+    try{const cs=RTCRtpReceiver.getCapabilities('video').codecs,h=cs.filter(c=>/h264/i.test(c.mimeType));if(h.length&&tc.setCodecPreferences)tc.setCodecPreferences([...h,...cs.filter(c=>!/h264/i.test(c.mimeType))])}catch(e){}
+    const dc=pc.createDataChannel('ctl');R.dc=dc;dc.onmessage=onMsg;dc.onopen=()=>send({t:'hello'});
+    pc.ontrack=e=>{try{e.receiver.playoutDelayHint=0}catch(er){}try{e.receiver.jitterBufferTarget=0}catch(er){}v.srcObject=e.streams&&e.streams[0]||new MediaStream([e.track]);v.play().catch(()=>{})};
     let retry=null;const again=ms=>{clearTimeout(retry);retry=setTimeout(()=>{if(!R.dead&&R.pc===pc)connect()},ms)};
-    pc.onconnectionstatechange=()=>{if(R.pc!==pc)return;const s=pc.connectionState;if(s==='connected'){clearTimeout(retry);st('Conectado')}else if(s==='failed'||s==='closed'){st('Conexão perdida. Reconectando…');again(3000)}else if(s==='disconnected'){st('Sinal fraco…');again(9000)}};
+    pc.onconnectionstatechange=()=>{if(R.pc!==pc)return;const s=pc.connectionState;if(s==='connected'){clearTimeout(retry);st('Conectado')}else if(s==='failed'||s==='closed'){st('Conexão perdida. Reconectando…');again(1000)}else if(s==='disconnected'){st('Sinal fraco…');again(5000)}};
     st('Conectando ao computador…');await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
-    try{await G('PATCH','',{files:{['tela-'+sid+'-o.txt']:{content:JSON.stringify(pc.localDescription)}}})}catch(e){st('Sem internet para parear. Conecte o iPad à internet por alguns segundos.');return again(4000)}
-    for(let i=0;i<30&&!R.dead&&R.pc===pc;i++){await sleep(2000);
+    try{await G('PATCH','',{files:{['tela-'+sid+'-o.txt']:{content:JSON.stringify(pc.localDescription)}}})}catch(e){st('Sem internet para parear. Conecte o iPad à internet por alguns segundos.');return again(3000)}
+    for(let i=0;i<45&&!R.dead&&R.pc===pc;i++){await sleep(1000);
       try{const g=await G('GET'),f=g.files['tela-'+sid+'-a.txt'];if(f){const a=JSON.parse(f.truncated?await(await fetchT(f.raw_url,15000)).text():f.content);await pc.setRemoteDescription(a);await G('PATCH','',{files:{['tela-'+sid+'-a.txt']:null}}).catch(()=>{});return}}catch(e){}}
     if(!R.dead&&R.pc===pc){st('O computador não respondeu. Abra a câmera do evento no computador e ligue a “Tela do convidado”. Tentando de novo…');again(1000)}};
   connect()}
@@ -3347,7 +3361,7 @@ async function printPhoto(p){
 /* ---------- CÂMERA WI-FI: lado do painel (recebe a imagem) ---------- */
 const wLink=()=>location.href.split('#')[0]+'#rc='+XGID+'.'+S.tok+'.'+XC.wsid,wSend=m=>{try{if(WDC&&WDC.readyState==='open')WDC.send(JSON.stringify(m))}catch(e){}tSend(m)};
 function wPanel(h){const w=$('#xwifi');if(!w)return;w.hidden=!h;if(h)w.innerHTML=h}
-async function wHost(){const gen=XGEN,gid=XGID,sid=XC.wsid;
+let XWT=0;async function wHost(){const gen=XGEN,gid=XGID,sid=XC.wsid;XWT=Date.now();
   if(!S.tok){wPanel(`<div class=xwc><h3>Câmera Wi-Fi</h3><p>Para parear um celular é preciso o token do GitHub (aba Conexão e QR Code).</p></div>`);return xMsg('Sem token do GitHub','err')}
   const show=()=>{wPanel(`<div class=xwc><h3>${ico('camera')} Use um celular ou tablet como câmera Wi-Fi</h3><div id=xwq class=xwq></div><ol><li>Deixe o celular e este aparelho no <b>mesmo Wi-Fi</b>.</li><li>No celular, aponte a câmera para o QR Code (ou abra o link) e permita a câmera.</li><li>A imagem aparece aqui em alguns segundos. Depois de pareado, a imagem vai direto pela rede Wi-Fi.</li></ol><div class=fm><button data-x=wcopy>${ico('conn')}Copiar link</button><button data-x=wnew>${ico('reset')}Novo QR Code</button></div></div>`);
     const q=$('#xwq');if(q&&window.QRCode)try{new QRCode(q,{text:wLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else if(q)q.innerHTML='<p class=m>QR indisponível sem internet: use Copiar link.</p>'};
@@ -3357,14 +3371,14 @@ async function wHost(){const gen=XGEN,gid=XGID,sid=XC.wsid;
       try{const g=await gh('GET','/'+gid),f=g.files['rtc-'+sid+'-o.txt'];if(gen!==XGEN)return;
         if(f){const off=JSON.parse(await txt(f));xMsg('Conectando ao celular…');await wAnswer(off,gid,sid,gen,show)}else if(!WP)xMsg('Aguardando o celular…')}
       catch(e){if(gen===XGEN)xMsg('Sem internet para parear. Conecte este aparelho à internet por alguns segundos.','err')}}
-    await sleep(2500)}}
+    await sleep(Date.now()-XWT<90000?1000:3000)}}
 async function wAnswer(off,gid,sid,gen,show){if(WP)try{WP.close()}catch(e){}
   const pc=new RTCPeerConnection(ICE);WP=pc;let dt=null;
-  pc.ontrack=e=>{if(gen!==XGEN)return;XS=e.streams&&e.streams[0]||new MediaStream([e.track]);XV.srcObject=XS;XV.play().catch(()=>{});wPanel('');xZUI();xLoop()};
+  pc.ontrack=e=>{if(gen!==XGEN)return;XS=e.streams&&e.streams[0]||new MediaStream([e.track]);XV.srcObject=XS;XV.play().catch(()=>{});wPanel('');xZUI();xLoop();tTrack()};
   pc.ondatachannel=e=>{WDC=e.channel;WDC.onmessage=wMsg;WDC.onopen=()=>wSend({t:'res',v:XC.res})};
   pc.onconnectionstatechange=()=>{if(WP!==pc||gen!==XGEN)return;const s=pc.connectionState;clearTimeout(dt);
     if(s==='connected')xMsg('');
-    else if(s==='failed'||s==='closed'){xMsg('Celular desconectado. Aguardando ele voltar…','err');XS=null;show()}
+    else if(s==='failed'||s==='closed'){xMsg('Celular desconectado. Aguardando ele voltar…','err');XS=null;XWT=Date.now();show()}
     else if(s==='disconnected'){xMsg('Sinal do celular fraco…','err');dt=setTimeout(()=>{if(WP===pc&&pc.connectionState!=='connected'){try{pc.close()}catch(e){}XS=null;xMsg('Celular desconectado. Aguardando ele voltar…','err');show()}},8000)}};
   await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
   await gh('PATCH','/'+gid,{files:{['rtc-'+sid+'-a.txt']:{content:JSON.stringify(pc.localDescription)},['rtc-'+sid+'-o.txt']:null}})}
@@ -3404,11 +3418,11 @@ async function rcPage(gid,tok,sid){rcStop();const R=RC={gid,tok,sid,fc:'environm
     let retry=null;const again=ms=>{clearTimeout(retry);retry=setTimeout(()=>{if(!R.dead&&R.pc===pc)connect()},ms)};
     pc.onconnectionstatechange=()=>{if(R.pc!==pc)return;const s=pc.connectionState;
       if(s==='connected'){clearTimeout(retry);rs('Conectado ao painel ✓ Pronto para fotografar.','ok')}
-      else if(s==='failed'||s==='closed'){rs('Conexão perdida. Reconectando…','err');again(3000)}
-      else if(s==='disconnected'){rs('Sinal fraco…','err');again(9000)}};
+      else if(s==='failed'||s==='closed'){rs('Conexão perdida. Reconectando…','err');again(1000)}
+      else if(s==='disconnected'){rs('Sinal fraco…','err');again(5000)}};
     rs('Conectando ao painel…');await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
     try{await G('PATCH','',{files:{['rtc-'+sid+'-o.txt']:{content:JSON.stringify(pc.localDescription)}}})}catch(e){rs('Sem internet para parear. Conecte este aparelho à internet por alguns segundos.','err');return again(4000)}
-    for(let i=0;i<30&&!R.dead&&R.pc===pc;i++){await sleep(2000);
+    for(let i=0;i<45&&!R.dead&&R.pc===pc;i++){await sleep(1000);
       try{const g=await G('GET'),f=g.files['rtc-'+sid+'-a.txt'];if(f){const a=JSON.parse(f.truncated?await(await fetch(f.raw_url)).text():f.content);await pc.setRemoteDescription(a);await G('PATCH','',{files:{['rtc-'+sid+'-a.txt']:null}}).catch(()=>{});return}}catch(e){}}
     if(!R.dead&&R.pc===pc){rs('O painel não respondeu. Abra a câmera Wi-Fi no painel. Tentando de novo…','err');again(1000)}};
   $('#rf').onclick=flip;
@@ -3813,5 +3827,9 @@ document.addEventListener('change',async e=>{const t=e.target&&e.target.closest&
   arule(k);PR.ar[k]={...(PR.ar[k]||{}),[f]:t.type==='checkbox'?t.checked:t.type==='number'?Math.max(10,+t.value||60):t.value};await kvSet('pr',PR);
   if(typeof page==='function'&&$('#pg'))page();if(AUTO)autoRun()});
 
+/* relógio num "worker": mantém contagem regressiva, impressão automática e tela do convidado no tempo certo
+   mesmo quando a janela da câmera está atrás de outra janela ou minimizada */
+try{window.__twn=0;window.__twc={};window.__tw=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'],{type:'text/javascript'})));
+  __tw.onmessage=e=>{const f=__twc[e.data];delete __twc[e.data];f&&f()}}catch(e){window.__tw=null}
 init();
 </script></body></html>
