@@ -525,6 +525,10 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 .xcam.kiosk:not(.xadm) .xlast,.xcam.kiosk:not(.xadm) #xflip{visibility:hidden}
 .xcam.kiosk .xshut{width:96px;height:96px;min-height:96px}.xcam.kiosk .xshut i{width:78px;height:78px}.xcam.kiosk .xhint{font-size:14px}
 .xstart{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}.xstart b{display:block;font-size:34px;margin-bottom:8px}.xstart small{font-size:16px;color:#cbd5e1}
+.xpill{position:fixed;right:16px;bottom:16px;z-index:8500;display:flex;align-items:center;gap:10px;background:#111827;color:#fff;border-radius:16px;padding:10px 10px 10px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}
+.xpill b{display:block;font-size:13.5px}.xpill small{font-size:12px;color:#cbd5e1}.xpill button{margin:0;min-height:40px}.xpill .pd{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex:none;animation:xpd 1.6s infinite}.xpill .pd.ok{background:#22c55e}
+@keyframes xpd{50%{opacity:.35}}
+@media(max-width:700px){.xpill{left:12px;right:12px;bottom:76px}}
 </style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
 <script async onload="try{mkqr()}catch(e){}" src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -3088,7 +3092,7 @@ function xDraw(c,full,src){src=src||XV;const vw0=src.videoWidth||src.naturalWidt
     x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.strokeRect(gx,gy,gw,gh);
     x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.beginPath();for(let i=1;i<3;i++){x.moveTo(gx+gw*i/3,gy);x.lineTo(gx+gw*i/3,gy+gh);x.moveTo(gx,gy+gh*i/3);x.lineTo(gx+gw,gy+gh*i/3)}x.stroke()}
   return true}
-function xLoop(){cancelAnimationFrame(XRAF);const c=$('#xpv');if(!c||!XS)return;
+function xLoop(){cancelAnimationFrame(XRAF);if(XMIN)return;const c=$('#xpv');if(!c||!XS)return;
   /* prévia já melhorada na placa de vídeo; sem WebGL, prévia comum com filtro leve */
   if(XPAUSE){XRAF=requestAnimationFrame(xLoop);return}/* pausa enquanto a foto é processada (deixa o processador livre) */
   const gl=$('#xgl');if(XG&&!xIsOrig()&&xGLDraw(XG,gl)){gl.hidden=false;xOverlay(c);if(c.style.filter)c.style.filter=''}else{if(gl&&!gl.hidden)gl.hidden=true;xDraw(c,false);if(xIsOrig())c.style.filter='';else xPrevFilter()}
@@ -3098,10 +3102,20 @@ function xUI(){const o=$('#xcam');if(!o||!XE)return;const fs=FK.filter(k=>XE.cfg
   const on=fm.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
   tState();o.querySelector('#xmir').checked=XC.mir;{const fo=o.querySelector('#xfold');if(fo)fo.checked=!!XC.fold}o.querySelector('#xenh').value=XC.enh||'auto';o.querySelector('#xskin').checked=!!XC.skin;o.querySelector('#xnr').checked=!!XC.nr;o.querySelector('#xauto').checked=XC.auto;o.querySelector('#xrot').value=XC.rot;o.querySelector('#xres').value=XC.res;xFlashUI()}
 const canFS=()=>{const e=document.documentElement;return!!(e.requestFullscreen||e.webkitRequestFullscreen)&&!/iPhone|iPod/.test(navigator.userAgent)};
-async function camOpen(gid){if(!gid)return;const KIOSK=isKiosk();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert(IOS?'Abra a cabine pelo Safari (endereço https) para usar a câmera.':'Este navegador não dá acesso à câmera. Use o Google Chrome ou o Microsoft Edge.');
+/* ---------- CÂMERA EM SEGUNDO PLANO ----------
+   "Voltar ao painel" só esconde a câmera: ela continua ligada, a tela do convidado segue funcionando
+   (imagem ao vivo, disparo, contagem, foto pronta) e a impressão automática continua. Um aviso fixo no painel reabre ou desliga. */
+let XMIN=0;
+function xMin(){const o=$('#xcam');if(!o)return;XMIN=1;o.hidden=true;document.documentElement.classList.remove('xon');const sh=$('#xcam .xsheet');if(sh)sh.hidden=true;xPill();if(typeof page==='function'&&$('#pg'))page()}
+function xRestore(){const o=$('#xcam');if(!o)return;XMIN=0;o.hidden=false;document.documentElement.classList.add('xon');const p=$('#xpill');if(p)p.remove();xLoop()}
+function xPill(){if(!XMIN||!$('#xcam'))return;let p=$('#xpill');if(!p){p=document.createElement('div');p.id='xpill';p.className='xpill';document.body.appendChild(p);
+    p.onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='open')xRestore();else if(confirm('Desligar a câmera? A tela do convidado também para de mostrar a imagem.'))camClose()}}
+  const t=tOn()?'Tela do convidado conectada':XC.tela?'Tela do convidado aguardando o iPad':'Rodando em segundo plano',ok=tOn();
+  p.innerHTML=`<span class="pd ${ok?'ok':''}"></span><div><b>Câmera ligada${XE?' · '+esc(XE.cfg.event):''}</b><small>${t}</small></div><button data-p=open class=pri>${ico('camera')}Abrir câmera</button><button data-p=off class="ic btn-del" title="Desligar a câmera" aria-label="Desligar a câmera">${ico('x')}</button>`}
+async function camOpen(gid){if(!gid)return;if($('#xcam')&&XMIN){if(XGID===gid)return xRestore();camClose()}const KIOSK=isKiosk();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert(IOS?'Abra a cabine pelo Safari (endereço https) para usar a câmera.':'Este navegador não dá acesso à câmera. Use o Google Chrome ou o Microsoft Edge.');
   XC={...XC,...((await kvGet('xcam'))||{})};if((XC.v||0)<3){XC.v=3;XC.res='max';XC.enh=XC.enh||'auto';xSave()}if((ENH[XC.enh]||0)>0)faceDet().then(d=>{XFD=d;FDO=1}).catch(()=>{});if(!XC.wsid){XC.wsid=Math.random().toString(36).slice(2,10);xSave()}if(!XC.tsid){XC.tsid=Math.random().toString(36).slice(2,10);xSave()}XGID=gid;XLAST=null;
   const o=document.createElement('div');o.id='xcam';o.className='xcam';
-  o.innerHTML=`<div class=xtop><button class=xib data-x=close title="Fechar (Esc)" aria-label="Fechar">${ico('x')}</button><div class=xtt><b id=xev>Carregando evento…</b><small id=xinf></small></div>
+  o.innerHTML=`<div class=xtop><button class=xib data-x=close title="Fechar (Esc)" aria-label="Fechar">${ico('x')}</button>${KIOSK?'':`<button class="xib xminb" data-x=minp title="Voltar ao painel: a câmera e a tela do convidado continuam funcionando" aria-label="Voltar ao painel">${ico('home')}</button>`}<div class=xtt><b id=xev>Carregando evento…</b><small id=xinf></small></div>
     <button class=xib id=xflash data-x=flash aria-label="Flash">${ico('zap')}</button>${S.tok?`<button class=xib data-x=tela title="Tela do convidado (iPad pelo Wi-Fi)" aria-label="Tela do convidado">${ico('qr')}</button>`:''}<button class=xib data-x=cfg title="Ajustes da câmera" aria-label="Ajustes">${ico('rules')}</button>${canFS()?`<button class=xib data-x=fs title="Tela cheia" aria-label="Tela cheia">${ico('prn')}</button>`:''}</div>
   <div class=xstage id=xstage><canvas id=xgl></canvas><canvas id=xpv></canvas><span id=xst class=xst hidden></span>
     <div id=xzoom class=xzoom hidden><div class=xzp></div><input type=range id=xzr aria-label="Zoom"></div>
@@ -3134,7 +3148,7 @@ async function camOpen(gid){if(!gid)return;const KIOSK=isKiosk();if(!navigator.m
   o.querySelector('#xev').textContent=XE.cfg.event;xInfo('');xUI();{const ds=await xDevices();XKNOWN=new Set(ds.map(d=>d.deviceId));xFill(ds)}xStart();if(canFold()){await xFoldLoad();if(XC.fold)xFoldStart(false);else xFoldUI()}if(XC.tela&&S.tok)tHost();
   if(!E.tmp)fetchEv(gid).then(async({E:E2})=>{if(!$('#xcam')||XGID!==gid)return;const f2=await evFrames(E2);if(!$('#xcam')||XGID!==gid)return;XE=E2;XFR=f2;o.querySelector('#xev').textContent=E2.cfg.event;xUI()})
     .catch(()=>{if($('#xcam')&&XGID===gid){XNOTE='sem internet · usando o modelo guardado';xInfo(XINF)}})}
-function camClose(){if(isKiosk()&&window.opener){try{window.close()}catch(e){}}xStop();xFoldStop();tStop();clearTimeout(XRST);removeEventListener('keydown',xKey,true);navigator.mediaDevices&&navigator.mediaDevices.removeEventListener&&navigator.mediaDevices.removeEventListener('devicechange',xDevChg);
+function camClose(){if(isKiosk()&&window.opener){try{window.close()}catch(e){}}XMIN=0;{const pl=$('#xpill');if(pl)pl.remove()}xStop();xFoldStop();tStop();clearTimeout(XRST);removeEventListener('keydown',xKey,true);navigator.mediaDevices&&navigator.mediaDevices.removeEventListener&&navigator.mediaDevices.removeEventListener('devicechange',xDevChg);
   const o=$('#xcam');if(o)o.remove();document.documentElement.classList.remove('xon');const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
   XE=XFR=null;XV=null;if(XG){try{const e=XG.gl.getExtension('WEBGL_lose_context');e&&e.loseContext()}catch(er){}XG=null}if(typeof page==='function'&&$('#pg'))page()}
 let XKNOWN=null;
@@ -3149,7 +3163,7 @@ function xPinch(el){const P=new Map();let d0=0,z0=1;const dist=()=>{const[a,b]=[
   el.addEventListener('wheel',e=>{if(skip(e))return;e.preventDefault();xZoom(XZ.z*(e.deltaY<0?1.08:1/1.08))},{passive:false});
   /* Safari: gesto de pinça nativo */
   let g0=1;el.addEventListener('gesturestart',e=>{e.preventDefault();g0=XZ.z});el.addEventListener('gesturechange',e=>{e.preventDefault();if(!P.size||P.size<2)xZoom(g0*e.scale)})}
-function xKey(e){if(!$('#xcam'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const s=$('#xcam .xsheet');if(s&&!s.hidden){s.hidden=true;return}return camClose()}
+function xKey(e){if(!$('#xcam')||XMIN)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const s=$('#xcam .xsheet');if(s&&!s.hidden){s.hidden=true;return}return XC.tela&&!isKiosk()?xMin():camClose()}
   if(e.target.closest&&e.target.closest('select,input'))return;
   if([' ','Enter','PageDown','PageUp','ArrowRight','ArrowLeft','ArrowUp','ArrowDown','F5','b','B','AudioVolumeUp','VolumeUp'].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)xShoot()}
   if(e.key==='+'||e.key==='=')xZoom(XZ.z*1.2);if(e.key==='-')xZoom(XZ.z/1.2)}
@@ -3160,7 +3174,8 @@ async function xFlip(){if(XC.dev==='wifi')return wSend({t:'flip'});const ds=awai
   else{n=n||ds[(ds.indexOf(cur)+1)%ds.length];XC.dev=n.deviceId;if(isFront(n.label))XC.mir=true;else if(isBack(n.label))XC.mir=false}
   XC.picked=1;xSave();const m=$('#xmir');if(m)m.checked=XC.mir;xStart()}
 async function xAct(e){const b=e.target.closest('[data-x]');if(!b||b.disabled&&b.dataset.x!=='flash')return;const a=b.dataset.x;
-  if(a==='close')return camClose();if(a==='go')return xShoot();
+  if(a==='close')return XC.tela&&!isKiosk()?xMin():camClose();
+  if(a==='minp')return xMin();if(a==='go')return xShoot();
   if(a==='cfg'){const s=$('#xcam .xsheet');s.hidden=!s.hidden;return}
   if(a==='flash'){if(XC.fold){xMsg('Modo pasta: o flash da câmera dispara sozinho junto com a foto. Ligue o flash na câmera.','ok');return}if(!(XTORCH||XSCR||tOn())){xMsg(XC.dev==='wifi'?'O celular está na câmera traseira sem flash liberado pelo navegador.':'A câmera traseira não tem flash disponível no navegador. Use a frontal (o flash vira tela branca) ou luz ambiente.','err');setTimeout(()=>xMsg(''),4500);return}XC.flash=!XC.flash;xSave();return xFlashUI()}
   if(a==='fs'){const el=$('#xcam'),fe=document.fullscreenElement||document.webkitFullscreenElement;try{if(fe)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}catch(er){}return}
@@ -3214,7 +3229,7 @@ async function xProduce(f,shots,at){const cd=$('#xcd');
     await pPut(p);let msg='Foto na fila de impressão.';
     if(AUTO&&arule(f).on){await autoRun(true);const q=await pGet(p.name);msg=q&&q.status==='printed'?(IOS?'Toque em Imprimir para mandar à impressora.':'Foto enviada para a impressora.'):'Aguardando outra '+fN(f).toLowerCase()+' para imprimir na mesma folha.'}
     else msg=AUTO?'Foto na fila (este modelo está com impressão manual).':'Foto na fila de impressão (impressão automática desligada).'
-    await badge();wSend({t:'ok'});XLAST={p,msg};const lb=$('#xlast');if(lb){lb.disabled=false;lb.style.backgroundImage='url("'+img+'")'}xResult(p,msg);tResult(p,msg)}
+    await badge();wSend({t:'ok'});XLAST={p,msg};const lb=$('#xlast');if(lb){lb.disabled=false;lb.style.backgroundImage='url("'+img+'")'}xResult(p,msg);tResult(p,msg);if(XMIN)toast(`<span class=ti>${ico('camera')}</span><div><b>Nova foto da tela do convidado</b><br><span class=m>${esc(msg)}</span></div>`)}
 function xResult(p,msg){const rs=$('#xres2');if(!rs)return;clearTimeout(XRST);
   rs.innerHTML=`<img src="${p.img}" alt="Foto"><p>${ico('checkc')}${esc(msg)}</p><div class=xrb>${p.hd?`<button data-x=rshd>${ico('download')}<span>Baixar em alta (PNG)</span></button>`:''}<button data-x=rsp>${ico('print')}<span>Imprimir de novo</span></button><button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
   rs.hidden=false;XRST=setTimeout(()=>{rs.hidden=true;rs.innerHTML=''},IOS&&XC.auto?3500:6000)}
@@ -3293,7 +3308,8 @@ async function tHost(){if(!XC.tela||!S.tok||!XGID)return;const gen=++TGEN,gid=XG
     if(!tOn()){
       try{const g=await gh('GET','/'+gid),f=g.files['tela-'+sid+'-o.txt'];if(gen!==TGEN)return;if(f)await tAnswer(JSON.parse(await txt(f)),gid,sid,gen)}catch(e){}
       await sleep(Date.now()-TWT<90000?1000:3000)}
-    else{tFrame();await sleep(1000)}}}
+    else{tFrame();await sleep(1000)}
+    xPill()}}
 async function tAnswer(off,gid,sid,gen){if(TP)try{TP.close()}catch(e){}
   const pc=new RTCPeerConnection(ICE);TP=pc;
   pc.ondatachannel=e=>{TDC=e.channel;TDC.onclose=()=>{if(TP===pc){TWT=Date.now();xInfo(XINF)}};TDC.onmessage=tMsg;TDC.onopen=()=>{TSL='';tState();xInfo(XINF);xFlashUI();if(!$('#xtela').hidden)tPanel(true)}};
