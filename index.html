@@ -530,7 +530,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 @keyframes xpd{50%{opacity:.35}}
 @media(max-width:700px){.xpill{left:12px;right:12px;bottom:76px}}
 .xqrb{background:#fff;color:#111;border-radius:18px;padding:16px 18px;text-align:center;max-width:340px}.xqrb p{margin:8px 0 0;font-size:15px;color:#111;display:block}.xqrb .xwq img,.xqrb .xwq canvas{width:240px;height:240px}
-</style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
+#askm{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}#askm .prtc{background:var(--c);color:var(--fg);border:1px solid var(--b);border-radius:18px;padding:18px;width:100%;max-width:440px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}#askm img{max-width:100%;max-height:34vh;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.25)}#askm button{min-height:46px;justify-content:center}</style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
 <script async onload="try{mkqr()}catch(e){}" src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>{if(!document.hidden||!window.__tw)return setTimeout(r,ms);const id=++__twn;__twc[id]=r;__tw.postMessage([id,ms])}),app=$('#app');
@@ -2118,7 +2118,7 @@ async function init(){
   const m=location.hash.match(/^#g=([0-9a-f]+)\.(\w+)$/i);
   if(m){await kvSet('sync',{gid:m[1],tok:m[2]});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   S=await kvGet('sync')||{};$('#gts').innerHTML=thsw();route()}
-function route(){if($('#xcam'))camClose();rcStop();tvStop();document.documentElement.classList.remove('xon');clearInterval(timer);if(TW){TW.terminate();TW=null}applyBG(null);stopCam();app.className='';app.onclick=app.oninput=null;const fo=location.hash.match(/^#foto=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(fo){$('#gts').hidden=true;return fotoPage(fo[1],fo[2],fo[3])}const tl=location.hash.match(/^#tela=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(tl){$('#gts').hidden=true;return tvPage(tl[1],tl[2],tl[3])}const rc=location.hash.match(/^#rc=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(rc){$('#gts').hidden=true;return rcPage(rc[1],rc[2],rc[3])}const adm=location.hash==='#admin'||location.hash.startsWith('#admin?');$('#gts').hidden=adm;adm?admin().then(()=>{const m=location.hash.match(/[?&]cam=([0-9a-z]+)/i);if(m)camOpen(m[1])}):guestHome()}
+function route(){if($('#xcam'))camClose();rcStop();tvStop();document.documentElement.classList.remove('xon');clearInterval(timer);if(TW){TW.terminate();TW=null}applyBG(null);stopCam();app.className='';app.onclick=app.oninput=null;const fo=location.hash.match(/^#foto=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(fo){$('#gts').hidden=true;return fotoPage(fo[1],fo[2],fo[3])}const tl=location.hash.match(/^#tela=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)(?:\.([0-9a-f]+))?$/i);if(tl){$('#gts').hidden=true;return tvPage(tl[1],tl[2],tl[3],tl[4])}const rc=location.hash.match(/^#rc=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)(?:\.([0-9a-f]+))?$/i);if(rc){$('#gts').hidden=true;return rcPage(rc[1],rc[2],rc[3],rc[4])}const adm=location.hash==='#admin'||location.hash.startsWith('#admin?');$('#gts').hidden=adm;adm?admin().then(()=>{const m=location.hash.match(/[?&]cam=([0-9a-z]+)/i);if(m)camOpen(m[1])}):guestHome()}
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function')tick()});
 
@@ -2566,13 +2566,13 @@ async function prn(){
   <label>Cópias da mesma foto por folha<select data-p=${nk}>${[1,2,3,4,6,8,12,'max'].map(n=>`<option value=${n} ${PR[nk]==n?'selected':''}>${n==='max'?'Máximo (encher a folha)':n}</option>`).join('')}</select></label>`}
   <div id=sh-${k}>${sheet(k)}</div></div>`};
   const SEL=(k,t,o)=>`<label>${t}<select data-p=${k}>${o.map(([v,n])=>`<option value=${v} ${String(PR[k])===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
-  const gcard=`<div class=card><h2>Agrupar fotos na mesma folha</h2><p class=m style="font-size:13px;margin:-6px 0 0">Junta fotos de convidados diferentes numa folha só, lado a lado e centralizadas. Vale para todos os modelos (tirinha, polaroide, 10×15…), e o tamanho de cada foto é ajustado ao papel.</p>
-  <p class=m style="font-size:13px;margin:8px 0">Quais modelos juntam na mesma folha é definido em <b>Impressão automática</b>, no topo desta aba.${grpOn()?'':' Nenhum modelo está juntando fotos agora.'}</p>
+  const gcard=`<div class=card><h2>Agrupar tirinhas na mesma folha</h2><p class=m style="font-size:13px;margin:-6px 0 0">Junta tirinhas de convidados diferentes numa folha só, lado a lado e centralizadas, e ajusta o tamanho de cada tirinha ao papel. Só tirinhas são agrupadas: polaroide, 10×15 e os outros formatos saem um por folha.</p>
+  <p class=m style="font-size:13px;margin:8px 0">Liga e desliga em <b>Impressão automática → Tirinha → Juntar na mesma folha</b>, no topo desta aba.${grpOn()?'':' O agrupamento de tirinhas está desligado agora.'}</p>
   ${grpOn()?`<div class=g2c style="gap:0 16px">${SEL('gN','Quantas fotos por folha',[2,3,4,5,6,8,9,10,12].map(n=>[n,n+' fotos']))}${SEL('gP','Papel',PP.filter(x=>x[2]).map(x=>[x[0],x[1]]))}
   ${SEL('gO','Posição da folha',[['auto','Automática (a que deixa as fotos maiores)'],['p','Em pé (retrato)'],['l','Deitada (paisagem)']])}${SEL('gM','Margem branca nas bordas',[[0,'Sem margem (impressora sem borda)'],[1,'1 mm'],[2,'2 mm'],[3,'3 mm'],[5,'5 mm'],[10,'1 cm']])}
   ${SEL('gG','Espaço entre as fotos',[[0,'Nenhum (encostadas)'],[1,'1 mm'],[2,'2 mm'],[3,'3 mm'],[5,'5 mm']])}${SEL('gW','Impressão automática: se a folha não completar, esperar',[[1,'1 minuto'],[2,'2 minutos'],[3,'3 minutos'],[5,'5 minutos'],[10,'10 minutos'],[0,'Sempre esperar completar']])}</div>
   <label class=ck><input type=checkbox data-a=gcut ${PR.gC?'checked':''}> Linha tracejada de corte em volta de cada foto</label>
-  <p class=m style="font-size:13px;margin:0">Cada modelo só é agrupado com fotos do mesmo modelo. Veja abaixo como fica a folha de cada um.</p>`:''}</div>`;
+  <p class=m style="font-size:13px;margin:0">Veja abaixo, em Tirinha, como fica a folha.</p>`:''}</div>`;
   const ipcard=IOS?`<div class=card><h2>${ico('print')} Impressora do iPad</h2><p id=ipst style="margin:-4px 0 10px;font-size:13.5px">${ipStatus()}</p>
   <ol class=m style="font-size:13.5px;margin:0 0 10px;padding-left:20px;line-height:1.55"><li>Ligue a impressora e deixe-a no <b>mesmo Wi-Fi</b> do iPad.</li><li>Toque em <b>Conectar / trocar impressora</b>. Na janela que abrir, toque em <b>Impressora</b>: o iPad procura as impressoras da rede. Escolha a sua.</li><li>Escolha o papel e toque em <b>Imprimir</b>. Sai uma folha de teste.</li></ol>
   ${SA()?'<p style="font-size:13.5px;margin:0 0 10px;padding:10px;border-radius:10px;background:var(--c2)">Você abriu o app pelo <b>ícone da tela inicial</b>. Nesse modo o iPad não abre a impressão direto: ao tocar em Imprimir, aparece o <b>menu Compartilhar</b>. Nele, escolha <b>Imprimir</b> e siga os passos acima.</p>':''}
@@ -2684,8 +2684,8 @@ async function geocode(){if(GEOB)return;GEOB=1;
   GEOB=0}
 async function queue(){
   const all=(await pAll()).sort((a,b)=>b.ts-a.ts),ps=all.filter(qf),pe=ps.filter(p=>p.status==='pending'),pr=ps.filter(p=>p.status!=='pending');
-  const card=p=>`<div class="qi ${p.status==='pending'?'pend':''}"><img src="${p.img}"><b>${esc(nm(p.guest))}</b><span class=m>${esc(fN(p.fmt))}</span>${p.copy&&p.status==='pending'?`<span class=evt style="background:#0ea5e9;color:#fff">Cópia · ${p.hold&&grpOn(p.fmt)?'espera o par para a folha':'na fila'}</span>`:p.copy?'<span class=evt>Cópia</span>':''}${GH.includes(p.name)&&grpOn()?`<span class=evt style="background:#7c3aed;color:#fff">Separada · esperando completar a folha</span>`:''}${EVS.length>1?`<span class=evt>${esc(p.evn||evName(p.ev)||cfg.event)}</span>`:''}${metaHtml(p)}<div class=qb>${p.status==='pending'?`<button class=pri data-a=pr data-k="${esc(p.name)}">${ico('print')}${p.copy?'Imprimir agora':'Imprimir'}</button><button class=btn-del data-a=rm data-k="${esc(p.name)}">${ico('x')}${p.copy?'Cancelar':'Recusar'}</button><button class=ic title="Baixar com moldura" aria-label="Baixar" data-a=dl data-k="${esc(p.name)}">${ico('download')}</button>`:`${grpOn(p.fmt)?`<button data-a=cpn data-k="${esc(p.name)}" title="Cópia extra: sai junto com a próxima ${esc(fN(p.fmt).toLowerCase())} (ou com outra cópia)">${ico('print')}+1 cópia</button><button data-a=cp2 data-k="${esc(p.name)}" title="Imprime agora ${grpN()} cópias desta na mesma folha">${ico('layout')}${grpN()} na folha</button>`:`<button data-a=pr data-k="${esc(p.name)}">${ico('print')}Reimprimir</button>`}<button data-a=dl data-k="${esc(p.name)}">${ico('download')}Baixar</button><button class="ic btn-del" title="Remover" aria-label="Remover" data-a=rm data-k="${esc(p.name)}">${ico('trash')}</button>`}</div></div>`;
-  return `${EVS.length>1?`<div class="chips qev">${[['all','Todos os eventos'],...EVS.map(e=>[e.gid,e.name])].map(([k,n])=>{const c=all.filter(p=>p.status==='pending'&&(k==='all'||(p.ev||S.gid)===k)).length;return `<button class="chip ${QE===k?'on':''}" data-a=qe data-k="${k}">${esc(n)}${c?' · '+c:''}</button>`}).join('')}</div>`:''}<div class=card><div class=ph><h2>Aguardando liberação <small class=m>${pe.length}</small></h2><span><button class=pri data-a=pk ${pe.length?'':'disabled'} title="Junta fotos de convidados diferentes na mesma folha">${ico('layout')}Agrupar em folhas${pe.length?' ('+pe.length+' foto(s) → '+packN(pe)+' folha(s))':''}</button><button data-a=pa ${pe.length?'':'disabled'}>${ico('print')}Imprimir uma por vez</button><button data-a=dla ${ps.length?'':'disabled'} title="Baixa todas as fotos deste computador, com moldura">${ico('download')}Baixar todas (${ps.length})</button></span></div>${grpOn()?`<p class=m style="font-size:13px;margin:0 0 10px">${ico('layout')} Agrupamento ligado: ${grpN()} fotos do mesmo modelo por folha. Para uma <b>cópia extra</b>, use <b>+1 cópia</b> em “Já impressas”: ela sai junto com a próxima foto nova (ou com outra cópia).</p>${FK.map(kd=>{const hs=all.filter(p=>GH.includes(p.name)&&p.fmt===kd);return hs.length?`<div class="card alert" style="margin:0 0 12px"><div class=al><span class=ai>${ico(FMT[kd].ic)}</span><div><b>Folha de ${esc(fN(kd).toLowerCase())}: ${hs.length} de ${grpN()} separada(s)</b><br><span class=m>${hs.map(p=>esc(nm(p.guest))).join(', ')} · falta${grpN()-hs.length>1?'m':''} ${grpN()-hs.length}</span></div></div><button data-a=hsolo data-k=${kd}>${ico('print')}Imprimir assim mesmo</button><button data-a=hx data-k=${kd}>${ico('x')}Desfazer</button></div>`:''}).join('')}`:`<p class=m style="font-size:13px;margin:0 0 10px">${ico('layout')} Para juntar várias fotos numa folha só, ative <button class=sm data-a=tab data-k=prn>Agrupar fotos na mesma folha</button></p>`}<div class=qg>${pe.map(card).join('')||'<p class=m>Nenhuma foto aguardando.</p>'}</div></div>
+  const card=p=>`<div class="qi ${p.status==='pending'?'pend':''}"><img src="${p.img}"><b>${esc(nm(p.guest))}</b><span class=m>${esc(fN(p.fmt))}</span>${p.copy&&p.status==='pending'?`<span class=evt style="background:#0ea5e9;color:#fff">Cópia · ${p.hold&&grpOn(p.fmt)?'espera o par para a folha':'na fila'}</span>`:p.copy?'<span class=evt>Cópia</span>':''}${GH.includes(p.name)&&grpOn()?`<span class=evt style="background:#7c3aed;color:#fff">Separada · esperando completar a folha</span>`:''}${p.hold&&!p.copy&&p.status==='pending'?`<span class=evt style="background:#7c3aed;color:#fff">Esperando outra tirinha para agrupar</span>`:''}${EVS.length>1?`<span class=evt>${esc(p.evn||evName(p.ev)||cfg.event)}</span>`:''}${metaHtml(p)}<div class=qb>${p.status==='pending'?`<button class=pri data-a=${p.hold?'prs':'pr'} data-k="${esc(p.name)}">${ico('print')}${p.copy?'Imprimir agora':p.hold?'Imprimir assim mesmo':'Imprimir'}</button><button class=btn-del data-a=rm data-k="${esc(p.name)}">${ico('x')}${p.copy?'Cancelar':'Recusar'}</button><button class=ic title="Baixar com moldura" aria-label="Baixar" data-a=dl data-k="${esc(p.name)}">${ico('download')}</button>`:`${grpOn(p.fmt)?`<button data-a=cpn data-k="${esc(p.name)}" title="Cópia extra: sai junto com a próxima ${esc(fN(p.fmt).toLowerCase())} (ou com outra cópia)">${ico('print')}+1 cópia</button><button data-a=cp2 data-k="${esc(p.name)}" title="Imprime agora ${grpN()} cópias desta na mesma folha">${ico('layout')}${grpN()} na folha</button>`:`<button data-a=pr data-k="${esc(p.name)}">${ico('print')}Reimprimir</button>`}<button data-a=dl data-k="${esc(p.name)}">${ico('download')}Baixar</button><button class="ic btn-del" title="Remover" aria-label="Remover" data-a=rm data-k="${esc(p.name)}">${ico('trash')}</button>`}</div></div>`;
+  return `${EVS.length>1?`<div class="chips qev">${[['all','Todos os eventos'],...EVS.map(e=>[e.gid,e.name])].map(([k,n])=>{const c=all.filter(p=>p.status==='pending'&&(k==='all'||(p.ev||S.gid)===k)).length;return `<button class="chip ${QE===k?'on':''}" data-a=qe data-k="${k}">${esc(n)}${c?' · '+c:''}</button>`}).join('')}</div>`:''}<div class=card><div class=ph><h2>Aguardando liberação <small class=m>${pe.length}</small></h2><span>${(()=>{const pes=pe.filter(p=>p.fmt==='strip');return pes.length?`<button class=pri data-a=pk title="Junta tirinhas de convidados diferentes na mesma folha">${ico('layout')}Agrupar tirinhas (${pes.length} → ${packN(pes)} folha${packN(pes)>1?'s':''})</button>`:''})()}<button data-a=pa ${pe.length?'':'disabled'}>${ico('print')}Imprimir uma por vez</button><button data-a=dla ${ps.length?'':'disabled'} title="Baixa todas as fotos deste computador, com moldura">${ico('download')}Baixar todas (${ps.length})</button></span></div>${grpOn()?`<p class=m style="font-size:13px;margin:0 0 10px">${ico('layout')} Agrupamento de tirinhas ligado: ${grpN()} tirinhas por folha (os outros formatos saem um por folha). Para uma <b>cópia extra</b>, use <b>+1 cópia</b> em “Já impressas”: ela sai junto com a próxima foto nova (ou com outra cópia).</p>${FK.map(kd=>{const hs=all.filter(p=>GH.includes(p.name)&&p.fmt===kd);return hs.length?`<div class="card alert" style="margin:0 0 12px"><div class=al><span class=ai>${ico(FMT[kd].ic)}</span><div><b>Folha de ${esc(fN(kd).toLowerCase())}: ${hs.length} de ${grpN()} separada(s)</b><br><span class=m>${hs.map(p=>esc(nm(p.guest))).join(', ')} · falta${grpN()-hs.length>1?'m':''} ${grpN()-hs.length}</span></div></div><button data-a=hsolo data-k=${kd}>${ico('print')}Imprimir assim mesmo</button><button data-a=hx data-k=${kd}>${ico('x')}Desfazer</button></div>`:''}).join('')}`:`<p class=m style="font-size:13px;margin:0 0 10px">${ico('layout')} Para juntar tirinhas de convidados diferentes numa folha só, ative <button class=sm data-a=tab data-k=prn>Agrupar tirinhas na mesma folha</button></p>`}<div class=qg>${pe.map(card).join('')||'<p class=m>Nenhuma foto aguardando.</p>'}</div></div>
   <div class=card><h2>Já impressas <small class=m>${pr.length}</small></h2><div class=qg>${pr.map(card).join('')||'<p class=m>Nada impresso ainda.</p>'}</div><p><button class=btn-del data-a=lq>${ico('trash')}Limpar fila deste computador</button></p></div>`}
 async function guests(){
   const c={},cd={};if(GG)Object.keys(GG.files).forEach(n=>{const m=n.match(/^c-([a-z0-9]+)-\d+(?:-(\d{4}))?\.txt$/);if(m){c[m[1]]=(c[m[1]]||0)+1;if(m[2])(cd[m[1]]=cd[m[1]]||[]).push(m[2])}});
@@ -2920,23 +2920,23 @@ async function act(e){
   if(a==='gq')return show('queue');
   if(a==='notif'){await Notification.requestPermission();return page()}
   if(a==='pa'){const pq=(await pAll()).filter(p=>p.status==='pending'&&qf(p)).sort((x,y)=>x.ts-y.ts),po=grpOn();
-    if(po)for(const kd of FK)await printGrouped(kd,await grpList(kd,pq),1);
+    if(po){if(grpOn('strip')&&!await stripBatch(pq.filter(p=>p.fmt==='strip')))return;for(const kd of FK)if(kd!=='strip'||!grpOn('strip'))await printGrouped(kd,await grpList(kd,pq),1)}
     for(const p of pq.filter(p=>!po)){printImg(p.img,p.fmt);p.status='printed';await pPut(p);await sleep(3000)}await badge();return page()}
   if(a==='auto'){AUTO=t.checked;await kvSet('auto',AUTO);if(AUTO)autoRun();return page()}
   if(a==='gon'){PR.gOn=t.checked;kvSet('pr',PR);return page()}
   if(a==='gcut'){PR.gC=t.checked;kvSet('pr',PR);return}
-  if(a==='pk'){const ps=(await pAll()).filter(p=>p.status==='pending'&&qf(p)).sort((x,y)=>x.ts-y.ts);if(!ps.length)return;
-    if(!confirm('Imprimir '+ps.length+' foto(s) agrupadas em '+packN(ps)+' folha(s)?\nAs fotos ocupam o papel configurado em Impressão (sem papel definido, usa A4).'))return;
-    if(grpOn()){for(const kd of FK)await printGrouped(kd,await grpList(kd,ps),1);await badge();return page()}
-    for(const kd of FK){const g=ps.filter(p=>p.fmt===kd);if(!g.length)continue;const L=lay(kd,1);
-      if(!L.cap){alert('A foto '+fN(kd)+' não cabe no papel escolhido. Ajuste em Impressão.');continue}
-      printGrid(L,g.map(p=>p.img));for(const p of g){p.status='printed';await pPut(p)}await sleep(3000)}
+  if(a==='pk'){const ps=(await pAll()).filter(p=>p.status==='pending'&&qf(p)&&p.fmt==='strip').sort((x,y)=>(x.rx||x.ts)-(y.rx||y.ts));if(!ps.length)return;
+    if(grpOn('strip')){if(!await stripBatch(ps))return;await badge();return page()}
+    if(!confirm('Imprimir '+ps.length+' tirinha(s) agrupadas em '+packN(ps)+' folha(s)?\nAs tirinhas ocupam o papel configurado em Impressão (sem papel definido, usa A4).'))return;
+    const L=lay('strip',1);if(!L.cap){alert('A tirinha não cabe no papel escolhido. Ajuste em Impressão.');return}
+    for(let i=0;i<ps.length;i+=L.cap){const g=ps.slice(i,i+L.cap);printGrid(L,g.map(p=>p.img));for(const p of g){p.status='printed';await pPut(p)}await sleep(3000)}
     await badge();return page()}
   if(a==='sv')return save();
   if(a==='dlhd')return dlHD(k);
   if(a==='dl'){const p=await pGet(k);if(p)await dlBest(p);return}
   if(a==='dla'){const ps=(await pAll()).sort((x,y)=>x.ts-y.ts);if(!ps.length||!confirm('Baixar '+ps.length+' foto(s) com moldura?\nSe o navegador perguntar, permita vários downloads.'))return;for(const p of ps){await dlBest(p);await sleep(400)}return}
-  if(a==='pr'){const p=await pGet(k);if(!p)return;await printPhoto(p);await badge();return page()}
+  if(a==='pr'){const p=await pGet(k);if(!p)return;await printPhoto(p,'ask');await badge();return page()}
+  if(a==='prs'){const p=await pGet(k);if(!p)return;await printPhoto(p,'solo');await badge();return page()}
   if(a==='hx'){const hs=await grpList(k,[]);setGH(GH.filter(n=>!hs.some(p=>p.name===n)));return page()}
   if(a==='hsolo'){const hs=await grpList(k,[]);if(hs.length){await printGroup(k,hs);await badge()}return page()}
   if(a==='rm'){if(GH.includes(k))setGH(GH.filter(n=>n!==k));await pDel(k);kvDel('hd:'+k).catch(()=>{});await badge();return page()}
@@ -3032,6 +3032,20 @@ const isPhoneCam=l=>/iphone|continuity|continuidade|\bcamo\b|ivcam|e2esoft|droid
 /* espera os caminhos de conexão: termina ao completar, ou 0,7 s depois do primeiro caminho local (rede Wi-Fi), no máximo 2,5 s */
 const iceDone=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();let done=0,t1=null;const fin=()=>{if(!done){done=1;clearTimeout(t0);clearTimeout(t1);r()}},t0=setTimeout(fin,2500);
   pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')fin()});pc.addEventListener('icecandidate',e=>{if(e.candidate&&!t1)t1=setTimeout(fin,700)})});
+/* ---------- PAREAMENTO RÁPIDO ----------
+   Os convites (tela do convidado e câmera Wi-Fi) vão num Gist pequeno, separado do Gist do evento
+   (que guarda molduras em alta e fotos e por isso demora para baixar). Leitura com ETag: se nada mudou,
+   o GitHub responde 304 sem conteúdo — rápido e sem gastar a cota de pedidos. */
+let XSG='',SGT=0;const SGE={};
+async function sigGist(){if(XSG||!S.tok)return XSG;if(SGT===1){while(SGT===1)await sleep(100);return XSG}SGT=1;
+  try{const k='sig:'+S.tok.slice(-10);let id=await kvGet(k).catch(()=>null);
+    if(id){try{const r=await fetchT('https://api.github.com/gists/'+id,8000,{cache:'no-store',headers:{Authorization:'Bearer '+S.tok,Accept:'application/vnd.github+json'}});if(r.status===404)id=null}catch(e){}}
+    if(!id){const g=await gh('POST','',{public:false,description:'Cabine de Fotos · pareamento rápido (tela do convidado e câmera Wi-Fi)',files:{'leia-me.txt':{content:'Usado só para parear os aparelhos da cabine. Pode ser apagado: a cabine cria outro.'}}});id=g.id;await kvSet(k,id)}
+    XSG=id||''}catch(e){}finally{SGT=2}return XSG}
+async function sgRead(id,tok,name){const h={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},c=SGE[id];if(c&&c.et)h['If-None-Match']=c.et;
+  const r=await fetchT('https://api.github.com/gists/'+id,8000,{cache:'no-store',headers:h});let g;
+  if(r.status===304&&c)g=c.g;else{if(!r.ok)throw new Error('GitHub '+r.status);g=await r.json();SGE[id]={et:r.headers.get('ETag'),g}}
+  const f=g&&g.files&&g.files[name];if(!f)return null;return JSON.parse(f.truncated?await(await fetchT(f.raw_url,15000)).text():f.content)}
 async function xDevices(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){return[]}}
 const xMsg=(t,c)=>{const st=$('#xst');if(st){st.className='xst'+(c?' '+c:'');st.textContent=t;st.hidden=!t}};
 const xTrack=()=>XS&&XS.getVideoTracks()[0];
@@ -3114,7 +3128,7 @@ function xPill(){if(!XMIN||!$('#xcam'))return;let p=$('#xpill');if(!p){p=documen
   const t=tOn()?'Tela do convidado conectada':XC.tela?'Tela do convidado aguardando o iPad':'Rodando em segundo plano',ok=tOn();
   p.innerHTML=`<span class="pd ${ok?'ok':''}"></span><div><b>Câmera ligada${XE?' · '+esc(XE.cfg.event):''}</b><small>${t}</small></div><button data-p=open class=pri>${ico('camera')}Abrir câmera</button><button data-p=off class="ic btn-del" title="Desligar a câmera" aria-label="Desligar a câmera">${ico('x')}</button>`}
 async function camOpen(gid){if(!gid)return;if($('#xcam')&&XMIN){if(XGID===gid)return xRestore();camClose()}const KIOSK=isKiosk();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert(IOS?'Abra a cabine pelo Safari (endereço https) para usar a câmera.':'Este navegador não dá acesso à câmera. Use o Google Chrome ou o Microsoft Edge.');
-  XC={...XC,...((await kvGet('xcam'))||{})};if((XC.v||0)<3){XC.v=3;XC.res='max';XC.enh=XC.enh||'auto';xSave()}if((ENH[XC.enh]||0)>0)faceDet().then(d=>{XFD=d;FDO=1}).catch(()=>{});if(!XC.wsid){XC.wsid=Math.random().toString(36).slice(2,10);xSave()}if(!XC.tsid){XC.tsid=Math.random().toString(36).slice(2,10);xSave()}XGID=gid;XLAST=null;
+  XC={...XC,...((await kvGet('xcam'))||{})};if((XC.v||0)<3){XC.v=3;XC.res='max';XC.enh=XC.enh||'auto';xSave()}if((ENH[XC.enh]||0)>0)faceDet().then(d=>{XFD=d;FDO=1}).catch(()=>{});if(!XC.wsid){XC.wsid=Math.random().toString(36).slice(2,10);xSave()}if(!XC.tsid){XC.tsid=Math.random().toString(36).slice(2,10);xSave()}XGID=gid;XLAST=null;if(S.tok)sigGist();
   const o=document.createElement('div');o.id='xcam';o.className='xcam';
   o.innerHTML=`<div class=xtop><button class=xib data-x=close title="Fechar (Esc)" aria-label="Fechar">${ico('x')}</button>${KIOSK?'':`<button class="xib xminb" data-x=minp title="Voltar ao painel: a câmera e a tela do convidado continuam funcionando" aria-label="Voltar ao painel">${ico('home')}</button>`}<div class=xtt><b id=xev>Carregando evento…</b><small id=xinf></small></div>
     <button class=xib id=xflash data-x=flash aria-label="Flash">${ico('zap')}</button>${S.tok?`<button class=xib data-x=tela title="Tela do convidado (iPad pelo Wi-Fi)" aria-label="Tela do convidado">${ico('qr')}</button>`:''}<button class=xib data-x=cfg title="Ajustes da câmera" aria-label="Ajustes">${ico('rules')}</button>${canFS()?`<button class=xib data-x=fs title="Tela cheia" aria-label="Tela cheia">${ico('prn')}</button>`:''}</div>
@@ -3289,7 +3303,7 @@ async function xFoldGot(file){if(!XE)return;const f=XC.fmt,N=FMT[f].B.length,cd=
    Pareamento pelo QR Code (troca de convite pelo Gist do evento, só alguns segundos de internet);
    depois a imagem vai direto pela rede Wi-Fi local (WebRTC). */
 let TP=null,TDC=null,TGEN=0,TSND=null,TTW=0,TSL='';
-const tLink=()=>location.href.split('#')[0]+'#tela='+XGID+'.'+S.tok+'.'+XC.tsid;
+const tLink=()=>location.href.split('#')[0]+'#tela='+XGID+'.'+S.tok+'.'+XC.tsid+(XSG?'.'+XSG:'');
 const tOn=()=>!!(TP&&TP.connectionState==='connected'&&TDC&&TDC.readyState==='open');
 function tSend(m){try{if(TDC&&TDC.readyState==='open')TDC.send(JSON.stringify(m))}catch(e){}}
 async function tSendBig(t,u,extra){if(!TDC||TDC.readyState!=='open')return;const id=String(Date.now()),K=15000,n=Math.ceil(u.length/K);
@@ -3302,19 +3316,21 @@ function tFrame(){if(!tOn())return;const now=Date.now();if(now-TTW<250)return;TT
 async function tTrack(){if(!TSND)return;const tr=XS&&XS.getVideoTracks()[0]||null;try{if(TSND.track!==tr)await TSND.replaceTrack(tr)}catch(e){}
   if(!tr)return;try{const st=tr.getSettings?tr.getSettings():{},w=Math.max(st.width||XV&&XV.videoWidth||1280,st.height||XV&&XV.videoHeight||720),pr=TSND.getParameters();
     pr.degradationPreference='maintain-framerate';pr.encodings=(pr.encodings&&pr.encodings.length?pr.encodings:[{}]).map(e=>({...e,maxBitrate:5e6,maxFramerate:30,scaleResolutionDownBy:Math.max(1,w/1280)}));await TSND.setParameters(pr)}catch(e){}}
-function tPanel(show){const w=$('#xtela');if(!w)return;w.hidden=!show;if(!show)return;const ok=tOn();
+function tPanel(show){const w=$('#xtela');if(!w)return;w.hidden=!show;if(!show)return;const ok=tOn();if(!XSG&&SGT<2&&S.tok){sigGist().then(()=>{const e=$('#xtela');if(e&&!e.hidden&&!tOn())tPanel(true)});}
   w.innerHTML=`<div class=xwc><h3>${ico('qr')} Tela do convidado (iPad)</h3>${ok?`<p class=ok style="font-weight:700">${ico('checkc')} iPad conectado</p><p class=m style="font-size:13.5px">O convidado se vê no iPad, escolhe o formato e toca para fotografar. A foto é tirada aqui e impressa pelas regras de impressão.</p>`
     :`<div id=xtq class=xwq></div><ol><li>Deixe o iPad e este computador no <b>mesmo Wi-Fi</b>.</li><li>No iPad, leia o QR Code com a câmera (ou abra o link no Safari).</li><li>Toque em “Tela cheia” no iPad e posicione-o virado para as pessoas.</li></ol><p class=m style="font-size:12.5px">Para parear, os dois precisam de internet por alguns segundos. Depois a imagem vai direto pela rede Wi-Fi.</p>`}
     <p class=m style="font-size:12.5px;margin:4px 0 8px">O Wi-Fi falha? Ligue o iPad por <b>cabo</b>: <button class=sm data-x=twin>${ico('layout')}Tela do convidado por cabo</button></p>
     <div class=fm><button data-x=tcopy>${ico('conn')}Copiar link</button><button data-x=tnew>${ico('reset')}Novo QR Code</button>${XC.tela?`<button class=btn-del data-x=toff>${ico('x')}Desligar tela</button>`:''}<button class=pri data-x=tclose>${ico('check')}Fechar</button></div></div>`;
-  const q=$('#xtq');if(q&&window.QRCode)try{new QRCode(q,{text:tLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else if(q)q.innerHTML='<p class=m>QR indisponível sem internet: use Copiar link.</p>'}
-let TWT=0;
-async function tHost(){if(!XC.tela||!S.tok||!XGID)return;const gen=++TGEN,gid=XGID,sid=XC.tsid;TWT=Date.now();
+  const q=$('#xtq');if(q&&!XSG&&SGT===1&&S.tok)q.innerHTML='<p class=m><i class=spin></i> Gerando QR Code…</p>';else if(q&&window.QRCode)try{new QRCode(q,{text:tLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else if(q)q.innerHTML='<p class=m>QR indisponível sem internet: use Copiar link.</p>'}
+let TWT=0,TLO={sdp:'',t:0};
+async function tHost(){if(!XC.tela||!S.tok||!XGID)return;const gen=++TGEN,gid=XGID,sid=XC.tsid;TWT=Date.now();const sg=await sigGist()||gid;if(gen!==TGEN)return;let n=0;
   while($('#xcam')&&gen===TGEN&&XC.tela){
-    /* sem iPad conectado (ou conexão caindo): procura um convite novo; o iPad reconecta sem esperar a conexão antiga expirar */
+    /* sem iPad conectado (ou conexão caindo): procura um convite novo; o iPad reconecta sem esperar a conexão antiga expirar.
+       Lê só o Gist de pareamento (pequeno) e com ETag: quando nada mudou o GitHub responde 304 vazio, rápido e sem gastar a cota */
     if(!tOn()){
-      try{const g=await gh('GET','/'+gid),f=g.files['tela-'+sid+'-o.txt'];if(gen!==TGEN)return;if(f)await tAnswer(JSON.parse(await txt(f)),gid,sid,gen)}catch(e){}
-      await sleep(Date.now()-TWT<90000?1000:3000)}
+      try{let off=await sgRead(sg,S.tok,'tela-'+sid+'-o.txt'),at=sg;if(!off&&sg!==gid&&n++%6===0){off=await sgRead(gid,S.tok,'tela-'+sid+'-o.txt');at=gid}/* links antigos (sem o Gist de pareamento) */
+        if(gen!==TGEN)return;if(off&&off.sdp&&off.sdp!==TLO.sdp){TLO={sdp:off.sdp,t:Date.now()};await tAnswer({type:off.type,sdp:off.sdp},at,sid,gen)}}catch(e){}
+      await sleep(Date.now()-TWT<600000?700:2000)}
     else{tFrame();await sleep(1000)}
     xPill()}}
 async function tAnswer(off,gid,sid,gen){if(TP)try{TP.close()}catch(e){}
@@ -3336,7 +3352,7 @@ function tStop(){TGEN++;if(TP)try{TP.close()}catch(e){}TP=null;TDC=null;TSND=nul
 /* ---------- TELA DO CONVIDADO: lado do iPad (abre pelo link #tela=gist.token.sessão) ---------- */
 let TV=null;
 function tvStop(){if(!TV)return;TV.dead=1;cancelAnimationFrame(TV.raf);try{TV.pc&&TV.pc.close()}catch(e){}TV=null}
-async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,img:{},raf:0};document.documentElement.classList.add('xon');
+async function tvPage(gid,tok,sid,sg){tvStop();gid=sg||gid;const R=TV={dead:0,pc:null,dc:null,img:{},raf:0};document.documentElement.classList.add('xon');
   const G=(m,path,body)=>fetchT('https://api.github.com/gists/'+gid+(path||''),m==='GET'?9000:20000,{method:m,cache:'no-cache',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('GitHub '+r.status);return r.json()});
   app.className='';app.innerHTML=`<div class="xcam tv" id=tv><div class=xtop><div class=xtt><b id=tvev>Cabine de Fotos</b><small id=tvst>Conectando ao computador…</small></div>${canFS()?`<button class=xib id=tvfs aria-label="Tela cheia">${ico('prn')}</button>`:''}</div>
     <div class=xstage><canvas id=xgl></canvas><canvas id=xpv></canvas><div id=xcd></div><div id=tvmsg class=xst hidden></div><div id=tvres class=xres2 hidden></div></div>
@@ -3384,8 +3400,9 @@ async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,i
     pc.onconnectionstatechange=()=>{if(R.pc!==pc)return;const s=pc.connectionState;if(s==='connected'){clearTimeout(retry);st('Conectado')}else if(s==='failed'||s==='closed'){st('Conexão perdida. Reconectando…');again(1000)}else if(s==='disconnected'){st('Sinal fraco…');again(5000)}};
     st('Conectando ao computador…');await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
     try{await G('PATCH','',{files:{['tela-'+sid+'-o.txt']:{content:JSON.stringify(pc.localDescription)}}})}catch(e){st('Sem internet para parear. Conecte o iPad à internet por alguns segundos.');return again(3000)}
-    for(let i=0;i<45&&!R.dead&&R.pc===pc;i++){await sleep(1000);
-      try{const g=await G('GET'),f=g.files['tela-'+sid+'-a.txt'];if(f){const a=JSON.parse(f.truncated?await(await fetchT(f.raw_url,15000)).text():f.content);await pc.setRemoteDescription(a);await G('PATCH','',{files:{['tela-'+sid+'-a.txt']:null}}).catch(()=>{});return}}catch(e){}}
+    st('Aguardando o computador responder…');
+    for(let i=0;i<90&&!R.dead&&R.pc===pc;i++){await sleep(i<3?350:600);
+      try{const a=await sgRead(gid,tok,'tela-'+sid+'-a.txt');if(a&&a.type==='answer'){await pc.setRemoteDescription(a);st('Conectando…');G('PATCH','',{files:{['tela-'+sid+'-a.txt']:null}}).catch(()=>{});return}}catch(e){}}
     if(!R.dead&&R.pc===pc){st('O computador não respondeu. Abra a câmera do evento no computador e ligue a “Tela do convidado”. Tentando de novo…');again(1000)}};
   connect()}
 
@@ -3461,26 +3478,33 @@ async function fotoPage(gid,tok,id){app.className='';app.innerHTML=`<header clas
       saveImg(img,nm0);$('#pm').textContent='Foto salva. Abra o Instagram e escolha a foto na galeria.'};cfg=o}
   catch(e){app.innerHTML=`<header class=hero><h1>Foto indisponível</h1></header><p class=m>Não encontrei esta foto (o link vale por 12 horas) ou o celular está sem internet. Peça ajuda ao atendente da cabine.</p>`}}
 
-/* imprime uma foto da fila (mesma regra do botão Imprimir: respeita o agrupamento). Devolve 'held' quando fica esperando completar a folha */
-async function printPhoto(p){
+/* imprime uma foto da fila (mesma regra do botão Imprimir: respeita o agrupamento). Devolve 'held' quando fica esperando completar a folha.
+   mode 'ask': o gestor pediu uma tirinha sozinha → pergunta se espera outra tirinha para agrupar ou imprime assim mesmo; 'solo': imprime sem perguntar */
+async function printPhoto(p,mode){
   if(grpOn(p.fmt)){const N=grpN(),R=arule(p.fmt);let g=[p,...(await pAll()).filter(x=>x.status==='pending'&&x.fmt===p.fmt&&x.name!==p.name).sort((a,b)=>(a.rx||a.ts)-(b.rx||b.ts)).slice(0,N-1)];
-    if(g.length<N&&R.solo==='dup')g=dupFill(g,N);await printGroup(p.fmt,g);return 'printed'}
+    if(g.length<N&&mode==='ask'){const c=await askSolo(p,N-g.length);if(c==='cancel')return 'cancel';
+      if(c==='wait'){p.hold=true;p.wt=Date.now();await pPut(p);return 'held'}
+      if(c==='dup')g=dupFill(g,N)}
+    else if(g.length<N&&mode!=='solo'&&R.solo==='dup')g=dupFill(g,N);
+    for(const x of g)if(x.hold&&!x.copy){delete x.hold;delete x.wt}
+    await printGroup(p.fmt,g);return 'printed'}
   p.status='printed';await pPut(p);printImg(p.img,p.fmt);return 'printed'}
 
 /* ---------- CÂMERA WI-FI: lado do painel (recebe a imagem) ---------- */
-const wLink=()=>location.href.split('#')[0]+'#rc='+XGID+'.'+S.tok+'.'+XC.wsid,wSend=m=>{try{if(WDC&&WDC.readyState==='open')WDC.send(JSON.stringify(m))}catch(e){}tSend(m)};
+const wLink=()=>location.href.split('#')[0]+'#rc='+XGID+'.'+S.tok+'.'+XC.wsid+(XSG?'.'+XSG:''),wSend=m=>{try{if(WDC&&WDC.readyState==='open')WDC.send(JSON.stringify(m))}catch(e){}tSend(m)};
 function wPanel(h){const w=$('#xwifi');if(!w)return;w.hidden=!h;if(h)w.innerHTML=h}
-let XWT=0;async function wHost(){const gen=XGEN,gid=XGID,sid=XC.wsid;XWT=Date.now();
+let XWT=0,WLO='';async function wHost(){const gen=XGEN,gid=XGID,sid=XC.wsid;XWT=Date.now();
   if(!S.tok){wPanel(`<div class=xwc><h3>Câmera Wi-Fi</h3><p>Para parear um celular é preciso o token do GitHub (aba Conexão e QR Code).</p></div>`);return xMsg('Sem token do GitHub','err')}
   const show=()=>{wPanel(`<div class=xwc><h3>${ico('camera')} Use um celular ou tablet como câmera Wi-Fi</h3><div id=xwq class=xwq></div><ol><li>Deixe o celular e este aparelho no <b>mesmo Wi-Fi</b>.</li><li>No celular, aponte a câmera para o QR Code (ou abra o link) e permita a câmera.</li><li>A imagem aparece aqui em alguns segundos. Depois de pareado, a imagem vai direto pela rede Wi-Fi.</li></ol><div class=fm><button data-x=wcopy>${ico('conn')}Copiar link</button><button data-x=wnew>${ico('reset')}Novo QR Code</button></div></div>`);
     const q=$('#xwq');if(q&&window.QRCode)try{new QRCode(q,{text:wLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else if(q)q.innerHTML='<p class=m>QR indisponível sem internet: use Copiar link.</p>'};
+  await sigGist();if(gen!==XGEN)return;const sg=XSG||gid;let n=0;
   show();xMsg('Aguardando o celular…');
   while($('#xcam')&&gen===XGEN){
     if(!WP||['failed','closed'].includes(WP.connectionState)){
-      try{const g=await gh('GET','/'+gid),f=g.files['rtc-'+sid+'-o.txt'];if(gen!==XGEN)return;
-        if(f){const off=JSON.parse(await txt(f));xMsg('Conectando ao celular…');await wAnswer(off,gid,sid,gen,show)}else if(!WP)xMsg('Aguardando o celular…')}
+      try{let off=await sgRead(sg,S.tok,'rtc-'+sid+'-o.txt'),at=sg;if(!off&&sg!==gid&&n++%6===0){off=await sgRead(gid,S.tok,'rtc-'+sid+'-o.txt');at=gid}if(gen!==XGEN)return;
+        if(off&&off.sdp&&off.sdp!==WLO){WLO=off.sdp;xMsg('Conectando ao celular…');await wAnswer({type:off.type,sdp:off.sdp},at,sid,gen,show)}else if(!WP)xMsg('Aguardando o celular…')}
       catch(e){if(gen===XGEN)xMsg('Sem internet para parear. Conecte este aparelho à internet por alguns segundos.','err')}}
-    await sleep(Date.now()-XWT<90000?1000:3000)}}
+    await sleep(Date.now()-XWT<600000?700:2000)}}
 async function wAnswer(off,gid,sid,gen,show){if(WP)try{WP.close()}catch(e){}
   const pc=new RTCPeerConnection(ICE);WP=pc;let dt=null;
   pc.ontrack=e=>{if(gen!==XGEN)return;XS=e.streams&&e.streams[0]||new MediaStream([e.track]);XV.srcObject=XS;XV.play().catch(()=>{});wPanel('');xZUI();xLoop();tTrack()};
@@ -3498,7 +3522,7 @@ function wMsg(e){let m;try{m=JSON.parse(e.data)}catch(er){return}
 /* ---------- CÂMERA WI-FI: lado do celular (abre pelo link #rc=gist.token.sessão) ---------- */
 let RC=null;
 function rcStop(){if(!RC)return;RC.dead=1;try{RC.pc&&RC.pc.close()}catch(e){}if(RC.st)RC.st.getTracks().forEach(t=>t.stop());RC=null}
-async function rcPage(gid,tok,sid){rcStop();const R=RC={gid,tok,sid,fc:'environment',dead:0,pc:null,dc:null,st:null,res:'1080',torch:false};
+async function rcPage(gid,tok,sid,sg){rcStop();gid=sg||gid;const R=RC={gid,tok,sid,fc:'environment',dead:0,pc:null,dc:null,st:null,res:'1080',torch:false};
   const G=(m,path,body)=>fetchT('https://api.github.com/gists/'+gid+(path||''),m==='GET'?9000:20000,{method:m,cache:'no-cache',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('GitHub '+r.status);return r.json()});
   app.innerHTML=`<header class=hero><span class=hi>${ico('camera')}</span><h1>Câmera Wi-Fi</h1><p class=m>Este aparelho é a câmera da cabine. Posicione e deixe a tela ligada.</p></header>
   <div class=cam><video id=rv playsinline muted autoplay class=nomir></video><div id=cd></div><div id=fl></div></div><p id=rs class=m>Abrindo câmera…</p>
@@ -3531,8 +3555,9 @@ async function rcPage(gid,tok,sid){rcStop();const R=RC={gid,tok,sid,fc:'environm
       else if(s==='disconnected'){rs('Sinal fraco…','err');again(5000)}};
     rs('Conectando ao painel…');await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
     try{await G('PATCH','',{files:{['rtc-'+sid+'-o.txt']:{content:JSON.stringify(pc.localDescription)}}})}catch(e){rs('Sem internet para parear. Conecte este aparelho à internet por alguns segundos.','err');return again(4000)}
-    for(let i=0;i<45&&!R.dead&&R.pc===pc;i++){await sleep(1000);
-      try{const g=await G('GET'),f=g.files['rtc-'+sid+'-a.txt'];if(f){const a=JSON.parse(f.truncated?await(await fetch(f.raw_url)).text():f.content);await pc.setRemoteDescription(a);await G('PATCH','',{files:{['rtc-'+sid+'-a.txt']:null}}).catch(()=>{});return}}catch(e){}}
+    rs('Aguardando o painel responder…');
+    for(let i=0;i<90&&!R.dead&&R.pc===pc;i++){await sleep(i<3?350:600);
+      try{const a=await sgRead(gid,tok,'rtc-'+sid+'-a.txt');if(a&&a.type==='answer'){await pc.setRemoteDescription(a);rs('Conectando…');G('PATCH','',{files:{['rtc-'+sid+'-a.txt']:null}}).catch(()=>{});return}}catch(e){}}
     if(!R.dead&&R.pc===pc){rs('O painel não respondeu. Abra a câmera Wi-Fi no painel. Tentando de novo…','err');again(1000)}};
   $('#rf').onclick=flip;
   try{await cam()}catch(e){return rs('Não consegui abrir a câmera. Permita o acesso e recarregue a página.','err')}
@@ -3900,7 +3925,7 @@ async function dlBest(p){let H=null;if(p.hd)try{H=await kvGet('hd:'+p.name)}catc
      - se não houver: imprime sozinha na hora, imprime repetida (N cópias) ou espera outra por até X segundos
    Roda sozinho a cada poucos segundos (também sem internet) e logo que uma foto entra na fila. */
 const AR_DEF=k=>({on:true,grp:k==='strip',solo:'alone',wait:60});
-function arule(k){if(!PR.ar){PR.ar={};if(PR.gOn)FK.forEach(f=>PR.ar[f]={grp:true});try{kvSet('pr',PR)}catch(e){}}return{...AR_DEF(k),...(PR.ar[k]||{})}}
+function arule(k){if(!PR.ar){PR.ar={};if(PR.gOn)FK.forEach(f=>PR.ar[f]={grp:true});try{kvSet('pr',PR)}catch(e){}}const r={...AR_DEF(k),...(PR.ar[k]||{})};if(k!=='strip')r.grp=false;/* só tirinhas são agrupadas na mesma folha */return r}
 const dupFill=(g,N)=>{const o=[];for(let i=0;o.length<N;i++)o.push(g[i%g.length]);return o};
 let ARB=0,ARA=0;
 /* trava entre janelas/abas (ex.: câmera numa janela separada e painel em outra): uma foto nunca sai duas vezes */
@@ -3925,10 +3950,10 @@ function arCard(){const fs=FK.filter(k=>cfg[k]);const list=fs.length?fs:FK,N=grp
   ${AUTO?'':'<p class="m" style="font-size:13px;margin:4px 0 0">Desligada: as fotos ficam na fila esperando você clicar em Imprimir.</p>'}
   <div class=arl>${list.map(k=>{const R=arule(k);return `<div class=arr><div class=arh><b>${esc(fN(k))}</b>${R.on&&AUTO?'<span class="ok tag"><i class=dot></i>automática</span>':'<span class="m tag">manual</span>'}</div>
     <label class=ck><input type=checkbox data-ar="${k}:on" ${R.on?'checked':''}> Imprimir sozinha ao chegar na fila</label>
-    <label class=ck><input type=checkbox data-ar="${k}:grp" ${R.grp?'checked':''}> Juntar ${N} na mesma folha (${esc(pp)})</label>
+    ${k==='strip'?`<label class=ck><input type=checkbox data-ar="${k}:grp" ${R.grp?'checked':''}> Juntar ${N} tirinhas na mesma folha (${esc(pp)})</label>`:''}
     ${R.grp?`<label>Se não houver outra esperando na fila<select data-ar="${k}:solo"><option value=alone ${R.solo==='alone'?'selected':''}>Imprimir sozinha na hora</option><option value=dup ${R.solo==='dup'?'selected':''}>Imprimir repetida (${N} cópias na folha)</option><option value=wait ${R.solo==='wait'?'selected':''}>Esperar outra por um tempo</option></select></label>
       ${R.solo==='wait'?`<label>Esperar até (segundos) e depois imprimir sozinha<input type=number min=10 max=900 step=10 data-ar="${k}:wait" value=${+R.wait||60}></label>`:''}`:''}</div>`}).join('')}</div>
-  <p class=m style="font-size:12.5px;margin:10px 0 0">Tamanho da folha, fotos por folha, margens e linha de corte para juntar: em “Agrupar fotos na mesma folha”, mais abaixo.</p>
+  <p class=m style="font-size:12.5px;margin:10px 0 0">Tamanho da folha, fotos por folha, margens e linha de corte para juntar: em “Agrupar tirinhas na mesma folha”, mais abaixo.</p>
   <div class="card alert" style="margin:12px 0 0"><div class=al><span class=ai>${ico('warn')}</span><div>${IOS
     ?'<b>No iPad, cada folha precisa de um toque em “Imprimir”.</b><br><span class=m>É uma regra do iPadOS: nenhum site consegue imprimir no iPad sem esse toque. Para impressão 100% automática (sem tocar em nada), use um computador com o Chrome aberto pelo atalho de impressão sem janela.</span>'
     :'<b>Para imprimir sem abrir a janela de impressão:</b><br><span class=m>deixe a impressora como <b>padrão do sistema</b> e abra a cabine pelo atalho com <b>--kiosk-printing</b> (veja “Impressora no cabo (USB)” mais abaixo). Sem isso, o Chrome mostra a janela e você precisa clicar em Imprimir.</span>'}</div></div></div></div>`}
@@ -3953,6 +3978,23 @@ async function copyAct(a,k){const p=await pGet(k);if(!p)return;const N=grpN(),fn
   if(a==='cpn'){await mkCopy(k);const w=(await pAll()).filter(x=>x.status==='pending'&&x.fmt===p.fmt).length;
     toast(`<span class=ti>${ico('layout')}</span><div><b>Cópia de ${esc(nm(p.guest))} na fila</b><br><span class=m>${w>=N?'Já tem par: vai imprimir junto agora.':AUTO?`Sai junto com a próxima ${esc(fn)} (ou com outra cópia).`:`Clique em Imprimir quando quiser (junta com outra ${esc(fn)} da fila).`}</span></div>`);
     if(AUTO)await autoRun(true);await badge();return typeof page==='function'&&$('#pg')?page():0}}
+
+/* ---------- SÓ TIRINHAS SE AGRUPAM ----------
+   Quando o gestor manda imprimir uma tirinha que ficaria sozinha na folha, pergunta:
+   esperar outra tirinha para agrupar (fica na fila e sai junto com a próxima) ou imprimir assim mesmo. */
+function askSolo(p,miss){return new Promise(ok=>{let m=document.getElementById('askm');if(m)m.remove();m=document.createElement('div');m.id='askm';const N=grpN();
+  m.innerHTML=`<div class=prtc role=dialog aria-modal=true aria-labelledby=askt>${p&&p.img?`<img src="${p.img}" alt="">`:''}<h3 id=askt style="margin:12px 0 6px">Imprimir só ${N-miss===1?'uma tirinha':(N-miss)+' tirinhas'}?</h3>
+    <p class=m style="font-size:14px;margin:0 0 14px">A folha leva <b>${N} tirinhas</b> e ${miss===1?'falta <b>1</b>':'faltam <b>'+miss+'</b>'}. Quer esperar ${miss===1?'outra tirinha':'outras tirinhas'} para agrupar ou imprimir assim mesmo?</p>
+    <div style="display:grid;gap:8px"><button class=pri data-c=wait>${ico('layout')}Esperar outra tirinha para agrupar</button><button data-c=print>${ico('print')}Imprimir assim mesmo</button>
+    <button data-c=dup title="Completa a folha com cópias desta tirinha">${ico('film')}Completar a folha com cópias</button><button class="sm" data-c=cancel style="background:none;border:0;color:var(--mu,#888)">Cancelar</button></div>
+    <p class=m style="font-size:12.5px;margin:12px 0 0">Esperando, ela fica na fila marcada “esperando outra tirinha” e sai junto com a próxima tirinha impressa. Dá para imprimir antes a qualquer momento.</p></div>`;
+  document.body.appendChild(m);const fin=c=>{m.remove();removeEventListener('keydown',kd);ok(c)},kd=e=>{if(e.key==='Escape')fin('cancel')};addEventListener('keydown',kd);
+  m.onclick=e=>{const b=e.target.closest('[data-c]');if(b)fin(b.dataset.c);else if(e.target===m)fin('cancel')};setTimeout(()=>{const b=m.querySelector('[data-c=wait]');b&&b.focus()},30)})}
+/* imprime as tirinhas da fila em folhas cheias; se sobrar uma, pergunta ao gestor. Devolve false se cancelado */
+async function stripBatch(ps){const L=await grpList('strip',ps);if(!L.length)return true;const N=grpN(),r=L.length%N;let c='print';
+  if(r){c=await askSolo(L[L.length-1],N-r);if(c==='cancel')return false}
+  const left=await printGrouped('strip',L,c==='print'?1:0);
+  if(left&&left.length){if(c==='dup')await printGroup('strip',dupFill(left,N));else for(const p of left){p.hold=true;p.wt=Date.now();await pPut(p)}}return true}
 
 init();
 </script></body></html>
