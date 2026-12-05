@@ -1,0 +1,28 @@
+{
+  "id": "./?app=cabine",
+  "name": "Cabine de Fotos",
+  "short_name": "Cabine",
+  "description": "Cabine de fotos profissional para eventos: câmera, tela do convidado, fila e impressão automática — funciona sem internet.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?app=cabine",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0d13",
+  "theme_color": "#7c3aed",
+  "categories": ["photo", "business", "productivity"],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
+  "icons": [
+    { "src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "app/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Fila de impressão", "short_name": "Fila", "url": "./?app=cabine#admin?tab=queue", "icons": [{ "src": "app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Câmera do evento", "short_name": "Câmera", "url": "./?app=cabine#admin?tab=cam", "icons": [{ "src": "app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Meus eventos", "short_name": "Eventos", "url": "./?app=cabine#admin?tab=events", "icons": [{ "src": "app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
