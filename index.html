@@ -529,6 +529,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 .xpill b{display:block;font-size:13.5px}.xpill small{font-size:12px;color:#cbd5e1}.xpill button{margin:0;min-height:40px}.xpill .pd{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex:none;animation:xpd 1.6s infinite}.xpill .pd.ok{background:#22c55e}
 @keyframes xpd{50%{opacity:.35}}
 @media(max-width:700px){.xpill{left:12px;right:12px;bottom:76px}}
+.xqrb{background:#fff;color:#111;border-radius:18px;padding:16px 18px;text-align:center;max-width:340px}.xqrb p{margin:8px 0 0;font-size:15px;color:#111;display:block}.xqrb .xwq img,.xqrb .xwq canvas{width:240px;height:240px}
 </style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
 <script async onload="try{mkqr()}catch(e){}" src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -2117,7 +2118,7 @@ async function init(){
   const m=location.hash.match(/^#g=([0-9a-f]+)\.(\w+)$/i);
   if(m){await kvSet('sync',{gid:m[1],tok:m[2]});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   S=await kvGet('sync')||{};$('#gts').innerHTML=thsw();route()}
-function route(){if($('#xcam'))camClose();rcStop();tvStop();document.documentElement.classList.remove('xon');clearInterval(timer);if(TW){TW.terminate();TW=null}applyBG(null);stopCam();app.className='';app.onclick=app.oninput=null;const tl=location.hash.match(/^#tela=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(tl){$('#gts').hidden=true;return tvPage(tl[1],tl[2],tl[3])}const rc=location.hash.match(/^#rc=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(rc){$('#gts').hidden=true;return rcPage(rc[1],rc[2],rc[3])}const adm=location.hash==='#admin'||location.hash.startsWith('#admin?');$('#gts').hidden=adm;adm?admin().then(()=>{const m=location.hash.match(/[?&]cam=([0-9a-z]+)/i);if(m)camOpen(m[1])}):guestHome()}
+function route(){if($('#xcam'))camClose();rcStop();tvStop();document.documentElement.classList.remove('xon');clearInterval(timer);if(TW){TW.terminate();TW=null}applyBG(null);stopCam();app.className='';app.onclick=app.oninput=null;const fo=location.hash.match(/^#foto=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(fo){$('#gts').hidden=true;return fotoPage(fo[1],fo[2],fo[3])}const tl=location.hash.match(/^#tela=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(tl){$('#gts').hidden=true;return tvPage(tl[1],tl[2],tl[3])}const rc=location.hash.match(/^#rc=([0-9a-f]+)\.(\w+)\.([a-z0-9]+)$/i);if(rc){$('#gts').hidden=true;return rcPage(rc[1],rc[2],rc[3])}const adm=location.hash==='#admin'||location.hash.startsWith('#admin?');$('#gts').hidden=adm;adm?admin().then(()=>{const m=location.hash.match(/[?&]cam=([0-9a-z]+)/i);if(m)camOpen(m[1])}):guestHome()}
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function')tick()});
 
@@ -3189,6 +3190,8 @@ async function xAct(e){const b=e.target.closest('[data-x]');if(!b||b.disabled&&b
   if(a==='flip')return xFlip();
   if(a==='zp')return xZoom(+b.dataset.k);
   if(a==='last'){if(XLAST)xResult(XLAST.p,XLAST.msg);return}
+  if(a==='rsq'){if(XLAST)xShareShow(XLAST.p);return}
+  if(a==='rvok'||a==='rvno'){if(XRV)XRV(a==='rvok'?'ok':'redo');return}
   if(a==='rshd'){clearTimeout(XRST);if(XLAST)dlHD(XLAST.p.name);return}
   if(a==='rsx'){clearTimeout(XRST);const r=$('#xres2');r.hidden=true;r.innerHTML='';return}
   if(a==='rsp'){clearTimeout(XRST);if(XLAST){if(grpOn(XLAST.p.fmt)){await copyAct('cpn',XLAST.p.name);b.disabled=true;b.lastChild.textContent='Cópia na fila'}else{printImg(XLAST.p.img,XLAST.p.fmt);b.disabled=true;b.lastChild.textContent='Enviada de novo'}}return}
@@ -3225,6 +3228,7 @@ async function xShoot(){const rs=$('#xres2');if(rs&&!rs.hidden){clearTimeout(XRS
 async function xProduce(f,shots,at){const cd=$('#xcd');
     cd.innerHTML='<small>'+(xIsOrig()?'Preparando a foto…':'Melhorando a foto…')+'</small>';XPAUSE=1;let hd=null;try{try{hd=shots.map((c,i)=>cropHD(c,f,i))}catch(e){hd=null}for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i)}finally{XPAUSE=0}cd.innerHTML='';
     const img=cvURL(composeFor(XE,XFR,f,shots),'image/jpeg',.95);shots.forEach(c=>c.width=c.height=0);
+    if(xGuest()&&xCfg().confirm){if(await xReview(img,f)==='redo'){tSend({t:'done'});return}}
     const ts=Date.now(),p={name:'cam:'+XGID.slice(0,7)+':'+ts,ev:XGID,evn:XE.cfg.event,ts,guest:'câmera',fmt:f,img,status:'pending',rx:ts,at,loc:null,src:'cam',hd:!!(hd&&hd.every(Boolean))};
     if(p.hd)try{await kvSet('hd:'+p.name,{shots:hd,enh:xIsOrig()?null:xEnhOpts(),ev:XGID,fmt:f,at:ts})}catch(e){p.hd=false}
     await pPut(p);let msg='Foto na fila de impressão.';
@@ -3232,7 +3236,9 @@ async function xProduce(f,shots,at){const cd=$('#xcd');
     else msg=AUTO?'Foto na fila (este modelo está com impressão manual).':'Foto na fila de impressão (impressão automática desligada).'
     await badge();wSend({t:'ok'});XLAST={p,msg};const lb=$('#xlast');if(lb){lb.disabled=false;lb.style.backgroundImage='url("'+img+'")'}xResult(p,msg);tResult(p,msg);if(XMIN)toast(`<span class=ti>${ico('camera')}</span><div><b>Nova foto da tela do convidado</b><br><span class=m>${esc(msg)}</span></div>`)}
 function xResult(p,msg){const rs=$('#xres2');if(!rs)return;clearTimeout(XRST);
-  rs.innerHTML=`<img src="${p.img}" alt="Foto"><p>${ico('checkc')}${esc(msg)}</p><div class=xrb>${p.hd?`<button data-x=rshd>${ico('download')}<span>Baixar em alta (PNG)</span></button>`:''}${grpOn(p.fmt)?`<button data-x=rsp>${ico('print')}<span>+1 cópia (próxima folha)</span></button><button data-x=rsp2>${ico('layout')}<span>${grpN()} na mesma folha</span></button>`:`<button data-x=rsp>${ico('print')}<span>Imprimir de novo</span></button>`}<button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
+  if(isKiosk()){rs.innerHTML=`<img src="${p.img}" alt="Sua foto"><p>${ico('checkc')}${esc(/Toque em Imprimir/.test(msg)?'Sua foto está pronta!':msg)}</p><div class=xrb>${xDLD()||xPUB()?`<button data-x=rsq>${ico('qr')}<span>${xDLD()&&xPUB()?'Baixar ou compartilhar no celular':xPUB()?'Compartilhar no celular':'Baixar no celular'}</span></button>`:''}<button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
+    rs.hidden=false;XRST=setTimeout(()=>{rs.hidden=true;rs.innerHTML=''},12000);return}
+  rs.innerHTML=`<img src="${p.img}" alt="Foto"><p>${ico('checkc')}${esc(msg)}</p><div class=xrb>${S.tok?`<button data-x=rsq title="QR Code para o convidado levar a foto no celular">${ico('qr')}<span>QR para o celular</span></button>`:''}${p.hd?`<button data-x=rshd>${ico('download')}<span>Baixar em alta (PNG)</span></button>`:''}${grpOn(p.fmt)?`<button data-x=rsp>${ico('print')}<span>+1 cópia (próxima folha)</span></button><button data-x=rsp2>${ico('layout')}<span>${grpN()} na mesma folha</span></button>`:`<button data-x=rsp>${ico('print')}<span>Imprimir de novo</span></button>`}<button class=pri data-x=rsx>${ico('camera')}<span>Nova foto</span></button></div>`;
   rs.hidden=false;XRST=setTimeout(()=>{rs.hidden=true;rs.innerHTML=''},IOS&&XC.auto?3500:6000)}
 
 /* ---------- FOTOS PELA PASTA (a câmera tira a foto de verdade, com flash) ----------
@@ -3322,7 +3328,9 @@ async function tAnswer(off,gid,sid,gen){if(TP)try{TP.close()}catch(e){}
 function tMsg(e){let m;try{m=JSON.parse(e.data)}catch(er){return}
   if(m.t==='shoot')return xShoot();
   if(m.t==='fmt'&&XE&&XE.cfg[m.k]&&!XBUSY){XC.fmt=m.k;xSave();xUI();if(XC.fold)xFoldUI();return tState()}
-  if(m.t==='hello')return tState()}
+  if(m.t==='hello')return tState();
+  if(m.t==='rev'){if(XRV)XRV(m.ok?'ok':'redo');return}
+  if(m.t==='share')return tShare()}
 function tStop(){TGEN++;if(TP)try{TP.close()}catch(e){}TP=null;TDC=null;TSND=null}
 
 /* ---------- TELA DO CONVIDADO: lado do iPad (abre pelo link #tela=gist.token.sessão) ---------- */
@@ -3345,6 +3353,10 @@ async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,i
   const send=m=>{try{R.dc&&R.dc.readyState==='open'&&R.dc.send(JSON.stringify(m))}catch(e){}};
   let busy=0,mt=null;const msg=t=>{const e=$('#tvmsg');if(!e)return;e.textContent=t;e.hidden=!t;clearTimeout(mt);if(t)mt=setTimeout(()=>{e.hidden=true},3500)};
   $('#tvgo').onclick=()=>{if(busy)return;send({t:'shoot'})};
+  $('#tvres').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r,r=$('#tvres');
+    if(k==='ok'||k==='no'){send({t:'rev',ok:k==='ok'});r.innerHTML=`<p style="color:#fff">${k==='ok'?'Preparando sua foto…':'Vamos de novo!'}</p>`;if(k==='no'){setTimeout(()=>{r.hidden=true;r.innerHTML=''},800)}return}
+    if(k==='sh'){send({t:'share'});r.innerHTML=`<p style="color:#fff"><i class=spin></i> Preparando o QR Code…</p>`;return}
+    if(k==='nw'){clearTimeout(R.rt);r.hidden=true;r.innerHTML=''}};
   $('#xfm').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!busy)send({t:'fmt',k:b.dataset.k})};
   addEventListener('keydown',e=>{if(!TV||R.dead)return;if([' ','Enter'].includes(e.key)){e.preventDefault();if(!busy)send({t:'shoot'})}});
   const onMsg=e=>{let m;try{m=JSON.parse(e.data)}catch(er){return}
@@ -3355,8 +3367,13 @@ async function tvPage(gid,tok,sid){tvStop();const R=TV={dead:0,pc:null,dc:null,i
     if(m.t==='fl'){const f=$('#xsf');if(f){f.style.transition='opacity .25s';f.style.opacity=.85;setTimeout(()=>f.style.opacity=0,120)}return}
     if(m.t==='msg')return msg(m.s||'');
     if(m.t==='done'){busy=0;$('#tv').classList.remove('busy');$('#xcd').innerHTML='';return}
-    if(m.t==='res'){const w=R.img[m.id]||(R.img[m.id]={p:[],msg:''});if(m.msg!=null)w.msg=m.msg;w.p[m.i]=m.d;if(w.p.filter(x=>x!=null).length===m.n){delete R.img[m.id];const r=$('#tvres');
-      r.innerHTML=`<img src="${w.p.join('')}" alt="Sua foto"><p>${ico('checkc')}${esc(w.msg||'Sua foto está pronta!')}</p>`;r.hidden=false;busy=0;$('#tv').classList.remove('busy');$('#xcd').innerHTML='';setTimeout(()=>{r.hidden=true;r.innerHTML=''},7000)}}};
+    if(m.t==='res'||m.t==='rev'){const w=R.img[m.id]||(R.img[m.id]={p:[],msg:''});if(m.i===0)Object.assign(w,{msg:m.msg,lbl:m.lbl,dl:m.dl,pub:m.pub,sh:m.sh});w.p[m.i]=m.d;if(w.p.filter(x=>x!=null).length===m.n){delete R.img[m.id];const r=$('#tvres');clearTimeout(R.rt);
+      if(m.t==='rev'){r.innerHTML=`<img src="${w.p.join('')}" alt="Sua foto"><p style="color:#fff">Gostou?</p><div class=xrb><button class=pri data-r=ok>${ico(w.lbl==='Solicitar impressão'?'print':'check')}<span>${esc(w.lbl||'Ficou ótima!')}</span></button><button data-r=no>${ico('reset')}<span>Refazer</span></button></div>`;r.hidden=false;$('#xcd').innerHTML='';return}
+      const sh=w.sh&&(w.dl||w.pub);r.innerHTML=`<img src="${w.p.join('')}" alt="Sua foto"><p>${ico('checkc')}${esc(w.msg||'Sua foto está pronta!')}</p><div class=xrb>${sh?`<button data-r=sh>${ico('qr')}<span>${w.dl&&w.pub?'Baixar ou compartilhar no celular':w.pub?'Compartilhar no celular':'Baixar no celular'}</span></button>`:''}<button class=pri data-r=nw>${ico('camera')}<span>Nova foto</span></button></div>`;
+      r.hidden=false;busy=0;$('#tv').classList.remove('busy');$('#xcd').innerHTML='';R.rt=setTimeout(()=>{r.hidden=true;r.innerHTML=''},12000)}return}
+    if(m.t==='rvx'){const r=$('#tvres');if(r&&r.querySelector('[data-r=ok]')){r.hidden=true;r.innerHTML=''}return}
+    if(m.t==='qr'){const r=$('#tvres');clearTimeout(R.rt);r.hidden=false;if(m.url){r.innerHTML=qrHTML('tvq')+`<div class=xrb><button class=pri data-r=nw>${ico('check')}<span>Pronto</span></button></div>`;const q=$('#tvq');if(window.QRCode)new QRCode(q,{text:m.url,width:240,height:240,correctLevel:QRCode.CorrectLevel.L});else q.innerHTML='<p class=m>QR indisponível</p>'}
+      else r.innerHTML=`<p style="color:#fca5a5">Sem internet agora: não dá para mandar a foto para o celular. Ela já está na fila de impressão.</p><div class=xrb><button class=pri data-r=nw>${ico('check')}<span>Ok</span></button></div>`;R.rt=setTimeout(()=>{r.hidden=true;r.innerHTML=''},60000);return}};
   const connect=async()=>{if(R.dead)return;try{R.pc&&R.pc.close()}catch(e){}
     const pc=new RTCPeerConnection(ICE);R.pc=pc;const tc=pc.addTransceiver('video',{direction:'recvonly'});
     /* H.264 primeiro: codificação/decodificação por hardware (menos atraso e menos esforço) */
@@ -3401,7 +3418,49 @@ function setupCard(){return `<div class=card><h2>${ico('layout')} Montar a cabin
   </div></div>`}
 
 async function tResult(p,msg){if(!tOn())return;try{const im=await loadImg(p.img),k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  await tSendBig('res',cvURL(c,'image/jpeg',.85),{msg:/Toque em Imprimir/.test(msg)?'Sua foto está pronta!':msg})}catch(e){}}
+  await tSendBig('res',cvURL(c,'image/jpeg',.85),{msg:/Toque em Imprimir/.test(msg)?'Sua foto está pronta!':msg,dl:xDLD(),pub:xPUB(),sh:!!S.tok})}catch(e){}}
+
+
+/* ---------- OPÇÕES DO CONVIDADO NA TELA DO CONVIDADO (iPad/janela por cabo) ----------
+   Iguais às do celular do convidado (respeitando as configurações do evento):
+   · "Gostou?" com Refazer e Solicitar impressão (quando o evento pede confirmação)
+   · Baixar e Compartilhar/Instagram: como o iPad é de todos, mostra um QR Code; o convidado aponta o próprio
+     celular e recebe a foto lá (página #foto=…), com os botões de baixar e compartilhar. Precisa de internet. */
+const xCfg=()=>(XE&&XE.cfg)||cfg,xPRT=()=>xCfg().prt!==false,xDLD=()=>!!xCfg().gdl||!xPRT(),xPUB=()=>xCfg().pub!==false,
+  xGuest=()=>isKiosk()||tOn();
+let XRV=null,XSH={};
+async function thumbURL(src,max,q){const im=await loadImg(src),k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return cvURL(c,'image/jpeg',q||.85)}
+/* "Gostou?": espera o convidado (no iPad ou na tela por cabo). Sem resposta em 90 s, segue como aprovada */
+function xReview(img,f){const rs=$('#xres2'),lbl=xPRT()&&AUTO&&arule(f).on?'Solicitar impressão':'Ficou ótima!';clearTimeout(XRST);
+  rs.innerHTML=`<img src="${img}" alt="Sua foto"><p style="color:#fff">Gostou?</p><div class=xrb><button class=pri data-x=rvok>${ico(lbl==='Solicitar impressão'?'print':'check')}<span>${lbl}</span></button><button data-x=rvno>${ico('reset')}<span>Refazer</span></button></div>`;rs.hidden=false;
+  thumbURL(img,1000).then(u=>tSendBig('rev',u,{lbl})).catch(()=>{});
+  return new Promise(ok=>{const t=setTimeout(()=>fin('ok'),90000),fin=v=>{clearTimeout(t);XRV=null;rs.hidden=true;rs.innerHTML='';tSend({t:'rvx'});ok(v)};XRV=fin})}
+/* envia a foto (versão para celular) ao Gist do evento e devolve o link; apaga as de mais de 12 h */
+async function shareLink(p){if(XSH[p.name])return XSH[p.name];if(!S.tok)throw new Error('sem token');const gid=p.ev||XGID,ts=Date.now(),id=ts.toString(36)+Math.random().toString(36).slice(2,6),u=await thumbURL(p.img,1800,.9);
+  const files={['sh-'+id+'.txt']:{content:u}};try{const g=await gh('GET','/'+gid);for(const n in g.files){const m=n.match(/^sh-([0-9a-z]+?)[0-9a-z]{4}\.txt$/);if(m&&ts-parseInt(m[1],36)>12*3600e3)files[n]=null}}catch(e){}
+  await gh('PATCH','/'+gid,{files});return XSH[p.name]=location.href.split('#')[0]+'#foto='+gid+'.'+S.tok+'.'+id}
+function qrHTML(id){return `<div class=xqrb><div id=${id} class=xwq></div><p>Aponte a câmera do <b>seu celular</b> para baixar ou compartilhar a foto</p></div>`}
+async function xShareShow(p){const rs=$('#xres2');if(!rs)return;clearTimeout(XRST);rs.hidden=false;rs.innerHTML=`<p style="color:#fff"><i class=spin></i> Preparando o QR Code…</p>`;
+  try{const u=await shareLink(p);rs.innerHTML=qrHTML('xshq')+`<div class=xrb><button class=pri data-x=rsx>${ico('check')}<span>Pronto</span></button></div>`;const q=$('#xshq');if(window.QRCode)new QRCode(q,{text:u,width:240,height:240,correctLevel:QRCode.CorrectLevel.L});else q.innerHTML=`<p class=m>${esc(u)}</p>`}
+  catch(e){rs.innerHTML=`<p class=err style="color:#fca5a5">Sem internet agora: não dá para mandar a foto para o celular. Ela já está na fila de impressão.</p><div class=xrb><button class=pri data-x=rsx>${ico('check')}<span>Ok</span></button></div>`}
+  XRST=setTimeout(()=>{rs.hidden=true;rs.innerHTML=''},60000)}
+async function tShare(){if(!XLAST)return;try{const u=await shareLink(XLAST.p);tSend({t:'qr',url:u})}catch(e){tSend({t:'qr',err:1})}}
+
+/* ---------- PÁGINA DA FOTO NO CELULAR DO CONVIDADO (#foto=gist.token.id) ---------- */
+async function fotoPage(gid,tok,id){app.className='';app.innerHTML=`<header class=hero><h1>Sua foto</h1></header><p class=m><i class=spin></i> Carregando…</p>`;
+  const G=()=>fetchT('https://api.github.com/gists/'+gid,12000,{cache:'no-cache',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}}).then(r=>{if(!r.ok)throw new Error('GitHub '+r.status);return r.json()});
+  try{const g=await G(),f=g.files['sh-'+id+'.txt'];if(!f)throw new Error('não encontrada');const img=f.truncated?await(await fetchT(f.raw_url,20000)).text():f.content;
+    let ev={};try{const c=g.files['config.json'];ev=JSON.parse(c?(c.truncated?await(await fetchT(c.raw_url,10000)).text():c.content):'{}')}catch(e){}
+    const o=cfg;cfg={...DEF,...ev};const ig=igMention(),cap=[ig,cfg.tag].filter(Boolean).join(' '),evn=cfg.event;applyBG&&applyBG(null);
+    const nm0='foto-'+slug(evn||'cabine')+'-'+id+'.png';
+    app.innerHTML=`<header class=hero><h1>${esc(evn||'Sua foto')}</h1><p class=m>Sua foto da cabine</p></header><img class=res src="${img}" alt="Sua foto"><div class=fm><button class=pri id=dl>${ico('download')}Baixar foto no celular</button></div>
+      <div class=fm><button id=sh class=igb>${ico('conn')}Compartilhar / Instagram</button></div><p id=pm class=m style="font-size:12px;margin:6px 0 0">${ig?`Ao publicar, marque ${esc(ig)}.`:'No iPhone, toque em “Salvar imagem” para guardar na galeria.'}</p>`;
+    $('#dl').onclick=()=>saveImg(img,nm0);
+    let pf=null;fetch(img).then(r=>r.blob()).then(b=>{pf=new File([b],nm0.replace('.png','.jpg'),{type:'image/jpeg'})}).catch(()=>{});
+    $('#sh').onclick=()=>{if(pf&&navigator.canShare&&navigator.canShare({files:[pf]})){if(cap&&navigator.clipboard)navigator.clipboard.writeText(cap).then(()=>{$('#pm').textContent='Legenda copiada: cole ao publicar.'}).catch(()=>{});navigator.share({files:[pf],title:evn,text:cap}).catch(()=>{});return}
+      saveImg(img,nm0);$('#pm').textContent='Foto salva. Abra o Instagram e escolha a foto na galeria.'};cfg=o}
+  catch(e){app.innerHTML=`<header class=hero><h1>Foto indisponível</h1></header><p class=m>Não encontrei esta foto (o link vale por 12 horas) ou o celular está sem internet. Peça ajuda ao atendente da cabine.</p>`}}
+
 /* imprime uma foto da fila (mesma regra do botão Imprimir: respeita o agrupamento). Devolve 'held' quando fica esperando completar a folha */
 async function printPhoto(p){
   if(grpOn(p.fmt)){const N=grpN(),R=arule(p.fmt);let g=[p,...(await pAll()).filter(x=>x.status==='pending'&&x.fmt===p.fmt&&x.name!==p.name).sort((a,b)=>(a.rx||a.ts)-(b.rx||b.ts)).slice(0,N-1)];
