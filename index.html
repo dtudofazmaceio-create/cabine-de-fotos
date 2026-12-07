@@ -537,7 +537,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 <script>
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>{if(!document.hidden||!window.__tw)return setTimeout(r,ms);const id=++__twn;__twc[id]=r;__tw.postMessage([id,ms])}),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const DEF={event:'Minha Festa',foot:'',dt:'',max:2,strip:true,pola:true,confirm:true,dup:false,tpl:'aniv',color:'#7c3aed',c2:'#ec4899',text:'#ffffff',acc:'#fde047',font:'"Trebuchet MS",sans-serif',d:'confetti',sz:100,rd:0,pb:'w',up:false,geo:true,bo:60,bz:100,bx:50,by:50,f1015:true,f1015t:false,f1520:true,f1010:true,f7510:true,si:6,ly:'classic',ig:'',tag:'',lgOn:true,lg:{x:88,y:7,w:20,o:100},lgf:{},my:[],sh:'rect',cam:'user',flash:false,gdl:true,prt:true,codp:true,pub:true,intro:true,introConf:true,introBal:true,introLuz:true,vbOn:false,vb:'auto',vbOff:true,introMsg:'Seja bem-vindo à minha festinha!\nEstou muito feliz com a sua presença! Você é muito importante para tornar este dia especial.',introSig:''};
+const DEF={event:'Minha Festa',foot:'',dt:'',max:2,strip:true,pola:true,confirm:true,dup:false,tpl:'aniv',color:'#7c3aed',c2:'#ec4899',text:'#ffffff',acc:'#fde047',font:'"Trebuchet MS",sans-serif',d:'confetti',sz:100,dsz:100,dfont:'',dfmt:'num',rd:0,pb:'w',up:false,geo:true,bo:60,bz:100,bx:50,by:50,f1015:true,f1015t:false,f1520:true,f1010:true,f7510:true,si:6,ly:'classic',ig:'',tag:'',lgOn:true,lg:{x:88,y:7,w:20,o:100},lgf:{},my:[],sh:'rect',cam:'user',flash:false,gdl:true,prt:true,codp:true,pub:true,intro:true,introConf:true,introBal:true,introLuz:true,vbOn:false,vb:'auto',vbOff:true,introMsg:'Seja bem-vindo à minha festinha!\nEstou muito feliz com a sua presença! Você é muito importante para tornar este dia especial.',introSig:''};
 const PRT=()=>cfg.prt!==false,DLD=()=>!!cfg.gdl||!PRT(),PUB=()=>cfg.pub!==false;
 /* aceita @usuario, usuario ou link do perfil; devolve '@usuario' ou '' se for inválido */
 const igMention=()=>{const u=String(cfg.ig||'').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i,'').replace(/[\/?#].*$/,'').replace(/^@+/,'');return /^[A-Za-z0-9._]{1,30}$/.test(u)?'@'+u:''};
@@ -1587,7 +1587,7 @@ function ctPhoto(x,b,img,c,u){const[X,Y,w,h]=b,R=(c.rd||0)*u/9,o=u*.55,o2=u*1.4;
   const G=ctG(x,c.acc,X,Y,X+w,Y+h);x.save();x.strokeStyle=G;x.lineWidth=Math.max(2,u*.6);x.beginPath();x.roundRect(X-o,Y-o,w+2*o,h+2*o,R?R+o:0);x.stroke();
   x.lineWidth=Math.max(1,u*.16);x.globalAlpha=.8;x.beginPath();x.roundRect(X-o2,Y-o2,w+2*o2,h+2*o2,R?R+o2:0);x.stroke();x.restore()}
 /* linha de texto pequena (subtítulo, data, hashtag) em Cinzel dourado */
-function ctLine(x,t,cx,y,sz,c,mw,w='700'){if(!t)return;x.save();x.font=w+' '+sz+'px '+CZ;x.fillStyle=ctG(x,c.acc,cx-mw/2,y-sz,cx+mw/2,y);x.textBaseline='alphabetic';spaced(x,t,cx,y,sz*.2,mw);x.restore()}
+function ctLine(x,t,cx,y,sz,c,mw,w='700'){if(!t)return;x.save();const dl=WDT.on&&WDT.s&&String(t).toLowerCase().includes(WDT.s.replace(/\s*\/\s*/g,' · '));if(dl)sz*=WDT.k;x.font=w+' '+sz+'px '+(dl&&WDT.f||CZ);x.fillStyle=ctG(x,c.acc,cx-mw/2,y-sz,cx+mw/2,y);x.textBaseline='alphabetic';spaced(x,t,cx,y,sz*.2,mw);x.restore()}
 /* fundo e enfeites para o plano de fundo da câmera e para o layout clássico */
 Object.assign(IL,{country:{n:'Excelência Country Fest',
   bg:(x,W,H,c)=>{if(c.ly==='country'&&CF!=='vb')return;const u=Math.min(W,H)/100;ctBg(x,W,H,c);
@@ -1965,7 +1965,7 @@ const LYN=[['classic','Clássico (fotos e texto centralizado)'],['country','Coun
 const SANS='Inter,"Segoe UI",Roboto,Arial,sans-serif',uOf=(W,H)=>Math.max(W,H/2)/100,
 stackB=(N,x0,y0,w,h,g)=>{const ph=(h-(N-1)*g)/N;return Array.from({length:N},(_,i)=>[x0,y0+i*(ph+g),w,ph])},
 ONC=h=>{h=String(h||'#000').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16),l=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*l[0]+.7152*l[1]+.0722*l[2]>.5?'#111827':'#ffffff'},
-wr=(x,t,X,Y,sz,o={})=>{if(!t)return;x.save();x.font=(o.w||'400')+' '+sz+'px '+(o.f||SANS);x.fillStyle=o.c||'#000';x.textAlign=o.a||'left';x.textBaseline=o.b||'alphabetic';if(o.al!=null)x.globalAlpha=o.al;if(o.ls&&'letterSpacing' in x)x.letterSpacing=o.ls+'px';if(o.sh){x.shadowColor=o.sh;x.shadowBlur=sz*.35}x.fillText(t,X,Y,o.m||1e5);x.restore()},
+wr=(x,t,X,Y,sz,o={})=>{if(!t)return;if(WDT.on&&WDT.s&&String(t).toLowerCase().includes(WDT.s)){sz*=WDT.k;if(WDT.f)o={...o,f:WDT.f}}x.save();x.font=(o.w||'400')+' '+sz+'px '+(o.f||SANS);x.fillStyle=o.c||'#000';x.textAlign=o.a||'left';x.textBaseline=o.b||'alphabetic';if(o.al!=null)x.globalAlpha=o.al;if(o.ls&&'letterSpacing' in x)x.letterSpacing=o.ls+'px';if(o.sh){x.shadowColor=o.sh;x.shadowBlur=sz*.35}x.fillText(t,X,Y,o.m||1e5);x.restore()},
 bleed=(x,bs,s)=>bs.forEach((b,i)=>{x.save();x.beginPath();x.rect(...b);x.clip();cover(x,s[i],...b);x.restore()}),
 vgrad=(x,y0,y1,a0,a1,W)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(0,0,0,'+a0+')');g.addColorStop(1,'rgba(0,0,0,'+a1+')');x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)};
 function avatar(x,cx,cy,r,c,ring){x.save();if(ring){const g=x.createLinearGradient(cx-r,cy+r,cx+r,cy-r);['#feda75','#fa7e1e','#d62976','#962fbf','#4f5bd5'].forEach((k,i)=>g.addColorStop(i/4,k));x.strokeStyle=g}else x.strokeStyle='#fff';
@@ -1975,7 +1975,7 @@ function avatar(x,cx,cy,r,c,ring){x.save();if(ring){const g=x.createLinearGradie
 function igHeart(x,cx,y,s){x.beginPath();x.moveTo(cx,y+s*.8);x.bezierCurveTo(cx-s*1.5,y-s*.1,cx-s*.9,y-s*1.15,cx,y-s*.38);x.bezierCurveTo(cx+s*.9,y-s*1.15,cx+s*1.5,y-s*.1,cx,y+s*.8);x.stroke()}
 function igSend(x,cx,y,s){x.beginPath();x.moveTo(cx-s,y-s*.85);x.lineTo(cx+s*1.05,y-s*.85);x.lineTo(cx+s*.1,y+s*.95);x.closePath();x.moveTo(cx+s*1.05,y-s*.85);x.lineTo(cx-s*.3,y-s*.1);x.stroke()}
 const LYF={
- insta(x,W,H,N,s,c){const u=uOf(W,H),hh=13*u,fh=26*u,y1=H-fh,col=c.text,k=(c.sz||100)/100,dt=c.dt||new Date().toLocaleDateString('pt-BR'),un=c.ig||c.event;
+ insta(x,W,H,N,s,c){const u=uOf(W,H),hh=13*u,fh=26*u,y1=H-fh,col=c.text,k=(c.sz||100)/100,dt=dtFmt(c),un=c.ig||c.event;
   avatar(x,6.5*u,hh/2,4.1*u,c,1);
   wr(x,un,12.5*u,hh/2-.3*u,3.2*u,{w:'700',c:col,m:W-24*u});wr(x,dt,12.5*u,hh/2+3.3*u,2.4*u,{c:col,al:.7,m:W-24*u});
   x.fillStyle=col;[-1.6,0,1.6].forEach(d=>{x.beginPath();x.arc(W-5*u+d*u,hh/2,.45*u,0,7);x.fill()});
@@ -1986,7 +1986,7 @@ const LYF={
   if(N>1)for(let i=0;i<N;i++){x.fillStyle=i?col:c.acc;x.globalAlpha=i?.3:1;x.beginPath();x.arc(W/2+(i-(N-1)/2)*1.6*u,y,.5*u,0,7);x.fill();x.globalAlpha=1}
   wr(x,c.up?String(c.event).toUpperCase():c.event,4*u,y1+13*u,3.4*u*k,{w:'700',c:col,f:c.font,m:W-8*u});
   wr(x,c.foot,4*u,y1+18.2*u,2.9*u,{c:col,m:W-8*u});wr(x,c.tag,4*u,y1+22.8*u,2.7*u,{w:'600',c:c.acc,m:W-8*u})},
- story(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=c.dt||new Date().toLocaleDateString('pt-BR'),col=c.text;
+ story(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=dtFmt(c),col=c.text;
   bleed(x,stackB(N,0,0,W,H,.5*u),s);vgrad(x,0,22*u,.55,0,W);vgrad(x,H*.55,H,0,.78,W);
   const sg=Math.max(3,N),m=2.5*u,gp=.8*u,bw=(W-2*m-(sg-1)*gp)/sg;
   for(let i=0;i<sg;i++){x.fillStyle=i?'rgba(255,255,255,.45)':'#fff';x.beginPath();x.roundRect(m+i*(bw+gp),2.2*u,bw,.6*u,.3*u);x.fill()}
@@ -2000,7 +2000,7 @@ const LYF={
   x.save();x.strokeStyle='#fff';x.globalAlpha=.85;x.lineWidth=.3*u;x.beginPath();x.roundRect(4*u,H-8*u,W-20*u,5.4*u,2.7*u);x.stroke();x.restore();
   wr(x,'Enviar mensagem',7*u,H-4.5*u,2.3*u,{c:'#fff',al:.9,m:W-28*u});
   x.save();x.strokeStyle='#fff';x.lineWidth=.45*u;x.lineJoin='round';igHeart(x,W-12*u,H-5.3*u,1.9*u);igSend(x,W-5.2*u,H-5.3*u,1.9*u);x.restore()},
- corp(x,W,H,N,s,c){const u=uOf(W,H),fi=String(c.d||'').startsWith('fr-')?3.6*u:0,m=5*u+fi,fh=22*u+fi,top=fi?0:1.4*u,k=(c.sz||100)/100,dt=c.dt||new Date().toLocaleDateString('pt-BR'),bc=c.pb==='acc'?c.acc:'#fff',rd=c.rd||0,pd=c.pb==='none'?0:Math.round(.7*u);
+ corp(x,W,H,N,s,c){const u=uOf(W,H),fi=String(c.d||'').startsWith('fr-')?3.6*u:0,m=5*u+fi,fh=22*u+fi,top=fi?0:1.4*u,k=(c.sz||100)/100,dt=dtFmt(c),bc=c.pb==='acc'?c.acc:'#fff',rd=c.rd||0,pd=c.pb==='none'?0:Math.round(.7*u);
   if(top){x.fillStyle=c.acc;x.fillRect(0,0,W,top)}
   stackB(N,m,top+m,W-2*m,H-fh-top-m,2*u).forEach((b,i)=>{
    if(pd){x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=u;x.fillStyle=bc;x.beginPath();x.roundRect(b[0]-pd,b[1]-pd,b[2]+2*pd,b[3]+2*pd,rd?rd+pd:0);x.fill();x.restore()}
@@ -2008,7 +2008,7 @@ const LYF={
   const y0=H-fh;wr(x,c.up?String(c.event).toUpperCase():c.event,m,y0+8.5*u,4.6*u*k,{w:'700',c:c.text,f:c.font,m:W-2*m});
   x.fillStyle=c.acc;x.fillRect(m,y0+11*u,10*u,.7*u);
   wr(x,c.foot,m,y0+15.6*u,2.8*u,{c:c.text,al:.85,f:c.font,m:W-2*m});wr(x,[dt,c.tag].filter(Boolean).join('   ·   '),m,y0+19.6*u,2.3*u,{c:c.text,al:.6,m:W-2*m,ls:.08*u})},
- mag(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=c.dt||new Date().toLocaleDateString('pt-BR'),col=c.text,T=String(c.event||'').toUpperCase();
+ mag(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=dtFmt(c),col=c.text,T=String(c.event||'').toUpperCase();
   bleed(x,stackB(N,0,0,W,H,.5*u),s);vgrad(x,0,30*u,.6,0,W);vgrad(x,H*.6,H,0,.8,W);
   let fs=17*u*k;x.font='900 '+fs+'px '+c.font;while(x.measureText(T).width>W-6*u&&fs>5*u){fs-=.5*u;x.font='900 '+fs+'px '+c.font}
   wr(x,T,W/2,3*u+fs*.82,fs,{w:'900',c:col,f:c.font,a:'center',m:W-6*u,sh:'rgba(0,0,0,.45)'});
@@ -2048,13 +2048,13 @@ LYF.xv15=function(x,W,H,N,s,c){const S=Math.min(W/1200,H/1800),acc=c.acc||'#c9a2
   else{const eh=(ch-gp*(N-1))/N;BX=Array.from({length:N},(_,i)=>[hm,top+i*(eh+gp),cw,eh])}
   BX.forEach((b,i)=>{x.save();x.beginPath();x.roundRect(b[0],b[1],b[2],b[3],R);x.clip();if(s[i])cover(x,s[i],...b);x.restore();
     x.strokeStyle=G2;x.lineWidth=Math.max(1.5,3*S);x.beginPath();x.roundRect(b[0],b[1],b[2],b[3],R);x.stroke();x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=Math.max(1,2*S);x.beginPath();x.roundRect(b[0]+10*S,b[1]+10*S,b[2]-20*S,b[3]-20*S,R*.7);x.stroke()});
-  /* textos */const MW=W-2*230*S,nm=String(c.event||''),sub=String(c.foot||'Meus 15 anos').toUpperCase(),dt=String(c.dt||new Date().toLocaleDateString('pt-BR')).replace(/\s*\/\s*/g,' · '),tg=String(c.tag||'').trim(),k=(c.sz||100)/100;
+  /* textos */const MW=W-2*230*S,nm=String(c.event||''),sub=String(c.foot||'Meus 15 anos').toUpperCase(),dt=String(dtFmt(c)).replace(/\s*\/\s*/g,' · '),tg=String(c.tag||'').trim(),k=(c.sz||100)/100;
   let fs=200*S*k;x.font=fs+'px '+c.font;while(x.measureText(nm).width>W-2*160*S&&fs>40*S){fs-=4*S;x.font=fs+'px '+c.font}
   x.fillStyle=agrad(x,acc,W/2-300*S,H-330*S,W/2+300*S,H-190*S);x.textAlign='center';x.fillText(nm,W/2,H-205*S);
   x.fillStyle=tc2;x.font='600 '+46*S+'px '+CZ;spaced(x,sub,W/2,H-130*S,13*S,MW);
-  const dy=H-75*S;x.font='italic 500 '+40*S+'px '+CG;if(!tg){x.fillStyle=agrad(x,mx(acc,-.25),W/2-150*S,dy-40*S,W/2+150*S,dy);spaced(x,dt,W/2,dy,7*S,MW)}
-  else{const d1=dt+'   ·   ';x.font='italic 500 '+40*S+'px '+CG;const wa=x.measureText(d1).width+d1.length*4*S;x.font='700 '+42*S+'px '+CZ;const wb=x.measureText(tg).width+tg.length*3*S,kk=Math.min(1,MW/(wa+wb)),x0=W/2-(wa+wb)*kk/2;
-    x.save();x.translate(x0,0);x.scale(kk,1);x.font='italic 500 '+40*S+'px '+CG;x.fillStyle=agrad(x,mx(acc,-.25),0,dy-40*S,wa,dy);spaced(x,d1,wa/2,dy,4*S);x.font='700 '+42*S+'px '+CZ;x.fillStyle=tc2;spaced(x,tg,wa+wb/2,dy,3*S);x.restore()}};
+  const dy=H-75*S;x.font=(c.dfont?'':'italic 500 ')+40*S*DK(c)+'px '+(c.dfont||CG);if(!tg){x.fillStyle=agrad(x,mx(acc,-.25),W/2-150*S,dy-40*S,W/2+150*S,dy);spaced(x,dt,W/2,dy,7*S,MW)}
+  else{const d1=dt+'   ·   ';x.font=(c.dfont?'':'italic 500 ')+40*S*DK(c)+'px '+(c.dfont||CG);const wa=x.measureText(d1).width+d1.length*4*S;x.font='700 '+42*S+'px '+CZ;const wb=x.measureText(tg).width+tg.length*3*S,kk=Math.min(1,MW/(wa+wb)),x0=W/2-(wa+wb)*kk/2;
+    x.save();x.translate(x0,0);x.scale(kk,1);x.font=(c.dfont?'':'italic 500 ')+40*S*DK(c)+'px '+(c.dfont||CG);x.fillStyle=agrad(x,mx(acc,-.25),0,dy-40*S,wa,dy);spaced(x,d1,wa/2,dy,4*S);x.font='700 '+42*S+'px '+CZ;x.fillStyle=tc2;spaced(x,tg,wa+wb/2,dy,3*S);x.restore()}};
 /* ---- layout "Country Fest" (igual à camisa): fundo preto, filetes dourados, faixa de couro com tachas, arte do chapéu + ferradura e o letreiro ---- */
 LYF.country=function(x,W,H,N,s,c){const u=Math.min(W,H)/100,a=c.acc,tall=H/W>2.2;
   if(!(FR.bg&&c.bo>0))ctBg(x,W,H,c);
@@ -2071,7 +2071,7 @@ LYF.country=function(x,W,H,N,s,c){const u=Math.min(W,H)/100,a=c.acc,tall=H/W>2.2
   /* estrelas da manga nos cantos de cima */
   ctStarTrail(x,hm+u*5,top-u*2.4,u*1.5,a,-1);ctStarTrail(x,W-hm-u*5,top-u*2.4,u*1.5,a,1);
   /* rodapé */
-  const fy=bot+u*2.4,fb=H-m-u*2.4,fh=fb-fy,ft2='',ins=String(c.foot||'').toUpperCase(),tg=String(c.tag||'').trim(),l3=[c.dt?String(c.dt).replace(/\s*\/\s*/g,' · '):'',tg].filter(Boolean).join('   ·   '),
+  const fy=bot+u*2.4,fb=H-m-u*2.4,fh=fb-fy,ft2='',ins=String(c.foot||'').toUpperCase(),tg=String(c.tag||'').trim(),l3=[c.dt?String(dtFmt(c)).replace(/\s*\/\s*/g,' · '):'',tg].filter(Boolean).join('   ·   '),
     sub=[ft2,l3].filter(Boolean),ls=u*(tall?2.6:2.2),lh=sub.length?sub.length*(ls+u*1.1)+u*.4:0,lg=ctHasLogo(c);
   if(tall){/* tirinha: arte das costas inteira (chapéu + ferradura + letreiro) */
     const ah=fh-lh,r=lg?u*7:0;ctArt(x,'back',W/2,fy+ah/2,W-2*(m+u*3),ah,ins);
@@ -2107,9 +2107,9 @@ function compose(f,s,c=cfg,S=1){CF=FMT[f]?f:'pola';const F=FMT[f]||FMT.pola,W=F.
     x.save();shp(x,b,sh,rd);x.clip();cover(x,s[i],...b);x.restore()});
   if(IT&&IT.fg){const R=BB.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[0]+b[2]),Math.max(a[3],b[1]+b[3])],[1e9,1e9,0,0]),uu=Math.min(W,H)/100,pd2=uu*2;
     x.save();x.translate(R[0]-pd2,R[1]-pd2);IT.fg(x,R[2]-R[0]+2*pd2,R[3]-R[1]+2*pd2,c,uu);x.restore()}
-  const dt=c.dt||new Date().toLocaleDateString('pt-BR'),k=(c.sz||100)/100,U=v=>c.up?String(v).toUpperCase():v,tg=String(c.tag||'').trim(),TX=tg?[c.event,tg,c.foot?c.foot+'   ·   '+dt:dt]:[c.event,c.foot,dt],L=F.T.map(([sz,y],i)=>[i?sz*(tg&&i===1?1.2:1):sz*k,y,TX[i]]);
+  const dt=dtFmt(c),k=(c.sz||100)/100,U=v=>c.up?String(v).toUpperCase():v,tg=String(c.tag||'').trim(),TX=tg?[c.event,tg,c.foot?c.foot+'   ·   '+dt:dt]:[c.event,c.foot,dt],L=F.T.map(([sz,y],i)=>[i?sz*(tg&&i===1?1.2:1):sz*k,y,TX[i]]);
   x.save();x.fillStyle=c.text;x.textAlign='center';if(c.d==='neon'){x.shadowColor=c.acc;x.shadowBlur=22}
-  L.forEach(([sz,y,t],i)=>{if(t){x.font=(!i||(tg&&i===1)?'700 ':'')+sz+'px '+c.font;if(IT&&typeof c.color==='string'){x.save();x.shadowColor='transparent';x.lineJoin='round';x.lineWidth=sz*.22;x.strokeStyle=al(c.color,.82);x.strokeText(U(t),W/2,y,W*.64);x.restore()}x.fillText(U(t),W/2,y,IT?W*.64:W-80)}});x.restore()}
+  L.forEach(([sz,y,t],i)=>{if(t){x.font=(!i||(tg&&i===1)?'700 ':'')+(i===2?sz*DK(c):sz)+'px '+(i===2&&c.dfont||c.font);if(IT&&typeof c.color==='string'){x.save();x.shadowColor='transparent';x.lineJoin='round';x.lineWidth=sz*.22;x.strokeStyle=al(c.color,.82);x.strokeText(U(t),W/2,y,W*.64);x.restore()}x.fillText(U(t),W/2,y,IT?W*.64:W-80)}});x.restore()}
   if(FR[f]&&!c.nofr)x.drawImage(FR[f],0,0,W,H);drawLogo(x,W,H,f,c);return cv}
 
 /* ---------- início / rotas ---------- */
@@ -2456,6 +2456,9 @@ async function design(){
   tpl:`${pvBox()}<input id=sq placeholder="Buscar modelo…"><div class=chips>${['Todos',...(cfg.my&&cfg.my.length?['Meus modelos']:[]),...CATS].map(c=>`<button class="chip ${c===cat?'on':''}" data-a=cat data-k="${c}">${c}</button>`).join('')}</div>
     <div class=tpls id=tg>${allT().map(t=>`<button class="tp ${t.id===cfg.tpl?'on':''}" data-a=tpl data-k="${t.id}" data-cat="${t.k}" ${String(t.d).startsWith('il-')?'data-il=1':''} data-n="${esc(t.n.toLowerCase())}"><img data-t="${t.id}" ${TC[tk(t)]?'src="'+TC[tk(t)]+'"':''}><span class=tb>${ico('check')}</span>${t.k==='Meus modelos'?`<span class=tdel data-a=mydel data-k="${t.id}" title="Excluir este modelo">${ico('trash')}</span>`:''}<b>${esc(t.n)}</b><small>${t.k}</small></button>`).join('')}</div><p class=m style="font-size:12px;margin:10px 0 0">Os temas infantis usam desenhos originais, sem personagens de marca. Quer Mickey, Peppa, super-heróis licenciados etc.? Envie a arte que você tem direito de usar na aba <b>Moldura PNG</b>: ela é aplicada por cima de qualquer modelo.</p>`,
   ev:`<div style="margin-top:12px">${F('event','Título do evento','placeholder="Ex.: Ana &amp; Pedro"')}${F('foot','Mensagem de rodapé','placeholder="Ex.: Obrigado por celebrar conosco"')}${F('dt','Data ou local (vazio = data de hoje)','placeholder="Ex.: 15/11/2026 · Maceió"')}<button data-a=today>${ico('calendar')}Usar a data de hoje</button>${F('ig','Instagram do dono da festa (aparece nos modelos Instagram e Story e é mencionado na legenda ao publicar)','placeholder="Ex.: @suaempresa"')}${F('tag','Hashtag do evento (sai impressa em todos os modelos)','placeholder="Ex.: #Convencao2026"')}${CK('up','Título em MAIÚSCULAS')}${R('sz','Tamanho do título (%)',70,130)}
+    <div class=fg><label>Fonte da data<select data-f=dfont><option value='' ${!cfg.dfont?'selected':''}>Igual à do modelo</option>${FONTS.map(([n,v])=>`<option value='${v}' ${v===cfg.dfont?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label>Formato da data<select data-f=dfmt>${DTF.map(([v,n])=>`<option value=${v} ${v===(cfg.dfmt||'num')?'selected':''}>${n}</option>`).join('')}</select></label></div>
+    ${R('dsz','Tamanho da data (%)',80,200)}
     <div class=card style="margin-top:14px"><h2>Introdução de boas-vindas</h2><p class=m style="margin:0 0 6px">Aparece por 5 segundos, com confetes, balões e luzes, assim que o convidado abre o link e antes de abrir a câmera.</p>${CK('intro','<b>Exibir a introdução</b>')}${cfg.intro!==false?`<label>Mensagem de agradecimento (a primeira linha vira o título)<textarea data-f=introMsg rows=4 placeholder="Seja bem-vindo à minha festinha!&#10;Estou muito feliz com a sua presença!">${esc(cfg.introMsg||'')}</textarea></label>${F('introSig','Assinatura (opcional)','placeholder="Ex.: Com carinho, Ana"')}<p class=lbl style="margin:14px 0 0">Efeitos (desmarque todos para ficar só a mensagem)</p>${CK('introConf','Confetes')}${CK('introBal','Balões')}${CK('introLuz','Luzes piscando')}<button data-a=introPv>${ico('play')}Ver introdução</button>`:''}</div>${vbCard()}</div>`,
   sty:`<div class=row4 style="margin-top:12px">${CL('color','Fundo 1')}${CL('c2','Fundo 2')}${CL('text','Texto')}${CL('acc','Destaque')}</div>
     <label>Layout<select data-f=ly>${LYN.map(([v,n])=>`<option value=${v} ${v===(cfg.ly||'classic')?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -4075,7 +4078,7 @@ function ipLogo(x,cx,y,w,c){const P=ipP(),k=w/240,ic=ipCR(IPA,c.color)<1.7?c.tex
 /* quadro inclinado atrás da foto (o “quadro de trás” do logo) */
 function ipBack(x,b,o,col,u){const[X,Y,w,h]=b;x.save();x.fillStyle=x.strokeStyle=col;x.lineJoin='round';x.lineWidth=u*1.1;x.beginPath();
   x.moveTo(X+o*.9,Y-o*.75);x.lineTo(X+w+o,Y-o*1.55);x.lineTo(X+w+o,Y+h-o*1.1);x.lineTo(X+o*.9,Y+h-o*.4);x.closePath();x.fill();x.stroke();x.restore()}
-LYF.iplena=function(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=c.dt||new Date().toLocaleDateString('pt-BR'),fh=30*u,m=4.4*u,o=1.7*u,top=m+o*1.2,
+LYF.iplena=function(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=dtFmt(c),fh=30*u,m=4.4*u,o=1.7*u,top=m+o*1.2,
   tg=String(c.tag||'').trim(),f=c.font||SANS,U=v=>c.up?String(v).toUpperCase():v;
   /* faixa fina na cor de destaque no rodapé, como assinatura da marca */
   x.fillStyle=c.acc;x.fillRect(0,H-.9*u,W,.9*u);
@@ -4547,7 +4550,7 @@ function mpFoot(x,cx,cy,s,col,ang,esq){x.save();x.translate(cx,cy);x.rotate(ang)
 function mpTrail(x,pts,s,cols,al){x.save();x.globalAlpha=al;for(let i=0;i<pts.length-1;i++){const[a,b]=pts[i],[c,d]=pts[i+1],ang=Math.atan2(d-b,c-a)+Math.PI/2,side=i%2?1:-1,ox=Math.cos(ang)*s*.32*side,oy=Math.sin(ang)*s*.32*side;
   mpFoot(x,a+ox,b+oy,s,cols[i%2],ang,i%2===0)}x.restore()}
 const mpLight=h=>{h=String(h||'#fff').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)>150};
-LYF.mpp=function(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=c.dt||new Date().toLocaleDateString('pt-BR'),tg=String(c.tag||'').trim(),f=c.font||MPF,U=v=>c.up?String(v).toUpperCase():v,
+LYF.mpp=function(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,dt=dtFmt(c),tg=String(c.tag||'').trim(),f=c.font||MPF,U=v=>c.up?String(v).toUpperCase():v,
   claro=mpLight(c.color),lar=!claro&&c.acc!==MPO,narrow=W/H<.5,m=4.2*u,fh=H*(narrow?.225:.25),bw=1.1*u,rd=2.6*u,
   /* cores que sempre contrastam com o fundo: [contorno 1, contorno 2], blocos A-B-C e trilha */
   RG=claro?[MPO,MPN]:lar?['#ffffff',MPN]:[MPO,'#ffffff'],
@@ -4583,6 +4586,18 @@ CATS.unshift('Escola Meus Primeiros Passos');
 TPL.unshift(...[['mpp1','Meus Primeiros Passos','Escola Meus Primeiros Passos','#ffffff','#fff3e8',MPN,MPO,MPF,'none','mpp',{pb:'none'}],
   ['mpp2','Meus Primeiros Passos Marinho','Escola Meus Primeiros Passos',MPN,'#22208a','#ffffff',MPO,MPF,'none','mpp',{pb:'none'}],
   ['mpp3','Meus Primeiros Passos Laranja','Escola Meus Primeiros Passos',MPO,'#ff9a4d','#ffffff',MPN,MPF,'none','mpp',{pb:'none'}]].map(([id,n,k,c1,c2,text,acc,font,d,ly,x])=>({id,n,k,c1,c2,text,acc,font,d,ly,x})));
+
+/* ---------- DATA: formato, fonte e tamanho próprios ---------- */
+var WDT={on:false};
+const DTF=[['num','12/12/2026'],['ext','12 de dezembro de 2026'],['sem','Sábado, 12 de dezembro de 2026'],['mes','Dezembro de 2026'],['pto','12.12.2026'],['cur','12/12/26']];
+const DK=c=>Math.max(.5,Math.min(3,(+(c&&c.dsz)||100)/100));
+function dtFmt(c){c=c||{};let t=String(c.dt||'').trim(),d=null,rest='';
+  if(!t)d=new Date();else{const m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(.*)$/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];d=new Date(y,+m[2]-1,+m[1]);rest=m[4];if(isNaN(d)||d.getDate()!==+m[1])return t}else return t}
+  const p2=n=>String(n).padStart(2,'0'),dd=p2(d.getDate()),mm=p2(d.getMonth()+1),yy=d.getFullYear(),
+    mes=d.toLocaleDateString('pt-BR',{month:'long'}),sem=d.toLocaleDateString('pt-BR',{weekday:'long'}),cap=v=>v.charAt(0).toUpperCase()+v.slice(1);
+  const f={num:`${dd}/${mm}/${yy}`,ext:`${d.getDate()} de ${mes} de ${yy}`,sem:`${cap(sem)}, ${d.getDate()} de ${mes} de ${yy}`,mes:`${cap(mes)} de ${yy}`,pto:`${dd}.${mm}.${yy}`,cur:`${dd}/${mm}/${String(yy).slice(2)}`}[c.dfmt||'num']||`${dd}/${mm}/${yy}`;
+  return f+rest}
+{const _cmp=compose;compose=function(f,s,c=cfg,S=1){WDT={on:true,s:dtFmt(c).toLowerCase(),k:DK(c),f:(c&&c.dfont)||''};try{return _cmp(f,s,c,S)}finally{WDT={on:false}}}}
 
 init();
 </script></body></html>
