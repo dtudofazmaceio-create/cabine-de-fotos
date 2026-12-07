@@ -2,11 +2,11 @@
    Página: com internet abre sempre a versão mais nova; sem internet (ou Wi-Fi sem internet) abre a cópia guardada em até 3 s.
    Bibliotecas externas (QR Code, recorte de fundo, detector de rostos): usa a cópia guardada e só baixa na primeira vez.
    A sincronização (GitHub) e os mapas nunca são guardados. */
-const CACHE = 'cabine-v5';
+const CACHE = 'cabine-v7';
 const LIBS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|storage\.googleapis\.com)\//;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './app/icon-192.png', './app/icon-512.png', './app/maskable-512.png', './app/icon.svg', './app/favicon-64.png', './app/apple-touch-icon.png']).catch(() => {})));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './app/icon-192.png', './app/icon-512.png', './app/maskable-512.png', './app/icon.svg', './app/favicon-64.png', './app/apple-touch-icon.png', './app/qrcode.min.js']).catch(() => {})));
   self.skipWaiting();
 });
 
