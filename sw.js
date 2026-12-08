@@ -2,7 +2,7 @@
    Página: com internet abre sempre a versão mais nova; sem internet (ou Wi-Fi sem internet) abre a cópia guardada em até 3 s.
    Bibliotecas externas (QR Code, recorte de fundo, detector de rostos): usa a cópia guardada e só baixa na primeira vez.
    A sincronização (GitHub) e os mapas nunca são guardados. */
-const CACHE = 'cabine-v8';
+const CACHE = 'cabine-v9';
 const LIBS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|storage\.googleapis\.com)\//;
 
 self.addEventListener('install', e => {
