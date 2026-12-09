@@ -537,7 +537,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 <script>
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>{if(!document.hidden||!window.__tw)return setTimeout(r,ms);const id=++__twn;__twc[id]=r;__tw.postMessage([id,ms])}),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const DEF={event:'Minha Festa',foot:'',dt:'',max:2,strip:true,pola:true,confirm:true,dup:false,tpl:'aniv',color:'#7c3aed',c2:'#ec4899',text:'#ffffff',acc:'#fde047',font:'"Trebuchet MS",sans-serif',d:'confetti',sz:100,dsz:100,dfont:'',dfmt:'num',rd:0,pb:'w',up:false,geo:true,bo:60,bz:100,bx:50,by:50,f1015:true,f1015t:false,f1520:true,f1010:true,f7510:true,si:6,ly:'classic',ig:'',tag:'',lgOn:true,lg:{x:88,y:7,w:20,o:100},lgf:{},my:[],sh:'rect',cam:'user',flash:false,gdl:true,prt:true,codp:true,pub:true,intro:true,introConf:true,introBal:true,introLuz:true,vbOn:false,vb:'auto',vbOff:true,introMsg:'Seja bem-vindo à minha festinha!\nEstou muito feliz com a sua presença! Você é muito importante para tornar este dia especial.',introSig:''};
+const DEF={event:'Minha Festa',foot:'',dt:'',max:2,strip:true,pola:true,confirm:true,dup:false,tpl:'aniv',color:'#7c3aed',c2:'#ec4899',text:'#ffffff',acc:'#fde047',font:'"Trebuchet MS",sans-serif',d:'confetti',sz:100,crSt:'cor',crK:'2',dsz:100,dfont:'',dfmt:'num',rd:0,pb:'w',up:false,geo:true,bo:60,bz:100,bx:50,by:50,f1015:true,f1015t:false,f1520:true,f1010:true,f7510:true,si:6,ly:'classic',ig:'',tag:'',lgOn:true,lg:{x:88,y:7,w:20,o:100},lgf:{},my:[],sh:'rect',cam:'user',flash:false,gdl:true,prt:true,codp:true,pub:true,intro:true,introConf:true,introBal:true,introLuz:true,vbOn:false,vb:'auto',vbOff:true,introMsg:'Seja bem-vindo à minha festinha!\nEstou muito feliz com a sua presença! Você é muito importante para tornar este dia especial.',introSig:''};
 const PRT=()=>cfg.prt!==false,DLD=()=>!!cfg.gdl||!PRT(),PUB=()=>cfg.pub!==false;
 /* aceita @usuario, usuario ou link do perfil; devolve '@usuario' ou '' se for inválido */
 const igMention=()=>{const u=String(cfg.ig||'').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i,'').replace(/[\/?#].*$/,'').replace(/^@+/,'');return /^[A-Za-z0-9._]{1,30}$/.test(u)?'@'+u:''};
@@ -546,6 +546,7 @@ const FMT={
  strip:{n:'Tirinha',s:'3 fotos, 3 poses',r:'Formato tirinha (3 fotos, 3 poses)',pt:'Tirinha (proporção 1:3)',ic:'film',W:600,H:1800,B:[0,1,2].map(i=>[40,40+i*510,520,480]),T:[[46,1640],[30,1692],[26,1744]],p:'st',ch:[3,4,5,6,7,8]},
  pola:{n:'Polaroide',s:'1 foto',r:'Formato polaroide (1 foto)',pt:'Polaroide',ic:'polaroid',W:900,H:1100,B:[[50,50,800,800]],T:[[58,935],[36,990],[30,1045]],p:'po',ch:[6,8,9,10,12,15]},
  f1015:{n:'Foto 10×15',s:'1 foto · 10×15 cm',r:'Formato 10×15 cm (1 foto)',pt:'Foto 10×15 (proporção 2:3)',ic:'image',W:1200,H:1800,B:[[70,70,1060,1360]],T:[[78,1570],[46,1645],[38,1710]],p:'a1',ch:[7,8,9,10]},
+ cari:{n:'Caricatura',s:'1 foto em desenho · 10×15 cm',r:'Formato caricatura (desenho de caricatura em tempo real, 1 foto 10×15)',pt:'Caricatura 10×15 (proporção 2:3)',ic:'smile',W:1200,H:1800,B:[[70,70,1060,1360]],T:[[78,1570],[46,1645],[38,1710]],p:'a1',ch:[7,8,9,10],cari:1},
  f1010:{n:'Foto 10×10',s:'1 foto quadrada · 10×10 cm',r:'Formato 10×10 cm (1 foto quadrada)',pt:'Foto 10×10 (quadrada)',ic:'image',W:1200,H:1200,B:[[70,70,1060,880]],T:[[70,1040],[40,1100],[34,1150]],p:'q1',ch:[6,8,10]},
  f7510:{n:'Foto 7,5×10',s:'1 foto · 7,5×10 cm',r:'Formato 7,5×10 cm (1 foto)',pt:'Foto 7,5×10 (proporção 3:4)',ic:'image',W:900,H:1200,B:[[50,50,800,860]],T:[[58,1010],[36,1070],[30,1125]],p:'q2',ch:[6,7.5]},
  f1015t:{n:'10×15 · 3 fotos',s:'3 fotos · 1 grande + 2 menores',r:'Formato 10×15 cm com 3 fotos (1 grande + 2 menores)',pt:'Foto 10×15 com 3 fotos (proporção 2:3)',ic:'layout',W:1200,H:1800,B:[[70,70,1060,880],[70,970,525,510],[605,970,525,510]],T:[[78,1570],[46,1645],[38,1710]],p:'a3',ch:[7,8,9,10]},
@@ -656,7 +657,7 @@ async function saveImg(url,name){let bl;try{bl=await(await fetch(url)).blob()}ca
   if(bl&&mob&&navigator.canShare){const file=new File([bl],name,{type:bl.type||'image/jpeg'});
     if(navigator.canShare({files:[file]}))try{await navigator.share({files:[file],title:cfg.event});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=bl?URL.createObjectURL(bl):url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{if(bl)URL.revokeObjectURL(a.href);a.remove()},2000)}
-const stopCam=()=>{vbStop();stream&&stream.getTracks().forEach(t=>t.stop());stream=null};
+const stopCam=()=>{crGuestStop();vbStop();stream&&stream.getTracks().forEach(t=>t.stop());stream=null};
 function cover(x,s,bx,by,bw,bh){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const r=Math.max(bw/s.width,bh/s.height),w=bw/r,h=bh/r;x.drawImage(s,(s.width-w)/2,(s.height-h)/2,w,h,bx,by,bw,bh)}
 const FONTS=[['Clássica (serifa)','Georgia,serif'],['Moderna','Arial,sans-serif'],['Divertida','"Trebuchet MS",sans-serif'],['Impacto','"Arial Black",Impact,sans-serif'],['Cursiva','"Brush Script MT",cursive'],['Máquina de escrever','"Courier New",monospace'],['Elegante','"Palatino Linotype",Palatino,serif'],['Cursiva elegante (Great Vibes)','"Great Vibes","Brush Script MT","Segoe Script",cursive'],['Romana clássica (Cinzel)','Cinzel,"Trajan Pro",Georgia,serif'],['Garamond','"Cormorant Garamond",Garamond,Georgia,serif'],['Didot (sofisticada)','"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif'],['Giz / escolar','"Comic Sans MS","Chalkboard SE","Comic Neue","Trebuchet MS",sans-serif'],['Western / country (Rye)','Rye,"Rockwell Extra Bold",Rockwell,Georgia,serif']];
 const G='Georgia,serif',D='"Trebuchet MS",sans-serif',I='"Arial Black",Impact,sans-serif',A='Arial,sans-serif',FT='"Courier New",monospace',FB='"Brush Script MT",cursive',FE='"Palatino Linotype",Palatino,serif',DI='"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif',CH='"Comic Sans MS","Chalkboard SE","Comic Neue","Trebuchet MS",sans-serif';
@@ -2164,7 +2165,7 @@ async function begin(f){
   let used=0;if(PRT())try{used=countOf(await gGet(),k)}catch(e){return $('#er').textContent='Sem conexão com o servidor.'}
   if(PRT()&&used>=cfg.max)return $('#er').textContent=`Você já usou suas ${cfg.max} foto(s) permitidas.`;
   fmt=f;guest={n,k,used};geo=getGeo();VBW=!!cfg.vbOn&&!VBF;
-  app.innerHTML=`<div class=cam><video id=v playsinline muted></video><canvas id=vbc class=vbc hidden></canvas><div id=cd></div><div id=fl></div><div class=camt><button id=vbb hidden title="Plano de fundo" aria-label="Plano de fundo">${ico('image')}</button><button id=fz hidden title="Flash" aria-label="Flash">${ico('zap')}</button><button id=sw hidden title="Trocar câmera" aria-label="Trocar câmera">${ico('flip')}</button></div><div class=camz hidden><input type=range id=zr min=1 max=4 step=0.1 value=1 aria-label="Zoom"><b id=zl>1x</b></div><i class="cc a"></i><i class="cc b"></i><i class="cc c"></i><i class="cc d"></i></div><p id=ms class=m>Abrindo câmera…</p><div class=fm><button class=pri id=go disabled>${ico('play')}Começar</button><button id=bk>${ico('back')}Voltar</button></div>`;
+  app.innerHTML=`<div class=cam><video id=v playsinline muted></video><canvas id=vbc class=vbc hidden></canvas><canvas id=crc class=vbc hidden></canvas><div id=cd></div><div id=fl></div><div class=camt><button id=vbb hidden title="Plano de fundo" aria-label="Plano de fundo">${ico('image')}</button><button id=fz hidden title="Flash" aria-label="Flash">${ico('zap')}</button><button id=sw hidden title="Trocar câmera" aria-label="Trocar câmera">${ico('flip')}</button></div><div class=camz hidden><input type=range id=zr min=1 max=4 step=0.1 value=1 aria-label="Zoom"><b id=zl>1x</b></div><i class="cc a"></i><i class="cc b"></i><i class="cc c"></i><i class="cc d"></i></div><p id=ms class=m>Abrindo câmera…</p><div class=fm><button class=pri id=go disabled>${ico('play')}Começar</button><button id=bk>${ico('back')}Voltar</button></div>`;
   $('#bk').onclick=()=>route();
   if(!fac)fac=cfg.cam==='environment'?'environment':'user';if(fon===null)fon=!!cfg.flash;
   $('#sw').onclick=async()=>{fac=fac==='user'?'environment':'user';$('#go').disabled=true;try{await openCam()}catch(e){fac=fac==='user'?'environment':'user';try{await openCam()}catch(e2){}}await vbRun();$('#go').disabled=false};
@@ -2187,7 +2188,7 @@ async function openCam(){stopCam();const v=$('#v');
   /* zoom: óptico da câmera quando o navegador permite (Android/Chrome); senão, zoom digital (recorte) */
   zh=cap.zoom&&cap.zoom.max>cap.zoom.min?cap.zoom:null;const zr=$('#zr');
   zr.min=zh?zh.min:1;zr.max=zh?Math.min(zh.max,10):4;zr.step=zh&&zh.step?zh.step:.1;zm=zh?(st.zoom||zh.min):1;zr.value=zm;
-  $('.camz').hidden=false;setZoom(zm);camUI()}
+  $('.camz').hidden=false;setZoom(zm);camUI();crGuest()}
 async function setZoom(z){const zr=$('#zr');if(!zr)return;z=Math.min(+zr.max,Math.max(+zr.min,z));zm=z;zr.value=z;
   $('#zl').textContent=(zh?z/(zh.min||1):z).toFixed(1).replace('.',',').replace(',0','')+'x';const v=$('#v');
   if(zh){v.style.transform='';try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:z}]})}catch(e){}}
@@ -2213,7 +2214,7 @@ async function shoot(){
     const w=i?Math.max(3,+cfg.si||6):3;
     for(let c=w;c>0;c--){$('#ms').textContent=N<2?'Sorria!':i&&c>3?`Mude de pose! Prepare a pose ${i+1} de ${N}…`:`Pose ${i+1} de ${N}: sorria!`;cdn(c);await sleep(1000)}
     $('#cd').textContent='';await flashOn();shots.push(gEnhance(snap()));await flashOff();if(!i)shotAt=Date.now();$('#fl').style.opacity=1;setTimeout(()=>$('#fl').style.opacity=0,150);await sleep(1100)}
-  stopCam();const img=cvURL(compose(fmt,shots,cfg,rsFor(fmt,300)),'image/jpeg',.92);cfg.confirm?preview(img):result(img)}
+  stopCam();if(FMT[fmt].cari){$('#ms').textContent='Desenhando sua caricatura…';for(let i=0;i<shots.length;i++)shots[i]=await crPhoto(shots[i])}const img=cvURL(compose(fmt,shots,cfg,rsFor(fmt,300)),'image/jpeg',.92);cfg.confirm?preview(img):result(img)}
 function preview(img){
   app.innerHTML=`<header class=hero><h1>Gostou?</h1><p class=m>Confira como ficou${PRT()?' antes de enviar':''}.</p></header><img class=res src="${img}"><div class=fm><button class=pri id=ok>${PRT()?ico('print')+'Solicitar impressão':ico('check')+'Ficou ótima!'}</button><button id=rf>${ico('reset')}Refazer</button></div>`;
   $('#ok').onclick=()=>result(img);
@@ -2512,7 +2513,7 @@ async function rules(){
   <p class=m style="font-size:12px;margin:2px 0 14px">${!PRT()&&!cfg.gdl?'<span class=err>As duas opções estão desligadas: o download será liberado automaticamente.</span> ':''}Só download: as fotos não passam pela fila e não há limite por convidado. Só impressão: o convidado não recebe o arquivo.</p>
   <h2>Regras para os convidados</h2>
   <label>Fotos permitidas por convidado${PRT()?'':' (vale só quando a impressão está ativada)'}<input type=number min=1 data-f=max value="${cfg.max}"></label>
-  ${FK.map(k=>CK(k,FMT[k].r)).join('')}
+  ${FK.map(k=>CK(k,FMT[k].r)).join('')}${crOpts()}
   ${R('si','Tempo para mudar de pose entre as fotos da tirinha (segundos)',3,15)}
   <label>Câmera ao abrir (o convidado pode trocar)<select data-f=cam>${[['user','Frontal (selfie)'],['environment','Traseira']].map(([v,n])=>`<option value=${v} ${cfg.cam===v?'selected':''}>${n}</option>`).join('')}</select></label>${CK('flash','Flash já ligado ao abrir a câmera (o convidado pode desligar)')}${CK('confirm','Convidado confirma a foto antes de enviar (pode refazer sem gastar cota)')}${CK('geo','Registrar local da foto (o convidado precisa permitir a localização; o dado aparece só neste painel)')}
   
@@ -3146,7 +3147,7 @@ function xDraw(c,full,src){src=src||XV;const vw0=src.videoWidth||src.naturalWidt
 function xLoop(){cancelAnimationFrame(XRAF);if(XMIN)return;const c=$('#xpv');if(!c||!XS)return;
   /* prévia já melhorada na placa de vídeo; sem WebGL, prévia comum com filtro leve */
   if(XPAUSE){XRAF=requestAnimationFrame(xLoop);return}/* pausa enquanto a foto é processada (deixa o processador livre) */
-  const gl=$('#xgl');if(XG&&!xIsOrig()&&xGLDraw(XG,gl)){gl.hidden=false;xOverlay(c);if(c.style.filter)c.style.filter=''}else{if(gl&&!gl.hidden)gl.hidden=true;xDraw(c,false);if(xIsOrig())c.style.filter='';else xPrevFilter()}
+  const gl=$('#xgl');if(crOn()&&crCam(gl,c)){}else{crCamOff(gl);if(XG&&!xIsOrig()&&xGLDraw(XG,gl)){gl.hidden=false;xOverlay(c);if(c.style.filter)c.style.filter=''}else{if(gl&&!gl.hidden)gl.hidden=true;xDraw(c,false);if(xIsOrig())c.style.filter='';else xPrevFilter()}}
   tFrame();XRAF=requestAnimationFrame(xLoop)}
 function xUI(){const o=$('#xcam');if(!o||!XE)return;const fs=FK.filter(k=>XE.cfg[k]);if(!fs.includes(XC.fmt))XC.fmt=fs[0]||'pola';
   const fm=o.querySelector('#xfm');fm.hidden=fs.length<2;fm.innerHTML=fs.map(k=>`<button class="${k===XC.fmt?'on':''}" data-x=fmt data-k=${k}>${esc(FMT[k].n)}${FMT[k].B.length>1?' · '+FMT[k].B.length+' poses':''}</button>`).join('');
@@ -3278,7 +3279,8 @@ async function xShoot(){const rs=$('#xres2');if(rs&&!rs.hidden){clearTimeout(XRS
   finally{XBUSY=0;XPAUSE=0;if(o)o.classList.remove('busy');tSend({t:'done'});tState()}}
 /* monta, guarda e (se ligado) imprime: usado pelo disparo do vídeo e pelo modo pasta */
 async function xProduce(f,shots,at){const cd=$('#xcd');
-    cd.innerHTML='<small>'+(xIsOrig()?'Preparando a foto…':'Melhorando a foto…')+'</small>';XPAUSE=1;let hd=null;try{try{hd=shots.map((c,i)=>cropHD(c,f,i))}catch(e){hd=null}for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i)}finally{XPAUSE=0}cd.innerHTML='';
+    cd.innerHTML='<small>'+(xIsOrig()?'Preparando a foto…':'Melhorando a foto…')+'</small>';XPAUSE=1;let hd=null;try{try{hd=FMT[f].cari?null:shots.map((c,i)=>cropHD(c,f,i))}catch(e){hd=null}for(let i=0;i<shots.length;i++)shots[i]=await xFinish(shots[i],f,i);
+      if(FMT[f].cari){cd.innerHTML='<small>Desenhando a caricatura…</small>';tSend({t:'msg',s:'Desenhando a caricatura…'});for(let i=0;i<shots.length;i++)shots[i]=await crPhoto(shots[i])}}finally{XPAUSE=0}cd.innerHTML='';
     const img=cvURL(composeFor(XE,XFR,f,shots),'image/jpeg',.95);shots.forEach(c=>c.width=c.height=0);
     if(xGuest()&&xCfg().confirm){if(await xReview(img,f)==='redo'){tSend({t:'done'});return}}
     const ts=Date.now(),p={name:'cam:'+XGID.slice(0,7)+':'+ts,ev:XGID,evn:XE.cfg.event,ts,guest:'câmera',fmt:f,img,status:'pending',rx:ts,at,loc:null,src:'cam',hd:!!(hd&&hd.every(Boolean))};
@@ -3347,7 +3349,7 @@ function tSend(m){try{if(TDC&&TDC.readyState==='open')TDC.send(JSON.stringify(m)
 async function tSendBig(t,u,extra){if(!TDC||TDC.readyState!=='open')return;const id=String(Date.now()),K=15000,n=Math.ceil(u.length/K);
   for(let i=0;i<n;i++){if(!TDC||TDC.readyState!=='open')return;while(TDC.bufferedAmount>1e6)await sleep(30);TDC.send(JSON.stringify({t,id,i,n,d:u.slice(i*K,(i+1)*K),...(i?{}:extra||{})}))}}
 /* como o iPad deve mostrar a imagem: igual à prévia do computador */
-const tView=()=>({fmt:XC.fmt,rot:+XC.rot||0,mir:!!XC.mir,enh:XC.enh,skin:!!XC.skin,nr:!!XC.nr,z:XZ.z,opt:XZ.opt?1:0});
+const tView=()=>({cr:XE&&XE.cfg?[XE.cfg.crSt||'cor',XE.cfg.crK||'2']:null,fmt:XC.fmt,rot:+XC.rot||0,mir:!!XC.mir,enh:XC.enh,skin:!!XC.skin,nr:!!XC.nr,z:XZ.z,opt:XZ.opt?1:0});
 function tState(){if(!XE)return;tSend({t:'st',ev:XE.cfg.event,fmts:FK.filter(k=>XE.cfg[k]).map(k=>({k,n:fN(k),p:FMT[k].B.length})),cur:XC.fmt,fold:!!XC.fold,busy:!!XBUSY,v:tView()})}
 function tFrame(){if(!tOn())return;const now=Date.now();if(now-TTW<250)return;TTW=now;const v=JSON.stringify(tView());if(v!==TSL){TSL=v;tState()}}
 /* vídeo enviado: a própria câmera (sem redesenho), no máximo ~1280 px, 30 quadros, prioridade para fluidez */
@@ -3401,8 +3403,8 @@ async function tvPage(gid,tok,sid,sg){tvStop();gid=sg||gid;const L=tok==='L';con
   XV=v;XE={cfg:{}};XG=xGLInit($('#xgl'));if(!XG)$('#xgl').hidden=true;
   const st=t=>{const e=$('#tvst');if(e)e.textContent=t};
   const draw=()=>{if(R.dead)return;R.raf=requestAnimationFrame(draw);if(!v.videoWidth)return;const c=$('#xpv'),gl=$('#xgl');
-    if(XG&&!xIsOrig()&&xGLDraw(XG,gl)){gl.hidden=false;xOverlay(c);c.style.filter=''}else{if(gl&&!gl.hidden)gl.hidden=true;xDraw(c,false);if(xIsOrig())c.style.filter='';else xPrevFilter()}};draw();
-  const setView=w=>{if(!w)return;Object.assign(XC,{fmt:w.fmt,rot:w.rot,mir:w.mir,enh:w.enh,skin:w.skin,nr:w.nr});XZ={...XZ,z:w.z||1,opt:w.opt?1:0};XE={cfg:{[w.fmt]:true}};if(XG)XG.first=1};
+    if(crOn()&&crCam(gl,c)){}else{crCamOff(gl);if(XG&&!xIsOrig()&&xGLDraw(XG,gl)){gl.hidden=false;xOverlay(c);c.style.filter=''}else{if(gl&&!gl.hidden)gl.hidden=true;xDraw(c,false);if(xIsOrig())c.style.filter='';else xPrevFilter()}}};draw();
+  const setView=w=>{if(!w)return;Object.assign(XC,{fmt:w.fmt,rot:w.rot,mir:w.mir,enh:w.enh,skin:w.skin,nr:w.nr,cr:w.cr||null});XZ={...XZ,z:w.z||1,opt:w.opt?1:0};XE={cfg:{[w.fmt]:true}};if(XG)XG.first=1};
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   const tvin=$('#tvin');if(tvin)tvin.onclick=instHelp;
   const fsb=$('#tvfs');if(fsb)fsb.onclick=()=>{const el=document.documentElement;try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
@@ -4669,6 +4671,139 @@ CATS.unshift('Excelência Lingerie');
 TPL.unshift(...[['exl1','Excelência Lingerie','Excelência Lingerie','#fbf1e3','#f1e1c9','#26211d','#c49a5a'],
   ['exl2','Excelência Lingerie Noir','Excelência Lingerie','#141210','#050504','#f6ecdc','#c49a5a'],
   ['exl3','Excelência Lingerie Rosé','Excelência Lingerie','#fbece6','#f0d6cc','#2b2220','#c49a5a']].map(([id,n,k,c1,c2,text,acc])=>({id,n,k,c1,c2,text,acc,font:EXF,d:'none',ly:'exl',x:{pb:'none'}})));
+
+/* ---------- CARICATURA EM TEMPO REAL ----------
+   Formato “Caricatura”: o rosto é encontrado no aparelho (detector MediaPipe embutido em app/fd, funciona sem internet)
+   e a placa de vídeo desenha a caricatura a cada quadro:
+   1ª passada: cabeça maior, olhos, sorriso e nariz exagerados, corpo menor (até 4 rostos);
+   2ª passada: desenho com contorno de nanquim, cores chapadas de marcador, papel e fundo esmaecido.
+   Mesmo efeito na prévia (celular do convidado, câmera do evento e tela do convidado no iPad) e na foto em alta. */
+ICONS.smile='<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>';
+const CRB='app/fd/',CRK={1:[.2,.14,.14,.12],2:[.32,.22,.24,.22],3:[.44,.3,.32,.3]};
+function crCfg(){const c=(typeof XC==='object'&&XC&&XC.cr)?{crSt:XC.cr[0],crK:XC.cr[1]}:(typeof XE==='object'&&XE&&XE.cfg&&XE.cfg.crSt!==undefined)?XE.cfg:cfg;
+  return{st:c.crSt==='lapis'?1:0,k:CRK[+c.crK||2]||CRK[2]}}
+function crOpts(){const o=(v,n,c)=>`<option value=${v} ${String(c)===v?'selected':''}>${n}</option>`;
+  return `<div class=fg><label>Caricatura · estilo do desenho<select data-f=crSt>${o('cor','Desenho colorido (marcador)',cfg.crSt||'cor')}${o('lapis','Lápis (preto e branco)',cfg.crSt||'cor')}</select></label>
+  <label>Caricatura · exagero<select data-f=crK>${o('1','Leve',cfg.crK||'2')}${o('2','Médio',cfg.crK||'2')}${o('3','Forte',cfg.crK||'2')}</select></label></div>`}
+const crOn=()=>!!(typeof XC==='object'&&XC&&FMT[XC.fmt]&&FMT[XC.fmt].cari);
+/* ---- detector de rostos (carregado uma vez; um quadro por vez) ---- */
+let CRL=null;
+function crLoad(){if(!CRL)CRL=new Promise((ok,ko)=>{if(window.FaceDetection)return ok();const s=document.createElement('script');s.src=CRB+'face_detection.js';s.onload=ok;s.onerror=()=>ko(new Error('detector de rostos não carregou'));document.head.appendChild(s)})
+  .then(async()=>{const fd=new FaceDetection({locateFile:f=>CRB+f});fd.setOptions({model:'full',minDetectionConfidence:.5});let cb=null,lock=Promise.resolve();
+    fd.onResults(r=>{const c=cb;cb=null;c&&c(r)});await fd.initialize();
+    return{run:src=>(lock=lock.catch(()=>{}).then(()=>new Promise((ok,ko)=>{cb=ok;fd.send({image:src}).catch(e=>{cb=null;ko(e)});setTimeout(()=>{if(cb===ok){cb=null;ok({detections:[]})}},4000)})))}})
+  .catch(e=>{CRL=null;throw e});return CRL}
+/* resultado do detector → rostos em coordenadas 0..1 da imagem enviada */
+function crFaces(r){return(r&&r.detections||[]).map(d=>{const b=d.boundingBox,k=d.landmarks||[];if(!b||k.length<4)return null;
+  return{x:b.xCenter,y:b.yCenter,w:b.width,h:b.height,re:[k[0].x,k[0].y],le:[k[1].x,k[1].y],no:[k[2].x,k[2].y],mo:[k[3].x,k[3].y]}}).filter(Boolean).sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,4)}
+/* acompanha os rostos entre quadros (suaviza o tremido) */
+function crTrack(old,nw,now){const out=[],L=(a,b,t)=>a+(b-a)*t,LP=(a,b,t)=>[L(a[0],b[0],t),L(a[1],b[1],t)];
+  nw.forEach(f=>{let best=null,bd=.12;old.forEach(o=>{const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd&&!o.used){bd=d;best=o}});
+    if(best){best.used=1;const t=.55;out.push({x:L(best.x,f.x,t),y:L(best.y,f.y,t),w:L(best.w,f.w,t),h:L(best.h,f.h,t),re:LP(best.re,f.re,t),le:LP(best.le,f.le,t),no:LP(best.no,f.no,t),mo:LP(best.mo,f.mo,t),seen:now})}
+    else out.push({...f,seen:now})});
+  old.forEach(o=>{if(!o.used&&now-o.seen<700)out.push(o);delete o.used});return out.slice(0,4)}
+/* ---- desenho na placa de vídeo ---- */
+const CRVS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const CRF1=`precision highp float;varying vec2 v;uniform sampler2D T;uniform mat3 M;uniform float asp;uniform int N;uniform vec4 F[4];uniform vec4 E[4];uniform vec4 Q[4];uniform vec4 K;
+vec2 A(vec2 p){return vec2(p.x*asp,p.y);}
+vec2 bl(vec2 p,vec2 c,float r,float k){vec2 d=p-c;float t=length(d)/max(r,1e-4);if(t>=1.)return p;float q=1.-t*t;return c+d*(1.-k*q*q);}
+void main(){vec2 p=A(v);
+  for(int i=0;i<4;i++){if(i>=N)break;vec2 c=A(F[i].xy);float s=max(F[i].z*asp,F[i].w);p=bl(p,c+vec2(0.,-.08*s),s*1.32,K.x);p=bl(p,c+vec2(0.,1.5*s),s*1.2,-K.w);}
+  for(int i=0;i<4;i++){if(i>=N)break;vec2 re=A(E[i].xy),le=A(E[i].zw);float ed=length(le-re);p=bl(p,re,ed*.5,K.y);p=bl(p,le,ed*.5,K.y);p=bl(p,A(Q[i].zw),ed*.62,K.z);p=bl(p,A(Q[i].xy),ed*.36,K.z*.7);}
+  vec2 t=(M*vec3(p.x/asp,p.y,1.)).xy;if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){gl_FragColor=vec4(0.);return;}
+  gl_FragColor=vec4(texture2D(T,t).rgb,1.);}`;
+const CRF2=`precision highp float;varying vec2 v;uniform sampler2D W;uniform vec2 O;uniform vec2 RS;uniform float ST;uniform float asp;uniform int N;uniform vec4 F[4];uniform vec4 K;
+float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+vec3 T(vec2 o){return texture2D(W,vec2(v.x+o.x,1.-(v.y+o.y))).rgb;}
+void main(){vec4 c4=texture2D(W,vec2(v.x,1.-v.y));if(c4.a<.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}vec3 c0=c4.rgb;
+  /* suavização que preserva bordas (bilateral) + dois desfoques para o traço (diferença de desfoques) */
+  vec3 s1=c0;float w1=1.;vec3 sa=c0;vec3 sb=vec3(0.);
+  for(int i=0;i<8;i++){float a=float(i)*.7853982+.3927;vec2 d=vec2(cos(a),sin(a));
+    vec3 x1=T(d*O*1.4),x2=T(d*O*2.8),x3=T(d*O*5.);
+    float wa=exp(-dot(x1-c0,x1-c0)*14.),wb=exp(-dot(x2-c0,x2-c0)*14.)*.7;s1+=x1*wa+x2*wb;w1+=wa+wb;sa+=x1;sb+=x3+x2*.5;}
+  vec3 bil=s1/w1;float g1=L(sa/9.),g2=L(sb/12.);
+  float dog=(g1-g2)/(g2+.08);
+  float ink=1.-smoothstep(-.12,-.045,dog);
+  vec3 paper=vec3(.99,.975,.945);
+  float wsh=N>0?1.:0.,skin=0.;vec2 P=vec2(v.x*asp,v.y);
+  for(int i=0;i<4;i++){if(i>=N)break;float s=max(F[i].z*asp,F[i].w)*(1.+K.x);vec2 c=vec2(F[i].x*asp,F[i].y);
+    vec2 q=(P-c-vec2(0.,F[i].w*.55))/vec2(s*1.25,s*2.3);wsh=min(wsh,smoothstep(.9,1.45,length(q)));
+    skin=max(skin,1.-smoothstep(.55,.95,length((P-c)/vec2(s*.62,s*.8))));}
+  float lu=L(bil),lb=pow(lu,.78)+skin*.06;
+  vec3 col;
+  if(ST<.5){float f=lb*4.,b=floor(f),t=smoothstep(.62,.95,fract(f));float lq=(b+t)/4.;lq=mix(lb,lq,.6)*.9+.1;
+    col=bil*(lq/max(lu,.03));float gg=L(col);col=clamp(mix(vec3(gg),col,1.25),0.,1.);
+    col=mix(col,col*vec3(1.03,1.,.93)+vec3(.02,.01,0.),.6);vec3 bg=mix(paper,mix(vec3(L(col)),col,.45),.28);col=mix(col,bg,wsh*.85);}
+  else{float f=lb*4.,b=floor(f),t=smoothstep(.6,.95,fract(f));float lq=mix(lb,(b+t)/4.,.65);col=paper*mix(.45,1.,smoothstep(.05,.95,lq));
+    float hz=fract((v.x*RS.x+v.y*RS.y)/(5.*max(1.,RS.y/900.)));col*=1.-.16*step(.55,hz)*(1.-smoothstep(.3,.7,lq));col=mix(col,paper,wsh*.88);}
+  col=mix(col,vec3(.13,.09,.07),ink*.9*(1.-wsh*.6));
+  float n=fract(sin(dot(floor(v*RS),vec2(12.9898,78.233)))*43758.5453);col*=.975+.04*n;
+  gl_FragColor=vec4(col,1.);}`;
+function crGL(cv,keep){const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false,preserveDrawingBuffer:!!keep});if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=fs=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,CRVS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
+  const P1=pr(CRF1),P2=pr(CRF2),buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const tx=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));return t};
+  const U=(p,n)=>gl.getUniformLocation(p,n);
+  return{gl,P1,P2,vb:buf,tS:tx(),tW:tx(),fb:gl.createFramebuffer(),fw:0,fh:0,max:gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096,
+    u1:{T:U(P1,'T'),M:U(P1,'M'),asp:U(P1,'asp'),N:U(P1,'N'),F:U(P1,'F'),E:U(P1,'E'),Q:U(P1,'Q'),K:U(P1,'K')},
+    u2:{W:U(P2,'W'),O:U(P2,'O'),RS:U(P2,'RS'),ST:U(P2,'ST'),asp:U(P2,'asp'),N:U(P2,'N'),F:U(P2,'F'),K:U(P2,'K')}}}
+/* desenha src no canvas (W×H). M: matriz 3×3 (colunas) que leva 0..1 da saída para 0..1 da imagem. faces: em 0..1 da saída */
+function crDraw(G,src,W,H,M,faces,o){const gl=G.gl,cv=gl.canvas;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  gl.bindTexture(gl.TEXTURE_2D,G.tS);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  if(G.fw!==W||G.fh!==H){gl.bindTexture(gl.TEXTURE_2D,G.tW);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,G.tW,0);G.fw=W;G.fh=H}
+  const n=faces.length,F=new Float32Array(16),E=new Float32Array(16),Q=new Float32Array(16);
+  faces.forEach((f,i)=>{F.set([f.x,f.y,f.w,f.h],i*4);E.set([f.re[0],f.re[1],f.le[0],f.le[1]],i*4);Q.set([f.no[0],f.no[1],f.mo[0],f.mo[1]],i*4)});
+  const asp=W/H,K=o.k;
+  /* 1ª passada: deformação → textura */
+  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.viewport(0,0,W,H);gl.useProgram(G.P1);let u=G.u1;
+  const at=gl.getAttribLocation(G.P1,'p');gl.bindBuffer(gl.ARRAY_BUFFER,G.vb);
+  gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tS);gl.uniform1i(u.T,0);gl.uniformMatrix3fv(u.M,false,M);gl.uniform1f(u.asp,asp);gl.uniform1i(u.N,n);
+  gl.uniform4fv(u.F,F);gl.uniform4fv(u.E,E);gl.uniform4fv(u.Q,Q);gl.uniform4f(u.K,K[0],K[1],K[2],K[3]);gl.drawArrays(gl.TRIANGLES,0,3);
+  /* 2ª passada: desenho → tela */
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.useProgram(G.P2);u=G.u2;const at2=gl.getAttribLocation(G.P2,'p');gl.enableVertexAttribArray(at2);gl.vertexAttribPointer(at2,2,gl.FLOAT,false,0,0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tW);gl.uniform1i(u.W,0);const lw=Math.max(1,Math.min(W,H)/700);
+  gl.uniform2f(u.O,lw/W,lw/H);gl.uniform2f(u.RS,W,H);gl.uniform1f(u.ST,o.st);gl.uniform1f(u.asp,asp);gl.uniform1i(u.N,n);gl.uniform4fv(u.F,F);gl.uniform4f(u.K,K[0],K[1],K[2],K[3]);gl.drawArrays(gl.TRIANGLES,0,3);return true}
+/* matrizes: affine (a,b,c,d,e,f) com src = (a·u + c·v + e, b·u + d·v + f) */
+const crM=(a,b,c,d,e,f)=>new Float32Array([a,b,0,c,d,0,e,f,1]);
+function crInvPt(M,sx,sy){const a=M[0],b=M[1],c=M[3],d=M[4],e=M[6],f=M[7],det=a*d-b*c||1e-9,x=sx-e,y=sy-f;return[(d*x-c*y)/det,(-b*x+a*y)/det]}
+/* rosto na imagem → rosto na saída (prévia girada/espelhada/com zoom) */
+function crToOut(M,fs){const s=Math.hypot(M[0],M[1])||1,t=Math.hypot(M[3],M[4])||1;
+  return fs.map(f=>{const c=crInvPt(M,f.x,f.y),P=q=>crInvPt(M,q[0],q[1]);let re=P(f.re),le=P(f.le);if(le[0]<re[0])[re,le]=[le,re];
+    const sw=Math.abs(M[1])>Math.abs(M[0]);return{x:c[0],y:c[1],w:(sw?f.h:f.w)/(sw?t:s),h:(sw?f.w:f.h)/(sw?s:t),re,le,no:P(f.no),mo:P(f.mo)}})}
+/* ---- prévia ao vivo ---- */
+const CRV={G:null,cv:null,busy:0,at:0,tr:[],err:0};
+function crLive(cv,src,W,H,M){if(CRV.cv!==cv){CRV.cv=cv;CRV.tr=[];try{CRV.G=crGL(cv)}catch(e){console.warn('Caricatura:',e);CRV.G=null}}if(!CRV.G)return false;
+  const now=performance.now();
+  if(!CRV.busy&&now-CRV.at>110&&!CRV.err){CRV.busy=1;crLoad().then(D=>D.run(src)).then(r=>{CRV.tr=crTrack(CRV.tr,crFaces(r),performance.now())}).catch(e=>{console.warn('Caricatura:',e);CRV.err=1;setTimeout(()=>CRV.err=0,5000)}).finally(()=>{CRV.busy=0;CRV.at=performance.now()})}
+  const live=CRV.tr.filter(f=>now-f.seen<700);
+  try{return crDraw(CRV.G,src,W,H,M,crToOut(M,live),crCfg())}catch(e){console.warn('Caricatura:',e);return false}}
+/* câmera do evento e tela do convidado (iPad): canvas próprio por cima da prévia */
+function crCam(gl,c){const st=gl&&gl.parentNode;if(!st||!XV||!XV.videoWidth)return false;let cv=st.querySelector('#xcr');
+  if(!cv){cv=document.createElement('canvas');cv.id='xcr';cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';st.insertBefore(cv,gl.nextSibling)}
+  const R=cv.getBoundingClientRect(),dpr=Math.min(1.5,devicePixelRatio||1),W=Math.max(2,Math.round(R.width*dpr)),H=Math.max(2,Math.round(R.height*dpr)),g=xGeo(W,H);if(!g)return false;
+  const a=-g.r*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),mi=XC.mir?-1:1,f=(u,v)=>{const qx=(u*W-W/2)/g.k*mi,qy=(v*H-H/2)/g.k;return[(qx*ca-qy*sa+g.vw0/2)/g.vw0,(qx*sa+qy*ca+g.vh0/2)/g.vh0]};
+  const o=f(0,0),x1=f(1,0),y1=f(0,1),M=crM(x1[0]-o[0],x1[1]-o[1],y1[0]-o[0],y1[1]-o[1],o[0],o[1]);
+  if(!crLive(cv,XV,W,H,M))return false;cv.hidden=false;gl.hidden=true;xOverlay(c);if(c.style.filter)c.style.filter='';return true}
+function crCamOff(gl){const cv=gl&&gl.parentNode&&gl.parentNode.querySelector('#xcr');if(cv&&!cv.hidden)cv.hidden=true}
+/* celular do convidado */
+let CRG=0;
+function crGuest(){crGuestStop();if(!FMT[fmt]||!FMT[fmt].cari)return;const v=$('#v'),cv=$('#crc');if(!v||!cv)return;const my=++CRG;crLoad().catch(()=>{});
+  const ms=$('#ms');if(ms&&!/Desenhando/.test(ms.textContent))ms.textContent='Modo caricatura: ajuste o rosto na tela e toque em Começar';
+  const step=()=>{if(my!==CRG)return;requestAnimationFrame(step);const vb=VBS&&VBS.ok&&VBS.o.isConnected,src=vb?VBS.o:v;const vw=src.videoWidth||src.width,vh=src.videoHeight||src.height;if(!vw||!vh)return;
+    let W,H,M;if(vb){W=vw;H=vh;M=crM(1,0,0,1,0,0)}else{const z=zd(),sw=vw/z,sh=vh/z,ox=(vw-sw)/2/vw,oy=(vh-sh)/2/vh;W=Math.round(sw);H=Math.round(sh);M=mir?crM(-sw/vw,0,0,sh/vh,ox+sw/vw,oy):crM(sw/vw,0,0,sh/vh,ox,oy)}
+    const q=Math.min(1,960/Math.max(W,H));if(crLive(cv,src,Math.round(W*q),Math.round(H*q),M))cv.hidden=false};
+  requestAnimationFrame(step)}
+function crGuestStop(){CRG++;const cv=document.getElementById('crc');if(cv)cv.hidden=true}
+/* ---- foto em alta: mesma caricatura na resolução da foto ---- */
+let CRP=null;
+async function crPhoto(c){let fs=[];try{const D=await Promise.race([crLoad(),sleep(20000).then(()=>{throw new Error('tempo')})]);fs=crFaces(await D.run(c))}catch(e){console.warn('Caricatura sem rosto:',e)}
+  if(!CRP){const cv=document.createElement('canvas');CRP=crGL(cv,true)}if(!CRP)return c;
+  const q=Math.min(1,Math.min(2400,CRP.max)/Math.max(c.width,c.height)),W=Math.round(c.width*q),H=Math.round(c.height*q);
+  crDraw(CRP,c,W,H,crM(1,0,0,1,0,0),fs.map(f=>({...f,re:f.le[0]<f.re[0]?f.le:f.re,le:f.le[0]<f.re[0]?f.re:f.le})),crCfg());
+  const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(CRP.gl.canvas,0,0);return o}
 
 init();
 </script></body></html>
