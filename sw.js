@@ -2,7 +2,7 @@
    Página: com internet abre sempre a versão mais nova; sem internet (ou Wi-Fi sem internet) abre a cópia guardada em até 3 s.
    Bibliotecas externas (QR Code, recorte de fundo, detector de rostos): usa a cópia guardada e só baixa na primeira vez.
    A sincronização (GitHub) e os mapas nunca são guardados. */
-const CACHE = 'cabine-v10';
+const CACHE = 'cabine-v11';
 const LIBS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|storage\.googleapis\.com)\//;
 
 self.addEventListener('install', e => {
@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(r, { ignoreSearch: true }) || (r.mode === 'navigate' ? await c.match('./index.html') : null);
     const net = fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(r, res.clone()); return res; });
-    if (!hit) return net.catch(() => c.match('./index.html'));
+    if (!hit) return net.catch(async () => (r.mode === 'navigate' ? await c.match('./index.html') : null) || Response.error());
     const timeout = new Promise(ok => setTimeout(() => ok(null), 3000));
     const res = await Promise.race([net.catch(() => null), timeout]);
     if (res && res.ok) return res;
