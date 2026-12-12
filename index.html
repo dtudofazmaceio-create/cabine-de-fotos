@@ -2260,7 +2260,7 @@ async function guestHome(){
   app.innerHTML='<p class="m ld"><i class=spin></i>Carregando…</p>';
   try{await loadCfg()}catch(e){return app.innerHTML='<div class="card err">Não foi possível conectar. Verifique a internet e recarregue.</div>'}
   applyBG(BGG);
-  if(cfg.closed)return guestClosed();
+  if(cfg.closed&&!(await evFresh()))return guestClosed();
   if(cfg.vbOn)vbSeg();/* baixa o recorte de fundo enquanto a introdução aparece */
   if(cfg.intro!==false&&!introDone){introDone=true;await showIntro()}
   const f=FK.filter(k=>cfg[k]).map(k=>[k,FMT[k].n,FMT[k].s,FMT[k].ic]);
@@ -2270,8 +2270,12 @@ async function guestHome(){
   document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>begin(b.dataset.f))}
 
 /* evento encerrado pelo organizador: o link/QR não aceita mais fotos */
-function guestClosed(){applyBG(BGG);app.innerHTML=`<header class=hero><span class=hi>${ico('checkc')}</span><h1>${esc(cfg.event)}</h1><p class=m>Este evento foi encerrado e não aceita mais fotos.<br>Obrigado por participar!</p></header>`}
-async function begin(f){if(cfg.closed)return guestClosed();
+function guestClosed(){applyBG(BGG);app.innerHTML=`<header class=hero><span class=hi>${ico('checkc')}</span><h1>${esc(cfg.event)}</h1><p class=m>Este evento foi encerrado pelo organizador e não aceita mais fotos.<br>Obrigado por participar!</p></header><div class=fm><button id=gcr>${ico('reset')}Tentar de novo</button></div>`;
+  $('#gcr').onclick=async()=>{const b=$('#gcr');b.disabled=true;b.innerHTML='<i class=spin></i> Verificando…';if(await evFresh())return guestHome();guestClosed()}}
+/* confirma na internet se o evento continua encerrado (a cópia guardada no celular pode estar velha).
+   true = o evento está aberto e a configuração já foi atualizada */
+async function evFresh(){try{const{E}=await fetchEv(S.gid);await applyEv(E);applyBG(BGG)}catch(e){}return!cfg.closed}
+async function begin(f){if(cfg.closed&&!(await evFresh()))return guestClosed();
   const n='',k=devId();
   let used=0;if(PRT())try{used=countOf(await gGet(),k)}catch(e){return $('#er').textContent='Sem conexão com o servidor.'}
   if(PRT()&&used>=cfg.max)return $('#er').textContent=`Você já usou suas ${cfg.max} foto(s) permitidas.`;
@@ -2286,7 +2290,18 @@ async function begin(f){if(cfg.closed)return guestClosed();
     if(VBW){$('#ms').innerHTML='<i class=spin></i>Preparando o plano de fundo do evento…';await vbRun()}
     $('#ms').className='m';$('#ms').textContent=FMT[f].B.length>1?`Vamos fazer ${FMT[f].B.length} poses! Entre uma e outra você terá ${Math.max(3,+cfg.si||6)} segundos para mudar de pose. Toque em Começar.`:'Toque em Começar e sorria!';
     $('#go').disabled=false;$('#go').onclick=shoot}
-  catch(e){$('#ms').className='err';$('#ms').textContent='Não consegui acessar a câmera. Permita o acesso e recarregue a página.'}}
+  catch(e){camErr(e)}}
+/* explica por que a câmera não abriu e como resolver */
+const inApp=()=>/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|Twitter|LinkedInApp|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+function camErr(e){const ms=$('#ms');if(!ms)return;ms.className='err';const n=e&&e.name||'',br=IOS?'Safari':'Chrome';let t;
+  if(!window.isSecureContext)t='A câmera só funciona em endereço seguro (https). Abra o link do QR Code do evento.';
+  else if(inApp()||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)t=`Este aplicativo não libera a câmera. Toque nos três pontinhos (⋯) e escolha <b>Abrir no ${br}</b>, ou copie o link abaixo e cole no ${br}.`;
+  else if(n==='NotAllowedError'||n==='SecurityError')t=IOS?'O acesso à câmera foi negado. Toque em <b>aA</b> na barra de endereço › <b>Ajustes do Site</b> › <b>Câmera: Permitir</b> e toque em Tentar de novo.':'O acesso à câmera foi negado. Toque no cadeado ao lado do endereço › <b>Permissões</b> › <b>Câmera: Permitir</b> e toque em Tentar de novo.';
+  else if(n==='NotReadableError'||n==='AbortError')t='A câmera está sendo usada por outro aplicativo (chamada de vídeo, câmera aberta). Feche o outro aplicativo e toque em Tentar de novo.';
+  else if(n==='NotFoundError'||n==='OverconstrainedError')t='Não encontrei uma câmera neste aparelho.';
+  else t='Não consegui acessar a câmera ('+esc(n||String(e&&e.message||e||'erro'))+'). Permita o acesso e toque em Tentar de novo.';
+  ms.innerHTML=t+`<div class=fm style="margin-top:10px"><button class=pri id=cmr>${ico('reset')}Tentar de novo</button>${inApp()||!navigator.mediaDevices?`<button id=cml>${ico('conn')}Copiar link</button>`:''}</div>`;
+  $('#cmr').onclick=()=>begin(fmt);const cl=$('#cml');if(cl)cl.onclick=async()=>{const u=location.href.split('#')[0]+'#g='+S.gid+'.'+S.tok;try{await navigator.clipboard.writeText(u);cl.textContent='Link copiado'}catch(er){prompt('Copie o link e abra no navegador:',u)}}}
 
 /* abre a câmera escolhida (frontal = espelhada; traseira = sem espelho) */
 async function openCam(){stopCam();const v=$('#v');
@@ -2845,7 +2860,7 @@ async function conn(){
   <button class=pri data-a=bkx>${ico('download')}Baixar backup</button>
   <label>Restaurar backup<input type=file id=bkf accept=".json,application/json"></label><p id=bkm class=m></p>
   <p class=warn style="font-size:12px;margin:6px 0 0;color:var(--wa)">O arquivo contém o token do GitHub. Guarde-o em local seguro e não o compartilhe.</p></div>
-  <div class=card><h2>QR Code dos convidados</h2><label>${isLocalApp()?'Endereço público do site (o QR leva o convidado para ele)':'Endereço desta página (HTTPS)'}<input id=lk value="${esc(pubBase())}"></label>${isLocalApp()&&!localStorage.getItem('ce-pub')?'<p class="m" style="color:var(--wa);font-size:13px;margin:-4px 0 8px">Informe o endereço do site (ex.: https://seuusuario.github.io/cabine/) para o QR Code funcionar no celular dos convidados.</p>':''}<div id=qr></div><button class=pri data-a=qd>${ico('download')}Baixar cartão do QR</button><button data-a=qp>${ico('print')}Imprimir QR</button></div>
+  ${cfg.closed||(EVS.find(e=>e.gid===S.gid)||{}).closed?`<div class="card" style="border:2px solid var(--wa)"><h2>${ico('warn')} Este evento está encerrado</h2><p class=m>Quem ler o QR Code vê “Este evento foi encerrado” e <b>a câmera não abre</b>. Para voltar a receber fotos, reabra o evento.</p><button class=pri data-a=evo data-k="${S.gid}">${ico('reset')}Reabrir evento</button></div>`:''}<div class=card><h2>QR Code dos convidados</h2><label>${isLocalApp()?'Endereço público do site (o QR leva o convidado para ele)':'Endereço desta página (HTTPS)'}<input id=lk value="${esc(pubBase())}"></label>${isLocalApp()&&!localStorage.getItem('ce-pub')?'<p class="m" style="color:var(--wa);font-size:13px;margin:-4px 0 8px">Informe o endereço do site (ex.: https://seuusuario.github.io/cabine/) para o QR Code funcionar no celular dos convidados.</p>':''}<div id=qr></div><button class=pri data-a=qd>${ico('download')}Baixar cartão do QR</button><button data-a=qp>${ico('print')}Imprimir QR</button></div>
   <div class=card><h2>QR Codes · 6 por folha</h2><p class=m style="font-size:13px;margin:-6px 0 0">Cartões menores com o QR Code, 6 por folha e marcas de corte. Bom para espalhar pelas mesas.</p><label>Papel<select id=qpp>${Object.entries(QPAP).map(([k,v])=>`<option value=${k} ${k===QPP?'selected':''}>${v[0]}</option>`).join('')}</select></label><img id=q6pv alt="Prévia da folha" style="width:100%;max-width:300px;align-self:center;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.18)"><button class=pri data-a=q6d>${ico('download')}Baixar PDF (6 por folha)</button><button data-a=q6p>${ico('print')}Imprimir 6 por folha</button></div></div>`}
 
 const mkqr=()=>{const q=$('#qr');if(!q)return;q.innerHTML='';if(S.gid&&window.QRCode)new QRCode(q,{text:$('#lk').value.trim()+'#g='+S.gid+'.'+S.tok,width:240,height:240,correctLevel:QRCode.CorrectLevel.L});q6prev()};
