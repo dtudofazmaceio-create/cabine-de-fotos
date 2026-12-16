@@ -544,6 +544,7 @@ html.xon,html.xon body{overflow:hidden;overscroll-behavior:none}
 @media (orientation:portrait){.xres2.rtall>img{max-height:calc(100dvh - 210px)}}
 @keyframes rpop{from{transform:scale(.92);opacity:.3}to{transform:none;opacity:1}}
 .res{max-height:78vh}
+details.aic{padding:14px 18px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--b));background:color-mix(in srgb,var(--ac) 6%,var(--c))}details.aic summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}details.aic summary::-webkit-details-marker{display:none}details.aic summary .m{font-size:12.5px;font-weight:400}details.aic[open] summary{margin-bottom:10px}.aig{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:700px){.aig{grid-template-columns:1fr}}#aipt{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}.aib{display:flex;flex-wrap:wrap;gap:8px}
 #zpg{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(8,8,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#zpg .zpc{background:var(--c,#fff);color:var(--fg,#141622);border:1px solid var(--b,transparent);border-radius:18px;padding:24px;width:min(400px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}#zpg .zpc>.ti{margin:0 auto}#zpg .zpc b{display:block;font-size:17px;margin:10px 0 4px}#zpg .zpc p{margin:0;min-height:1.4em}#zpg .zpc small{display:block;font-size:12px}#zpg .zpa{display:flex;gap:10px;justify-content:center;margin-top:18px}#zpg .zpa button{min-width:110px;justify-content:center}#zpg .zpb{height:8px;border-radius:9px;background:rgba(127,127,127,.22);overflow:hidden;margin:14px 0 10px}#zpg .zpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g1,#7c3aed),var(--g2,#ec4899));transition:width .2s}.tag.end{color:#475569;background:#e2e8f0;border-color:#cbd5e1}.evi.closed{opacity:.92}.evi.closed .evh b{text-decoration:none}
 </style></head><body><div id="gts" class="gts" hidden></div><main id="app"></main>
 <script>/* qrcode.js (MIT, davidshimjs) */
@@ -2411,6 +2412,87 @@ function lgTrim(b){const M=2000,s=Math.min(1,M/Math.max(b.width,b.height)),W=Mat
 function lgIn(x,L,cx,cy,ri,op,z,k0){if(op){const s=Math.max(2*ri/L.width,2*ri/L.height)*z;x.drawImage(L,cx-L.width*s/2,cy-L.height*s/2,L.width*s,L.height*s)}
   else{const s=Math.min(ri*k0/L.width,ri*k0/L.height)*z;x.drawImage(L,cx-L.width*s/2,cy-L.height*s/2,L.width*s,L.height*s)}}
 
+/* ---------- CRIAR A ARTE DA MOLDURA COM IA ----------
+   Monta um pedido (prompt) pronto para ChatGPT, Gemini, Copilot, Midjourney etc., com o tamanho, a proporção e a
+   posição exata das fotos de cada formato. As áreas das fotos são pedidas em BRANCO PURO e liso: ao importar a arte,
+   o sistema reconhece esses retângulos como janelas e encaixa as fotos neles.
+   Também gera um GUIA DE LAYOUT (PNG) para anexar à IA como referência, e um pacote .zip com tudo. */
+let AIP={k:'',t:'',tx:'none',l:'pt',st:'ilustrado'};try{AIP={...AIP,...JSON.parse(localStorage.getItem('aip')||'{}')}}catch(e){}
+const aiSave=()=>{try{localStorage.setItem('aip',JSON.stringify(AIP))}catch(e){}};
+const AIST=[['ilustrado','Ilustração colorida'],['elegante','Elegante (dourado, floral, sofisticado)'],['aquarela','Aquarela delicada'],['moderno','Moderno e minimalista'],['infantil','Infantil e divertido'],['rustico','Rústico / country'],['neon','Neon / balada'],['foto','Realista (fotográfico)']];
+const AISTX={ilustrado:['ilustração digital colorida, traço limpo','clean colorful digital illustration'],elegante:['elegante e sofisticado, detalhes dourados, flores e folhagens finas','elegant and sophisticated, gold details, fine flowers and foliage'],
+  aquarela:['pintura em aquarela delicada, tons suaves','delicate watercolor painting, soft tones'],moderno:['moderno e minimalista, formas geométricas, muito espaço limpo','modern minimalist, geometric shapes, clean'],
+  infantil:['infantil, alegre e divertido, cores vivas, desenhos fofos','playful kids style, bright colors, cute drawings'],rustico:['rústico, madeira, juta, flores do campo','rustic, wood, burlap, wildflowers'],
+  neon:['neon brilhante sobre fundo escuro, luzes de balada','bright neon glow on dark background, party lights'],foto:['realista, aparência fotográfica, iluminação de estúdio','photorealistic, studio lighting']};
+const aiG=(a,b)=>b?aiG(b,a%b):a;
+const aiRatio=(W,H)=>{const g=aiG(W,H);return (W/g)+':'+(H/g)};
+const aiPct=v=>Math.round(v*1000)/10;
+const aiK=()=>FMT[AIP.k]&&cfg[AIP.k]?AIP.k:(FK.find(k=>cfg[k])||'pola');
+/* área livre para textos: do fim da última foto até o rodapé */
+const aiTxt=F=>{const yb=Math.max(...F.B.map(b=>b[1]+b[3]));return F.H-yb>F.H*.06?[0,yb,F.W,F.H-yb]:null};
+function aiPrompt(k,lang){k=k||aiK();lang=lang||AIP.l;const F=FMT[k],W=F.W,H=F.H,N=F.B.length,en=lang==='en',theme=(AIP.t||'').trim()||(en?'birthday party':'festa de aniversário'),
+  st=(AISTX[AIP.st]||AISTX.ilustrado)[en?1:0],cols=[cfg.color,cfg.c2,cfg.acc].filter(Boolean).join(', '),TA=aiTxt(F),ev=String(cfg.event||'').trim(),ft=String(cfg.foot||'').trim(),
+  big=Math.round(W*2.5)+'×'+Math.round(H*2.5),orient=W===H?(en?'square':'quadrado'):W>H?(en?'horizontal (landscape)':'horizontal'):(en?'vertical (portrait)':'vertical');
+  const box=(b,i)=>en?`  • Photo ${i+1}: left ${aiPct(b[0]/W)}%, top ${aiPct(b[1]/H)}%, width ${aiPct(b[2]/W)}%, height ${aiPct(b[3]/H)}% of the image (${Math.round(b[2]*2.5)}×${Math.round(b[3]*2.5)} px in the large size)`
+                      :`  • Foto ${i+1}: a partir de ${aiPct(b[0]/W)}% da esquerda e ${aiPct(b[1]/H)}% do topo, com ${aiPct(b[2]/W)}% de largura e ${aiPct(b[3]/H)}% de altura da imagem (${Math.round(b[2]*2.5)}×${Math.round(b[3]*2.5)} px no tamanho grande)`;
+  const txt=AIP.tx==='event'&&(ev||ft)?(en?`TEXT: write ${[ev&&`"${ev}"`,ft&&`"${ft}"`].filter(Boolean).join(' and ')} in the lower area${TA?` (from ${aiPct(TA[1]/H)}% of the height down)`:''}, large, centered and easy to read, with correct spelling. No other text.`
+                                         :`TEXTO: escreva ${[ev&&`"${ev}"`,ft&&`"${ft}"`].filter(Boolean).join(' e ')} na área de baixo${TA?` (a partir de ${aiPct(TA[1]/H)}% da altura)`:''}, em letras grandes, centralizadas e fáceis de ler, com a grafia exatamente assim. Nenhum outro texto.`)
+     :(en?`TEXT: do NOT write any text, letters or numbers (the text will be added later)${TA?`; keep the lower area (from ${aiPct(TA[1]/H)}% of the height down) decorated but calm, with room for a title`:''}.`
+         :`TEXTO: NÃO escreva nenhum texto, letra ou número (o texto será colocado depois)${TA?`; deixe a área de baixo (a partir de ${aiPct(TA[1]/H)}% da altura) decorada, porém mais calma, com espaço para um título`:''}.`);
+  return en?`Create a decorative PHOTO BOOTH FRAME, ${orient}, ${W*2.5}×${H*2.5} pixels (aspect ratio ${aiRatio(W,H)}). If that exact size is not possible, keep the ${aiRatio(W,H)} ratio.
+
+THEME: ${theme}.
+STYLE: ${st}. COLOR PALETTE: ${cols}.
+
+PHOTO AREAS (MANDATORY): leave ${N===1?'1 rectangle':N+' rectangles'} in PURE WHITE (#FFFFFF), completely flat: no texture, no shadow, no gradient, no inner border, nothing drawn inside. Exactly at these positions (measured from the top-left corner):
+${F.B.map(box).join('\n')}
+The white rectangles must not touch the edges of the image. Decorations may surround them but must never enter them.
+
+OUTSIDE THE PHOTO AREAS: fill the whole image with the artwork (background fully filled, no other large white areas).
+${txt}
+
+No people, no faces, no watermark, no third-party logos and no copyrighted characters. Professional, high resolution, print-ready.${''}`
+  :`Crie uma MOLDURA DECORATIVA para cabine de fotos (photo booth), formato ${orient}, ${big} pixels (proporção ${aiRatio(W,H)}). Se não for possível esse tamanho exato, mantenha a proporção ${aiRatio(W,H)}.
+
+TEMA: ${theme}.
+ESTILO: ${st}. PALETA DE CORES: ${cols}.
+
+ÁREAS DAS FOTOS (OBRIGATÓRIO): deixe ${N===1?'1 retângulo':N+' retângulos'} em BRANCO PURO (#FFFFFF), totalmente liso${N>1?'s':''}: sem textura, sem sombra, sem degradê, sem borda interna e sem nada desenhado dentro. Exatamente nestas posições (medidas a partir do canto superior esquerdo):
+${F.B.map(box).join('\n')}
+Os retângulos brancos não podem encostar nas bordas da imagem. A decoração pode contornar os retângulos, mas nunca entrar neles.
+
+FORA DAS ÁREAS DAS FOTOS: preencha toda a imagem com a arte (fundo totalmente preenchido, sem outras áreas brancas grandes).
+${txt}
+
+Sem pessoas, sem rostos, sem marca d'água, sem logotipos de terceiros e sem personagens com direitos autorais. Acabamento profissional, alta resolução, pronto para impressão.`}
+/* guia de layout: retângulos brancos nas posições exatas, para anexar à IA como referência */
+function aiGuide(k){const F=FMT[k],W=F.W,H=F.H,S=1.5,c=document.createElement('canvas');c.width=W*S;c.height=H*S;const x=c.getContext('2d');x.scale(S,S);
+  x.fillStyle='#c7cbd4';x.fillRect(0,0,W,H);x.fillStyle='#b6bbc6';for(let i=-H;i<W;i+=36){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.lineTo(i+H+14,H);x.lineTo(i+14,0);x.fill()}
+  const TA=aiTxt(F),u=Math.min(W,H)/100;
+  if(TA){x.save();x.setLineDash([u*1.6,u*1.2]);x.strokeStyle='#6b7280';x.lineWidth=u*.35;x.strokeRect(TA[0]+u*3,TA[1]+u*2,TA[2]-u*6,TA[3]-u*4);x.restore();
+    x.fillStyle='#4b5563';x.font='700 '+u*3.2+'px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(AIP.tx==='event'?'ÁREA DO TEXTO':'ÁREA DECORADA (SEM TEXTO)',W/2,TA[1]+TA[3]/2)}
+  F.B.forEach((b,i)=>{x.fillStyle='#ffffff';x.fillRect(...b);x.fillStyle='#374151';x.font='700 '+u*2.6+'px Arial,sans-serif';x.textAlign='left';x.textBaseline='bottom';x.fillText('FOTO '+(i+1)+(F.B.length>1?'':'')+' · branco puro',b[0]+u*.4,b[1]-u*.6)});
+  return c}
+const aiName=k=>'moldura-ia-'+slug(fN(k)).replace(/[^a-z0-9-]/g,'')+'-'+FMT[k].W*2.5+'x'+FMT[k].H*2.5;
+function aiCard(){const k=aiK(),ks=FK.filter(f=>cfg[f]);return `<details class="card aic" ${AIP.open?'open':''}><summary>${ico('sparkles')} <b>Criar a arte da moldura com IA</b> <span class=m>pedido pronto para ChatGPT, Gemini e outras</span></summary>
+  <p class=m style="font-size:13px">Escolha o formato e o tema: o sistema monta o pedido com o tamanho e a posição exata das fotos. Cole o pedido na IA (de preferência anexando o <b>guia de layout</b>), baixe a imagem gerada e importe aqui embaixo: os retângulos brancos viram as janelas das fotos.</p>
+  <div class=aig><label>Formato<select data-ai=k>${(ks.length?ks:FK).map(f=>`<option value=${f} ${f===k?'selected':''}>${esc(fN(f))}${FMT[f].B.length>1?' · '+FMT[f].B.length+' fotos':''}</option>`).join('')}</select></label>
+  <label>Estilo<select data-ai=st>${AIST.map(([v,n])=>`<option value=${v} ${AIP.st===v?'selected':''}>${n}</option>`).join('')}</select></label></div>
+  <label>Tema da festa<input data-ai=t value="${esc(AIP.t||'')}" placeholder="Ex.: 15 anos, rosa e dourado, flores e borboletas"></label>
+  <div class=aig><label>Texto na arte<select data-ai=tx><option value=none ${AIP.tx!=='event'?'selected':''}>Sem texto (o sistema escreve)</option><option value=event ${AIP.tx==='event'?'selected':''}>IA escreve o título e o rodapé</option></select></label>
+  <label>Idioma do pedido<select data-ai=l><option value=pt ${AIP.l!=='en'?'selected':''}>Português</option><option value=en ${AIP.l==='en'?'selected':''}>Inglês (melhor no Midjourney)</option></select></label></div>
+  <label>Pedido para a IA<textarea id=aipt rows=12 readonly>${esc(aiPrompt(k))}</textarea></label>
+  <div class=aib><button class=pri data-a=aicp>${ico('copy')}Copiar pedido</button><button data-a=aigpt>${ico('conn')}Abrir no ChatGPT</button>
+  <button data-a=aigd>${ico('download')}Guia de layout (PNG)</button><button data-a=aitx>${ico('download')}Pedido (.txt)</button><button data-a=aizip>${ico('arq')}Pacote de todos os formatos (.zip)</button></div>
+  <p class=m style="font-size:12px;margin:8px 0 0">Dicas: anexe o guia e diga “use a imagem anexada só como guia de posição”. Se a IA não deixar os retângulos brancos e lisos, peça de novo: “deixe as áreas das fotos em branco puro, sem nada dentro”. A IA pode errar letras; se isso acontecer, use “Sem texto” e escreva o título pelo sistema.</p></details>`}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('aic')){AIP.open=e.target.open?1:0;aiSave()}},true);
+function aiRefresh(){const k=aiK(),p=aiPrompt(k),t=$('#aipt');if(t)t.value=p;}
+async function aiZip(){const ks=FK.filter(k=>cfg[k]),L=[],en=new TextEncoder();const tt=toast(`<span class=ti><i class=spin></i></span><div><b>Montando o pacote…</b></div>`);
+  try{let leia='PEDIDOS PARA CRIAR AS MOLDURAS COM IA\r\n\r\n1. Abra a IA de imagens (ChatGPT, Gemini, Copilot, Midjourney…).\r\n2. Para cada formato, anexe o guia (PNG) e cole o pedido (.txt).\r\n3. Baixe a imagem gerada e importe em Modelos e molduras > Moldura PNG, no formato correspondente.\r\n   Os retângulos brancos viram as janelas das fotos automaticamente.\r\n\r\n';
+    for(const k of ks){const nm=aiName(k),c=aiGuide(k),bl=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=0;
+      L.push(await zFile('molduras-ia/'+nm+'-guia.png',bl,Date.now()));L.push(await zFile('molduras-ia/'+nm+'-pedido.txt',new Blob([aiPrompt(k).replace(/\n/g,'\r\n')]),Date.now()));leia+='• '+fN(k)+': '+nm+'-pedido.txt + '+nm+'-guia.png\r\n'}
+    L.unshift(await zFile('molduras-ia/LEIA-ME.txt',new Blob([leia]),Date.now()));dlBlob(zipMake(L),'molduras-ia-'+(slug(cfg.event||'evento')||'evento')+'.zip')}finally{tt.remove()}}
+
 function compose(f,s,c=cfg,S=1){CF=FMT[f]?f:'pola';const F=FMT[f]||FMT.pola,W=F.W,H=F.H,cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);const x=cv.getContext('2d');
   if(S!==1){x.scale(S,S);/* sombras não seguem a escala do canvas: corrige para ficarem iguais */for(const k of['shadowBlur','shadowOffsetX','shadowOffsetY']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);if(d)Object.defineProperty(x,k,{get(){return d.get.call(this)/S},set(v){d.set.call(this,v*S)},configurable:true})}}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
@@ -2693,6 +2775,7 @@ async function events(){const ps=await pAll(),pc=g=>ps.filter(p=>p.status==='pen
 const TABS=[['home','Visão geral','Painel'],['events','Meus eventos','Eventos'],['design','Modelos e molduras','Molduras'],['rules','Regras de uso','Regras'],['queue','Fila de impressão','Fila'],['cam','Câmera do evento','Câmera'],['imp','Impressoras Wi-Fi','Impressoras'],['prn','Tamanhos de impressão','Impressão'],['f34','Fotos 3x4','3x4'],['guests','Convidados','Convidados'],['bg','Plano de fundo','Fundo'],['conn','Conexão e QR Code','Conexão']];
 /* ---------- ícones vetoriais (SVG, traço 2px) ---------- */
 const ICONS={
+copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
 arq:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/>',
 imp:'<path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M15.5 1.8a5 5 0 013.5 2.2"/>',
 cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -2815,7 +2898,7 @@ async function design(){
     <label>Logo da empresa ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':'<span class="m tag">nenhum enviado</span>'}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?CK('lgOn','Mostrar o medalhão com o logo')+R('lgk','Tamanho do medalhão (%)',60,170)+R('lgz','Tamanho do logo dentro do medalhão (%)',50,200):''}`
   :`<p class=m>Envie o logo da empresa, da marca ou do evento (PNG com fundo transparente fica melhor). As sobras de margem são recortadas sozinhas, para o logo ocupar todo o tamanho escolhido. Depois <b>arraste o logo na prévia</b> ou use os controles abaixo.</p>
     <label>Logo ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':''}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?lgCtl():''}`,
-  png:`<p class=m>Importe a arte da moldura (PNG ou JPG). O sistema adapta a arte ao formato sem distorcer e <b>encontra sozinho onde as fotos entram</b>: áreas <b>transparentes</b> da arte ou, em JPG, <b>retângulos brancos</b>. Cada foto é encaixada exatamente na sua janela.</p>
+  png:`${aiCard()}<p class=m>Importe a arte da moldura (PNG ou JPG). O sistema adapta a arte ao formato sem distorcer e <b>encontra sozinho onde as fotos entram</b>: áreas <b>transparentes</b> da arte ou, em JPG, <b>retângulos brancos</b>. Cada foto é encaixada exatamente na sua janela.</p>
     <label>Ajuste da arte ao formato<select id=frfit>${FRF.map(([v,n])=>`<option value=${v} ${(cfg.frFit||'auto')===v?'selected':''}>${n}</option>`).join('')}</select></label>
     <p class=m style="font-size:12px;margin:-4px 0 12px">Automático: proporção igual ou quase igual preenche o formato inteiro; diferente, a arte entra inteira, sem cortar nem distorcer, e as sobras são completadas com um reflexo suave da própria arte.</p>
     <label style="padding:12px;border:1px dashed var(--b);border-radius:12px">${ico('image')} Uma arte para todos os formatos ativos<input type=file id=fra accept=image/*></label>
@@ -3096,6 +3179,7 @@ async function thumbs(){if(!$('#tg'))return;const v=++tgv;if(TIO){TIO.disconnect
   ims.forEach(im=>{const t=M.get(im.dataset.t),k=t&&tk(t);if(k&&TC[k])im.src=TC[k];else TIO.observe(im)})}
 
 async function inp(e){const t=e.target;
+  if(t.dataset&&t.dataset.ai){AIP[t.dataset.ai]=t.value;aiSave();return aiRefresh()}
   if(t.dataset.p){const v=t.value;PR[t.dataset.p]=v!==''&&!isNaN(+v)?+v:v;kvSet('pr',PR);return prUpd()}if(t.id==='lk')return mkqr();if(t.id==='sq')return filt();
   if(t.id==='bkf'){const f=t.files[0];if(f)await importBackup(f);t.value='';return}
   if(t.id==='pvf'){const f=t.files[0];if(f){newFr.bg=shrink(await createImageBitmap(f),1600).toDataURL('image/jpeg',.85);FR.bg=await loadImg(newFr.bg);delete delFr.bg;bgClear();dirty();await page()}return}
@@ -3256,6 +3340,11 @@ async function act(e){
   if(a==='vbsel'){cfg.vb=k;dirty();document.querySelectorAll('.vbi').forEach(b=>b.classList.toggle('on',b.dataset.k===k));return vbPv()}
   if(a==='vbcat'){VBC=k;document.querySelectorAll('[data-a=vbcat]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('.vbi').forEach(b=>b.hidden=!(k==='Todos'||b.dataset.cat===k||b.dataset.k==='auto'||b.dataset.k==='custom'));return}
   if(a==='vbtest')return vbTest();
+  if(a==='aicp'){const p=aiPrompt();try{await navigator.clipboard.writeText(p);b.innerHTML=ico('check')+'Pedido copiado';setTimeout(()=>{if(b.isConnected)b.innerHTML=ico('copy')+'Copiar pedido'},2500)}catch(er){const t=$('#aipt');if(t){t.removeAttribute('readonly');t.select()}}return}
+  if(a==='aitx'){const k=aiK();return dlBlob(new Blob([aiPrompt(k).replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}),aiName(k)+'-pedido.txt')}
+  if(a==='aigd'){const k=aiK(),c=aiGuide(k);c.toBlob(bl=>{dlBlob(bl,aiName(k)+'-guia.png');c.width=c.height=0},'image/png');return}
+  if(a==='aizip')return aiZip();
+  if(a==='aigpt'){window.open('https://chatgpt.com/?q='+encodeURIComponent(aiPrompt()),'_blank','noopener');return}
   if(a==='frx'){if(!confirm(k==='bg'?'Remover a foto de fundo das molduras?':k==='logo'?'Remover o logo?':k==='vbg'?'Remover o plano de fundo importado?':'Remover a moldura PNG do formato '+fN(k)+'?'))return;delete newFr[k];FR[k]=null;delFr[k]=1;delete frSrc[k];delete newFrHD[k];if(cfg.frw&&cfg.frw[k]){cfg.frw={...cfg.frw};delete cfg.frw[k]}if(k==='vbg'&&cfg.vb==='custom')cfg.vb='auto';bgClear();dirty();return page()}
   if(a==='bgx'){BG.img=null;await kvSet('bg',BG);applyBG(BG);if(cfg.bgG)dirty();return page()}
   
