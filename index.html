@@ -552,7 +552,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script>
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>{if(!document.hidden||!window.__tw)return setTimeout(r,ms);const id=++__twn;__twc[id]=r;__tw.postMessage([id,ms])}),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const DEF={event:'Minha Festa',foot:'',dt:'',max:2,strip:true,pola:true,confirm:true,dup:false,tpl:'aniv',color:'#7c3aed',c2:'#ec4899',text:'#ffffff',acc:'#fde047',font:'"Trebuchet MS",sans-serif',d:'confetti',sz:100,crSt:'cor',crK:'2',dsz:100,dfont:'',dfmt:'num',rd:0,pb:'w',up:false,geo:true,bo:60,bz:100,bx:50,by:50,f1015:true,f1015t:false,f1520:true,f1010:true,f7510:true,si:6,ly:'classic',ig:'',tag:'',lgOn:true,lg:{x:88,y:7,w:20,o:100},lgf:{},my:[],sh:'rect',cam:'user',flash:false,gdl:true,prt:true,codp:true,pub:true,intro:true,introConf:true,introBal:true,introLuz:true,vbOn:false,vb:'auto',vbOff:true,gEnh:true,nomes:'',nmz:100,hg:0,introMsg:'Seja bem-vindo à minha festinha!\nEstou muito feliz com a sua presença! Você é muito importante para tornar este dia especial.',introSig:''};
+const DEF={event:'Minha Festa',foot:'',dt:'',max:2,strip:true,pola:true,confirm:true,dup:false,tpl:'aniv',color:'#7c3aed',c2:'#ec4899',text:'#ffffff',acc:'#fde047',font:'"Trebuchet MS",sans-serif',d:'confetti',sz:100,crSt:'cor',crK:'2',dsz:100,dfont:'',dfmt:'num',rd:0,pb:'w',up:false,geo:true,bo:60,bz:100,bx:50,by:50,f1015:true,f1015t:false,f1520:true,f1010:true,f7510:true,si:6,ly:'classic',ig:'',tag:'',lgOn:true,lg:{x:88,y:7,w:20,o:100},lgf:{},my:[],sh:'rect',cam:'user',flash:false,gdl:true,prt:true,codp:true,pub:true,intro:true,introConf:true,introBal:true,introLuz:true,vbOn:false,vb:'auto',vbOff:true,gEnh:true,nomes:'',nmz:100,hg:0,lgk:100,lgz:100,frFit:'auto',frw:{},introMsg:'Seja bem-vindo à minha festinha!\nEstou muito feliz com a sua presença! Você é muito importante para tornar este dia especial.',introSig:''};
 const PRT=()=>cfg.prt!==false,DLD=()=>!!cfg.gdl||!PRT(),PUB=()=>cfg.pub!==false;
 /* aceita @usuario, usuario ou link do perfil; devolve '@usuario' ou '' se for inválido */
 const igMention=()=>{const u=String(cfg.ig||'').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i,'').replace(/[\/?#].*$/,'').replace(/^@+/,'');return /^[A-Za-z0-9._]{1,30}$/.test(u)?'@'+u:''};
@@ -1591,10 +1591,10 @@ function ctLogoInfo(L){let v=CT_LA.get(L);if(v)return v;v={op:false,lum:.5};
   CT_LA.set(L,v);return v}
 /* medalhão com o logo enviado na aba Logo (só aparece se houver logo e "Mostrar" estiver ligado) */
 const ctHasLogo=c=>!!(FR.logo&&c.lgOn!==false&&!c.nolg);
-function ctMedal(x,cx,cy,r,c){const a=c.acc,L=FR.logo,md='#0e0b09',ri=r*.86;if(!L)return;
+function ctMedal(x,cx,cy,r,c){r*=(c.lgk||100)/100;const a=c.acc,L=FR.logo,md='#0e0b09',ri=r*.86;if(!L)return;
   x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=r*.2;x.shadowOffsetY=r*.05;circ(x,cx,cy,r,ctG(x,a,cx-r,cy-r,cx+r,cy+r));x.restore();circ(x,cx,cy,r*.93,md);
   x.save();x.beginPath();x.arc(cx,cy,ri,0,TAU);x.clip();const I=ctLogoInfo(L);x.fillStyle=!I.op&&I.lum<.42?mx(a,.8):md;x.fillRect(cx-r,cy-r,2*r,2*r);
-  if(I.op)cover(x,L,cx-ri,cy-ri,ri*2,ri*2);else{const k=Math.min(ri*1.42/L.width,ri*1.42/L.height);x.drawImage(L,cx-L.width*k/2,cy-L.height*k/2,L.width*k,L.height*k)}x.restore();
+  lgIn(x,L,cx,cy,ri,I.op,(c.lgz||100)/100,1.42);x.restore();
   x.strokeStyle=ctG(x,a,cx-r,cy-r,cx+r,cy+r);x.lineWidth=Math.max(1,r*.03);x.beginPath();x.arc(cx,cy,ri,0,TAU);x.stroke()}
 /* foto com filete dourado duplo */
 function ctPhoto(x,b,img,c,u){const[X,Y,w,h]=b,R=(c.rd||0)*u/9,o=u*.55,o2=u*1.4;
@@ -1646,7 +1646,7 @@ function abcSeal(x,cx,cy,r,c){const B=c.acc||'#1e88e5',n=20,L=FR.logo&&c.lgOn!==
   for(let i=0;i<36;i++){const a=i/36*TAU;circ(x,cx+Math.cos(a)*r*.765,cy+Math.sin(a)*r*.765,r*.014,'#7cb342')}
   const ri=r*.71;x.save();x.beginPath();x.arc(cx,cy,ri,0,TAU);x.clip();
   if(L){x.fillStyle='#ffffff';x.fillRect(cx-ri,cy-ri,2*ri,2*ri);let op=false;try{op=ctLogoInfo(L).op}catch(e){}
-    if(op)cover(x,L,cx-ri,cy-ri,ri*2,ri*2);else{const k=Math.min(ri*1.5/L.width,ri*1.5/L.height);x.drawImage(L,cx-L.width*k/2,cy-L.height*k/2,L.width*k,L.height*k)}}
+    lgIn(x,L,cx,cy,ri,op,(c.lgz||100)/100,1.5)}
   else{const sk=x.createLinearGradient(0,cy-ri,0,cy+ri);sk.addColorStop(0,'#e3f2fd');sk.addColorStop(1,'#bbdefb');x.fillStyle=sk;x.fillRect(cx-ri,cy-ri,2*ri,2*ri);
     circ(x,cx+ri*.55,cy-ri*.5,ri*.18,'#ffd54f');
     x.fillStyle='#8bc34a';x.beginPath();x.ellipse(cx,cy+ri*.95,ri*1.3,ri*.6,0,0,TAU);x.fill();
@@ -2282,9 +2282,9 @@ LYF.abcn=function(x,W,H,N,s,c){const u=Math.min(W,H)/100,tall=H/W>2.2,sq=H/W<1.1
   const tg=String(c.tag||'').trim(),sub=[c.dt?String(dtFmt(c)):'',tg].filter(Boolean).join('   ·   '),fy=bot+u*1.2,fb=H-u*(sub?6.5:3),fh=fb-fy;
   const subLine=(cx,y,mw)=>{if(!sub)return;x.save();let fs=u*2.8;x.font='700 '+fs+'px '+ABC_F;const w=x.measureText(sub).width;if(w>mw){fs*=mw/w;x.font='700 '+fs+'px '+ABC_F}
     x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#ffffff';x.lineWidth=fs*.35;x.strokeText(sub,cx,y);x.fillStyle=c.text||'#1f2a44';x.fillText(sub,cx,y);x.restore()};
-  if(tall){const r=Math.min(W*.27,fh*.3),cy=fy+r*.95;abcSeal(x,W/2,cy,r,c);abcRibbon(x,W/2,cy+r*.62,r*2.25,r*.4,c.event);
+  if(tall){const r=Math.min(W*.27,fh*.3)*(c.lgk||100)/100,cy=fy+r*.95;abcSeal(x,W/2,cy,r,c);abcRibbon(x,W/2,cy+r*.62,r*2.25,r*.4,c.event);
     abcTitleBox(x,c.foot,W/2,fy+fh*.8,W-2*m,fh*.3);subLine(W/2,H-u*4,W-2*m)}
-  else{const r=Math.min(fh*.42,W*.15),cx=m+r*1.42,cy=fy+fh*.43,tx0=cx+r*1.62,tx1=W-m;
+  else{const r=Math.min(fh*.42,W*.15)*(c.lgk||100)/100,cx=m+r*1.42,cy=fy+fh*.43,tx0=cx+r*1.62,tx1=W-m;
     abcSeal(x,cx,cy,r,c);abcRibbon(x,cx,cy+r*.62,r*2.25,r*.4,c.event);
     abcTitleBox(x,c.foot,(tx0+tx1)/2,fy+fh*.5,tx1-tx0,fh*.98);subLine((tx0+tx1)/2,H-u*4.2,tx1-tx0)}};
 /* ---- layout Heróis na Cidade: fotos em quadros de HQ, balões nos cantos, heróis mirins e o nome do evento em letra de quadrinhos ---- */
@@ -2319,10 +2319,106 @@ if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRec
 function cvURL(cv,t='image/jpeg',q=.9){const u=cv.toDataURL(t,q);cv.width=cv.height=0;return u}
 /* resolução da montagem: garante pelo menos `dpi` pontos por polegada no tamanho de impressão configurado */
 function rsFor(f,dpi){const F=FMT[f]||FMT.pola,w=+PR[F.p+'W']||PRD[F.p+'W']||10;return Math.round(Math.min(3,Math.max(1,w*dpi/2.54/F.W))*20)/20}
+/* ---------- MOLDURA PNG IMPORTADA: adaptação automática ao formato ----------
+   Ao importar uma arte para um formato:
+   1. PROPORÇÃO: se a arte tem proporção diferente do formato, ela é encaixada sem distorcer
+      (as sobras recebem a cor da borda da própria arte). Diferença pequena (até 3,5%) é ajustada sem que se perceba.
+      Também dá para escolher “preencher” (corta o excesso) ou “esticar”.
+   2. JANELAS DAS FOTOS: o sistema procura onde as fotos devem entrar:
+      · áreas transparentes fechadas (PNG com “buracos”), ou
+      · em arte sem transparência (JPG), retângulos brancos lisos, que viram transparentes.
+      Cada foto é encaixada exatamente na sua janela, na ordem de leitura (de cima para baixo, da esquerda para a direita).
+   3. Sem janelas: PNG com transparência só nas bordas é desenhado por cima do modelo (adesivos/enfeites);
+      arte totalmente opaca vira o fundo do formato, com as fotos nas posições padrão. */
+const FRF=[['auto','Automático (recomendado)'],['contain','Encaixar sem cortar'],['cover','Preencher o formato (corta o excesso)'],['stretch','Esticar (pode distorcer)']];
+let frSrc={};
+function frEdge(b){const n=64,c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d');q.drawImage(b,0,0,n,n);const d=q.getImageData(0,0,n,n).data;let r=0,g=0,bl=0,k=0;
+  for(let i=0;i<n;i++)for(const[px,py]of[[i,0],[i,n-1],[0,i],[n-1,i]]){const o=(py*n+px)*4;if(d[o+3]>200){r+=d[o];g+=d[o+1];bl+=d[o+2];k++}}
+  c.width=c.height=0;return k>n?`rgb(${r/k|0},${g/k|0},${bl/k|0})`:null}
+function frPlace(b,W,H,fit){const ra=b.width/b.height,rf=W/H;if(fit==='stretch'||(fit==='auto'&&Math.abs(ra/rf-1)<=.035))return[0,0,W,H];
+  const s=fit==='cover'?Math.max(W/b.width,H/b.height):Math.min(W/b.width,H/b.height),w=b.width*s,h=b.height*s;return[(W-w)/2,(H-h)/2,w,h]}
+function frBake(b,W,H,fit,S=1){const c=document.createElement('canvas');c.width=Math.round(W*S);c.height=Math.round(H*S);const q=c.getContext('2d');q.imageSmoothingQuality='high';
+  const[px,py,pw,ph]=frPlace(b,W,H,fit);
+  /* sobras: cor da borda + reflexo suave da própria arte, para continuar o desenho sem emenda */
+  if(pw<W-1||ph<H-1){const e=frEdge(b);if(e){q.fillStyle=e;q.fillRect(0,0,c.width,c.height)}
+    q.save();try{q.filter='blur('+Math.round(5*S)+'px)'}catch(er){}
+    const X=px*S,Y=py*S,w=pw*S,h=ph*S,sx=b.width/pw/S,sy=b.height/ph/S;
+    if(Y>0.5){const bh=Math.min(Y,h),src=bh*sy;q.save();q.translate(0,Y);q.scale(1,-1);q.drawImage(b,0,0,b.width,src,X,0,w,bh);q.restore();
+      q.save();q.translate(0,Y+h);q.scale(1,-1);q.drawImage(b,0,b.height-src,b.width,src,X,-bh,w,bh);q.restore()}
+    if(X>0.5){const bw=Math.min(X,w),src=bw*sx;q.save();q.translate(X,0);q.scale(-1,1);q.drawImage(b,0,0,src,b.height,0,Y,bw,h);q.restore();
+      q.save();q.translate(X+w,0);q.scale(-1,1);q.drawImage(b,b.width-src,0,src,b.height,-bw,Y,bw,h);q.restore()}
+    q.restore();
+    /* reflexo um pouco mais escuro, para a arte original continuar em destaque */
+    q.fillStyle='rgba(0,0,0,.12)';if(Y>0.5){q.fillRect(0,0,c.width,Y);q.fillRect(0,Y+h,c.width,c.height-Y-h)}if(X>0.5){q.fillRect(0,0,X,c.height);q.fillRect(X+w,0,c.width-X-w,c.height)}}
+  q.drawImage(b,px*S,py*S,pw*S,ph*S);return c}
+/* regiões conectadas que passam no teste (4 vizinhos) */
+function frCC(W,H,test,minA){const T=W*H,lab=new Int32Array(T),st=new Int32Array(T),out=[];let id=0;
+  for(let p=0;p<T;p++){if(lab[p]||!test(p))continue;id++;let sp=0,a=0,x0=W,y0=H,x1=-1,y1=-1,ed=0;lab[p]=id;st[sp++]=p;
+    while(sp){const v=st[--sp],X=v%W,Y=(v-X)/W;a++;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;if(!X||!Y||X===W-1||Y===H-1)ed=1;
+      if(X>0&&!lab[v-1]&&test(v-1)){lab[v-1]=id;st[sp++]=v-1}if(X<W-1&&!lab[v+1]&&test(v+1)){lab[v+1]=id;st[sp++]=v+1}
+      if(Y>0&&!lab[v-W]&&test(v-W)){lab[v-W]=id;st[sp++]=v-W}if(Y<H-1&&!lab[v+W]&&test(v+W)){lab[v+W]=id;st[sp++]=v+W}}
+    if(a>=minA){const bw=x1-x0+1,bh=y1-y0+1;out.push({id,a,b:[x0,y0,bw,bh],ed,fill:a/(bw*bh)})}}
+  return{out,lab}}
+const frWhite=(d,o)=>{if(d[o+3]<200)return false;const r=d[o],g=d[o+1],b=d[o+2],mn=Math.min(r,g,b);return mn>=236&&Math.max(r,g,b)-mn<16};
+/* tira o “halo” claro em volta de janelas que eram brancas */
+function frHalo(d,W,H,boxes,pad){for(let pass=0;pass<2;pass++){const kill=[];
+  boxes.forEach(([bx,by,bw,bh])=>{const x0=Math.max(1,Math.floor(bx-pad)),y0=Math.max(1,Math.floor(by-pad)),x1=Math.min(W-2,Math.ceil(bx+bw+pad)),y1=Math.min(H-2,Math.ceil(by+bh+pad));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const p=y*W+x,o=p*4;if(!d[o+3])continue;if(Math.min(d[o],d[o+1],d[o+2])<200)continue;if(!d[o-1]||!d[o+7]||!d[o-W*4+3]||!d[o+W*4+3])kill.push(o)}});
+  kill.forEach(o=>d[o+3]=0)}}
+/* analisa a arte já no tamanho do formato; pode deixar transparentes as janelas brancas */
+function frScan(c,N){const W=c.width,H=c.height,q=c.getContext('2d',{willReadFrequently:true}),im=q.getImageData(0,0,W,H),d=im.data,T=W*H;
+  let ntr=0;for(let o=3;o<d.length;o+=4)if(d[o]<40)ntr++;let wins=[],m,white=false;
+  if(ntr>T*.01){wins=frCC(W,H,p=>d[p*4+3]<40,T*.008).out.filter(o=>!o.ed&&o.fill>.3);m=wins.length?'win':'over'}
+  else{const R=frCC(W,H,p=>frWhite(d,p*4),T*.012);wins=R.out.filter(o=>!o.ed&&o.fill>.72);
+    if(wins.length){const ids=new Set(wins.map(o=>o.id));for(let p=0;p<T;p++)if(ids.has(R.lab[p]))d[p*4+3]=0;frHalo(d,W,H,wins.map(o=>o.b),3);q.putImageData(im,0,0);m='win';white=true}else m='bg'}
+  const n=wins.length;if(m==='win'&&n<N)m='few';
+  const use=wins.sort((a,b)=>b.a-a.a).slice(0,Math.max(N,1)).sort((a,b)=>Math.abs(a.b[1]-b.b[1])<Math.min(a.b[3],b.b[3])*.5?a.b[0]-b.b[0]:a.b[1]-b.b[1]);
+  return{m,n,b:use.map(o=>o.b),white,lo:white?d:null}}
+/* mesma limpeza das janelas brancas na versão em alta (só dentro das janelas já detectadas) */
+function frClearHD(h,A,W){const S=h.width/W,Wh=h.width,Hh=h.height,q=h.getContext('2d',{willReadFrequently:true}),Wl=W,Hl=Math.round(Hh/S);
+  A.b.forEach(([bx,by,bw,bh])=>{const x0=Math.max(0,Math.floor((bx-3)*S)),y0=Math.max(0,Math.floor((by-3)*S)),x1=Math.min(Wh,Math.ceil((bx+bw+3)*S)),y1=Math.min(Hh,Math.ceil((by+bh+3)*S)),w=x1-x0,hh=y1-y0;if(w<2||hh<2)return;
+    const im=q.getImageData(x0,y0,w,hh),d=im.data;
+    for(let y=0;y<hh;y++)for(let x=0;x<w;x++){const lx=Math.min(Wl-1,((x0+x)/S)|0),ly=Math.min(Hl-1,((y0+y)/S)|0);if(A.lo[(ly*Wl+lx)*4+3]===0&&Math.min(d[(y*w+x)*4],d[(y*w+x)*4+1],d[(y*w+x)*4+2])>=190)d[(y*w+x)*4+3]=0}
+    frHalo(d,w,hh,[[3*S,3*S,w-6*S,hh-6*S]],Math.ceil(2*S));q.putImageData(im,x0,y0)})}
+/* importa a arte de um formato (b = imagem original) */
+async function frImport(k,b){const F=FMT[k],W=F.W,H=F.H,fit=cfg.frFit||'auto',N=F.B.length;
+  const c=frBake(b,W,H,fit,1),A=frScan(c,N);newFr[k]=c.toDataURL('image/png');
+  const[,,pw,ph]=frPlace(b,W,H,fit),hs=Math.min(2.5,b.width/pw,b.height/ph);
+  if(hs>1.15){const h=frBake(b,W,H,fit,hs);if(A.white)frClearHD(h,A,W);newFrHD[k]=h.toDataURL('image/png');h.width=h.height=0}else delete newFrHD[k];
+  c.width=c.height=0;cfg.frw={...(cfg.frw||{}),[k]:{m:A.m,n:A.n,b:A.b.map(v=>v.map(Math.round))}};
+  FR[k]=await loadImg(newFr[k]);delete delFr[k];frSrc[k]=b;dirty();return A}
+/* janelas ativas do formato (null = usa as posições do modelo) */
+const frWins=(f,c)=>{const F=FMT[f],w=c&&c.frw&&c.frw[f];return F&&w&&w.m==='win'&&w.b&&w.b.length>=F.B.length?w.b.slice(0,F.B.length):null};
+/* caixa da foto i (para recortar a foto já na proporção certa) */
+const curCfg=()=>{try{if(typeof XE!=='undefined'&&XE&&XE.cfg&&document.getElementById('xcam'))return XE.cfg}catch(e){}return cfg};
+const phBox=(f,i,c)=>{const F=FMT[f];if(!F)return null;const L=frWins(f,c||curCfg())||F.B;return L[Math.min(i||0,L.length-1)]};
+function frInfo(k){const w=cfg.frw&&cfg.frw[k];if(!FR[k]||!w)return'';const N=FMT[k].B.length,
+  t=w.m==='win'?`${ico('checkc')} ${N>1?N+' janelas para fotos detectadas':'Janela da foto detectada'}: ${N>1?'cada foto encaixa exatamente na sua janela':'a foto encaixa exatamente nela'}.`
+   :w.m==='few'?`${ico('warn')} A arte tem ${w.n} janela${w.n>1?'s':''} para foto, mas ${fN(k)} usa ${N} fotos. Ela foi colocada por cima do modelo. Use uma arte com ${N} janelas.`
+   :w.m==='over'?'Sem janelas fechadas: a arte é desenhada por cima do modelo (enfeites e bordas).'
+   :'Arte sem áreas para foto: usada como fundo, com as fotos nas posições padrão. Para encaixe exato, deixe as áreas das fotos transparentes ou brancas.';
+  return `<p class=m style="font-size:12.5px;margin:-4px 0 12px;${w.m==='few'?'color:var(--wa)':''}">${t}</p>`}
+/* ---------- LOGO: recorta as sobras de margem (transparentes ou de fundo liso) para o logo ocupar o tamanho escolhido ---------- */
+function lgTrim(b){const M=2000,s=Math.min(1,M/Math.max(b.width,b.height)),W=Math.max(1,Math.round(b.width*s)),H=Math.max(1,Math.round(b.height*s)),c=document.createElement('canvas');c.width=W;c.height=H;
+  const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(b,0,0,W,H);let d;try{d=q.getImageData(0,0,W,H).data}catch(e){return c}
+  const px=(x,y)=>(y*W+x)*4,cs=[px(0,0),px(W-1,0),px(0,H-1),px(W-1,H-1)],tr=cs.filter(o=>d[o+3]<20).length>=3;
+  let bg=null;if(!tr){const ok=cs.every(o=>d[o+3]>200&&Math.abs(d[o]-d[cs[0]])+Math.abs(d[o+1]-d[cs[0]+1])+Math.abs(d[o+2]-d[cs[0]+2])<40);if(!ok)return c;bg=[d[cs[0]],d[cs[0]+1],d[cs[0]+2]]}
+  const inn=o=>tr?d[o+3]>=20:d[o+3]>=20&&(Math.abs(d[o]-bg[0])>28||Math.abs(d[o+1]-bg[1])>28||Math.abs(d[o+2]-bg[2])>28);
+  let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inn(px(x,y))){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return c;const pd=Math.round(Math.max(x1-x0,y1-y0)*(tr?.02:.06));x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(W-1,x1+pd);y1=Math.min(H-1,y1+pd);
+  const w=x1-x0+1,h=y1-y0+1;if(w*h>W*H*.97)return c;const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);c.width=c.height=0;return o}
+/* logo dentro de selo/medalhão, com zoom (z) */
+function lgIn(x,L,cx,cy,ri,op,z,k0){if(op){const s=Math.max(2*ri/L.width,2*ri/L.height)*z;x.drawImage(L,cx-L.width*s/2,cy-L.height*s/2,L.width*s,L.height*s)}
+  else{const s=Math.min(ri*k0/L.width,ri*k0/L.height)*z;x.drawImage(L,cx-L.width*s/2,cy-L.height*s/2,L.width*s,L.height*s)}}
+
 function compose(f,s,c=cfg,S=1){CF=FMT[f]?f:'pola';const F=FMT[f]||FMT.pola,W=F.W,H=F.H,cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);const x=cv.getContext('2d');
   if(S!==1){x.scale(S,S);/* sombras não seguem a escala do canvas: corrige para ficarem iguais */for(const k of['shadowBlur','shadowOffsetX','shadowOffsetY']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);if(d)Object.defineProperty(x,k,{get(){return d.get.call(this)/S},set(v){d.set.call(this,v*S)},configurable:true})}}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,c.color);g.addColorStop(1,c.c2||c.color);x.fillStyle=g;x.fillRect(0,0,W,H);
+  /* moldura importada com janelas: cada foto vai exatamente na sua janela e a arte por cima */
+  {const FW=FR[f]&&!c.nofr&&c.frw?c.frw[f]:null,WB=FR[f]&&!c.nofr?frWins(f,c):null;
+    if(WB){WB.forEach((b,i)=>{if(s[i])cover(x,s[i],b[0]-2,b[1]-2,b[2]+4,b[3]+4)});x.drawImage(FR[f],0,0,W,H);drawLogo(x,W,H,f,c);return cv}
+    if(FW&&FW.m==='bg'){x.drawImage(FR[f],0,0,W,H);F.B.forEach((b,i)=>{x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=18;x.fillStyle='#fff';x.fillRect(b[0]-10,b[1]-10,b[2]+20,b[3]+20);x.restore();if(s[i]){x.save();x.beginPath();x.rect(...b);x.clip();cover(x,s[i],...b);x.restore()}});drawLogo(x,W,H,f,c);return cv}}
   if(FR.bg&&c.bo>0)drawBg(x,W,H,c);deco(x,W,H,c);
   if(c.ly&&LYF[c.ly])LYF[c.ly](x,W,H,F.B.length,s,c);else{
   const bc=c.pb==='acc'?c.acc:'#fff',rd=c.rd||0,pd=c.pb==='none'?0:10;
@@ -2713,14 +2809,18 @@ async function design(){
     <button data-a=tpl data-k="${cfg.tpl}">${ico('reset')}Restaurar cores do modelo</button><button class=pri data-a=mysave>${ico('check')}Salvar como meu modelo</button></div>`,
   logo:cfg.ly==='abcn'?`<p class=m>No modelo <b>Formatura ABC · Nomes da Turma</b>, o logo da escola aparece dentro do <b>selo festonado</b>, com a faixa amarela e o nome da escola por cima. Sem logo, o selo mostra blocos ABC.</p>
     <p class=m style="font-size:13px">Logo quadrado ou redondo com fundo preenche o selo inteiro; PNG com fundo transparente fica centralizado sobre o branco. A cor do selo é a cor de <b>Destaque</b> (aba Cores).</p>
-    <label>Logo da escola ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':'<span class="m tag">nenhum enviado</span>'}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?CK('lgOn','Mostrar o logo dentro do selo'):''}`
+    <label>Logo da escola ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':'<span class="m tag">nenhum enviado</span>'}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?CK('lgOn','Mostrar o logo dentro do selo'):''}${R('lgk','Tamanho do selo (%)',60,150)}${FR.logo?R('lgz','Tamanho do logo dentro do selo (%)',50,200):''}`
   :cfg.ly==='country'?`<p class=m>No modelo <b>Country Fest</b>, a arte é a mesma da camisa da festa (chapéu, ferradura e o letreiro <b>Excelência Country Fest</b>). O logo da empresa é opcional: envie abaixo e ele aparece num <b>medalhão dourado</b> no rodapé das fotos e no plano de fundo da câmera.</p>
     <p class=m style="font-size:13px">Logo quadrado ou redondo com fundo preenche o medalhão inteiro; PNG com fundo transparente fica centralizado. Para trocar, é só enviar outro.</p>
-    <label>Logo da empresa ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':'<span class="m tag">nenhum enviado</span>'}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?CK('lgOn','Mostrar o medalhão com o logo'):''}`
-  :`<p class=m>Envie o logo da empresa, da marca ou do evento (PNG com fundo transparente fica melhor). Depois <b>arraste o logo na prévia</b> ou use os controles abaixo.</p>
+    <label>Logo da empresa ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':'<span class="m tag">nenhum enviado</span>'}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?CK('lgOn','Mostrar o medalhão com o logo')+R('lgk','Tamanho do medalhão (%)',60,170)+R('lgz','Tamanho do logo dentro do medalhão (%)',50,200):''}`
+  :`<p class=m>Envie o logo da empresa, da marca ou do evento (PNG com fundo transparente fica melhor). As sobras de margem são recortadas sozinhas, para o logo ocupar todo o tamanho escolhido. Depois <b>arraste o logo na prévia</b> ou use os controles abaixo.</p>
     <label>Logo ${FR.logo?'<span class="ok tag"><i class=dot></i>ativo</span>':''}<input type=file id=lgu accept=image/*></label>${frRow('logo')}${FR.logo?lgCtl():''}`,
-  png:`<p class=m>Envie um PNG transparente (arte de designer, logo, moldura pronta). Ele é desenhado por cima do modelo.</p>
-    ${FK.map(k=>`<label>${FMT[k].n} · envie em alta: ${Math.round(FMT[k].W*2.5)}×${Math.round(FMT[k].H*2.5)} px (mínimo ${FMT[k].W}×${FMT[k].H}) ${FR[k]?'<span class="ok tag"><i class=dot></i>ativa</span>':''}<input type=file data-k=${k} accept=image/*></label>${frRow(k)}`).join('')}
+  png:`<p class=m>Importe a arte da moldura (PNG ou JPG). O sistema adapta a arte ao formato sem distorcer e <b>encontra sozinho onde as fotos entram</b>: áreas <b>transparentes</b> da arte ou, em JPG, <b>retângulos brancos</b>. Cada foto é encaixada exatamente na sua janela.</p>
+    <label>Ajuste da arte ao formato<select id=frfit>${FRF.map(([v,n])=>`<option value=${v} ${(cfg.frFit||'auto')===v?'selected':''}>${n}</option>`).join('')}</select></label>
+    <p class=m style="font-size:12px;margin:-4px 0 12px">Automático: proporção igual ou quase igual preenche o formato inteiro; diferente, a arte entra inteira, sem cortar nem distorcer, e as sobras são completadas com um reflexo suave da própria arte.</p>
+    <label style="padding:12px;border:1px dashed var(--b);border-radius:12px">${ico('image')} Uma arte para todos os formatos ativos<input type=file id=fra accept=image/*></label>
+    <p class=m style="font-size:12px;margin:-4px 0 14px">Ou envie uma arte própria para cada formato:</p>
+    ${FK.map(k=>`<label>${FMT[k].n}${FMT[k].B.length>1?' · '+FMT[k].B.length+' fotos':''} · ideal ${Math.round(FMT[k].W*2.5)}×${Math.round(FMT[k].H*2.5)} px ${FR[k]?'<span class="ok tag"><i class=dot></i>ativa</span>':''}<input type=file data-k=${k} accept=image/*></label>${frRow(k)}${frInfo(k)}`).join('')}
     `};
   return `<div class=studio><div class=card><div class=seg>${DT.map(([k,n,i])=>`<button class="${k===dtab?'on':''}" data-a=sub data-k=${k}>${ico(i)}${n}</button>`).join('')}</div>${P[dtab]}</div>
   <aside class="card pvc"><div class=ph><h2>Prévia ao vivo</h2><div class=seg>${[['all','Todas'],...FK.map(k=>[k,FMT[k].n])].map(([k,n])=>`<button class="${k===pf?'on':''}" data-a=pf data-k=${k}>${n}</button>`).join('')}</div></div>
@@ -2742,7 +2842,7 @@ function lgCtl(){const one=pf!=='all',p=lgOf(one?pf:null),ov=one&&cfg.lgf&&cfg.l
   <div class=chips>${['all',...FK].map(k=>`<button class="chip ${k===pf?'on':''}" data-a=pf data-k=${k}>${k==='all'?'Todos':fN(k)}${k!=='all'&&cu(k)?' ●':''}</button>`).join('')}</div>
   <p class=m style="font-size:12px;margin:6px 0 8px">${one?'Você está ajustando <b>só '+fN(pf)+'</b>. Os outros formatos não mudam.':'<b>Arraste o logo na prévia de um formato</b> para posicionar só aquele formato. Os controles abaixo mudam o ajuste geral (formatos sem ● seguem o geral).'}${nc?' Formatos com posição própria (●): '+nc+'.':''}</p>
   <div class=lgp>${LGP.map(([i,a,b])=>`<button class=chip data-a=lpos data-k="${a},${b}" title="Posição rápida">${i}</button>`).join('')}</div>
-  ${RL('w','Tamanho (largura em %)',4,80)}${RL('x','Posição horizontal (%)',0,100)}${RL('y','Posição vertical (%)',0,100)}${RL('o','Opacidade (%)',10,100)}
+  ${RL('w','Tamanho (largura em %)',4,100)}${RL('x','Posição horizontal (%)',0,100)}${RL('y','Posição vertical (%)',0,100)}${RL('o','Opacidade (%)',10,100)}
   ${!one&&nc?`<button data-a=lresetall>${ico('reset')}Todos os formatos usam o ajuste geral</button>`:''}  ${ov?`<button data-a=lreset>${ico('reset')}Usar o ajuste geral em ${fN(pf)}</button>`:''}`}
 function setLg(k,v,fk=pf){if(fk==='all')cfg.lg={...lgOf(null),[k]:v};else cfg.lgf={...(cfg.lgf||{}),[fk]:{...((cfg.lgf||{})[fk]||{}),[k]:v}};dirty()}
 let LGD=null,LGT=0,LGK='all';
@@ -2917,7 +3017,7 @@ async function bgtab(){
   <p class=m style="font-size:12px;margin:6px 0 0">Para os convidados verem, clique em “Salvar e publicar”. No painel, o fundo fica salvo só neste computador.</p></div>
   <div class=card><h2>Prévia</h2><div class=bgp><div id=bgpv></div><span>Exemplo de cartão sobre o fundo</span></div></div></div>`}
 function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.5);o.start();o.stop(c.currentTime+.5);setTimeout(()=>c.close(),700)}catch(e){}}
-function toast(h){let b=$('#ts');if(!b){b=document.createElement('div');b.id='ts';b.onclick=act;document.body.appendChild(b)}const t=document.createElement('div');t.className='toast';t.innerHTML=h;t.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>t.remove(),50)});b.appendChild(t);setTimeout(()=>t.remove(),25000)}
+function toast(h){let b=$('#ts');if(!b){b=document.createElement('div');b.id='ts';b.onclick=act;document.body.appendChild(b)}const t=document.createElement('div');t.className='toast';t.innerHTML=h;t.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>t.remove(),50)});b.appendChild(t);setTimeout(()=>t.remove(),25000);return t}
 function notify(nw){beep();const o=nw.length===1,fm=fN,tx=(o?nm(nw[0].k)+' · '+fm(nw[0].f):nw.length+' novas fotos')+(EVS.length>1&&nw[0].e?' · '+nw[0].e:'');
   toast(`<span class=ti>${ico('camera')}</span><div><b>${o?'Nova foto':'Novas fotos'}</b><br><span class=m>${esc(tx)} aguardando liberação</span></div>${o?`<button class=pri data-a=pr data-k="${esc(nw[0].n)}">${ico('print')}Imprimir</button>`:''}<button data-a=gq>${ico('queue')}Ver fila</button>`);
   if('Notification' in window&&Notification.permission==='granted'&&document.hidden)try{new Notification('Memoriê',{body:tx+' aguardando liberação'})}catch(e){}}
@@ -3000,7 +3100,7 @@ async function inp(e){const t=e.target;
   if(t.id==='bkf'){const f=t.files[0];if(f)await importBackup(f);t.value='';return}
   if(t.id==='pvf'){const f=t.files[0];if(f){newFr.bg=shrink(await createImageBitmap(f),1600).toDataURL('image/jpeg',.85);FR.bg=await loadImg(newFr.bg);delete delFr.bg;bgClear();dirty();await page()}return}
   if(t.id==='vbu'){const f=t.files[0];if(f){newFr.vbg=shrink(await createImageBitmap(f),1600).toDataURL('image/jpeg',.86);FR.vbg=await loadImg(newFr.vbg);delete delFr.vbg;cfg.vb='custom';dirty();await page()}return}
-  if(t.id==='lgu'){const f=t.files[0];if(f){newFr.logo=shrink(await createImageBitmap(f),1000).toDataURL('image/png');FR.logo=await loadImg(newFr.logo);delete delFr.logo;dirty();await page()}return}
+  if(t.id==='lgu'){const f=t.files[0];if(f){newFr.logo=shrink(lgTrim(await createImageBitmap(f)),1000).toDataURL('image/png');FR.logo=await loadImg(newFr.logo);delete delFr.logo;dirty();await page()}return}
   if(t.dataset.l){setLg(t.dataset.l,+t.value);const o=t.parentNode.querySelector('output');if(o)o.textContent=t.value;return prev()}
   if(t.id==='f34f'){const f=t.files[0];if(f){F34I=shrink(await createImageBitmap(f),2400);F34.z=100;F34.ox=0;F34.oy=0;await page()}return}
   if(t.dataset.g){const g=t.dataset.g;F34[g]=t.type==='checkbox'?t.checked:g==='qty'?Math.min(500,Math.max(1,parseInt(t.value)||1)):t.type==='range'?+t.value:t.value;
@@ -3008,7 +3108,14 @@ async function inp(e){const t=e.target;
     if(['qty','paper','gap','guides'].includes(g))saveF34();return upd34()}
   if(t.id==='bgf'){const f=t.files[0];if(f){BG.img=shrink(await createImageBitmap(f),1600).toDataURL('image/jpeg',.8);await kvSet('bg',BG);applyBG(BG);if(cfg.bgG)dirty();await page()}return}
   if(t.dataset.b){const b=t.dataset.b;BG[b]=+t.value;const o=t.parentNode.querySelector('output');if(o)o.textContent=t.value+(t.dataset.u||'');applyBG(BG);updBGp();kvSet('bg',BG);if(cfg.bgG&&BG.img)dirty();return}
-  if(t.type==='file'){const f=t.files[0];if(!f)return;const k=t.dataset.k,W=FMT[k].W,H=FMT[k].H,b=await createImageBitmap(f),c=document.createElement('canvas');c.width=W;c.height=H;{const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(b,0,0,W,H)}newFr[k]=c.toDataURL('image/png');{const hs=Math.min(2.5,b.width/W,b.height/H);if(hs>1.15){const h=document.createElement('canvas');h.width=Math.round(W*hs);h.height=Math.round(H*hs);const q=h.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(b,0,0,h.width,h.height);newFrHD[k]=h.toDataURL('image/png');h.width=h.height=0}else delete newFrHD[k]}FR[k]=await loadImg(newFr[k]);dirty();return page()}
+  if(t.id==='frfit'){cfg.frFit=t.value;dirty();const ks=Object.keys(frSrc).filter(k=>FR[k]);if(ks.length){const tt=toast(`<span class=ti><i class=spin></i></span><div><b>Reajustando ${ks.length} moldura(s)…</b></div>`);try{for(const k of ks)await frImport(k,frSrc[k])}finally{tt.remove()}}return page()}
+  if(t.id==='fra'){const f=t.files[0];if(!f)return;let b;try{b=await createImageBitmap(f)}catch(e){return alert('Não consegui abrir esta imagem.')}
+    const tt=toast(`<span class=ti><i class=spin></i></span><div><b>Adaptando a arte aos formatos…</b><br><span class=m>Pode levar alguns segundos.</span></div>`);await sleep(60);
+    const ks=FK.filter(k=>cfg[k]),ok=[],bad=[];try{for(const k of ks){const A=await frImport(k,b);(A.m==='few'?bad:ok).push(fN(k));await sleep(0)}}finally{tt.remove()}
+    if(bad.length)alert('Arte aplicada em: '+(ok.join(', ')||'nenhum')+'.\n\nEm '+bad.join(', ')+' a arte tem menos janelas do que fotos do formato; ela foi colocada por cima do modelo. Para esses formatos, envie uma arte com a quantidade certa de janelas.');
+    return page()}
+  if(t.type==='file'&&t.dataset.k){const f=t.files[0];if(!f)return;const k=t.dataset.k;let b;try{b=await createImageBitmap(f)}catch(e){return alert('Não consegui abrir esta imagem.')}
+    const tt=toast(`<span class=ti><i class=spin></i></span><div><b>Adaptando a moldura a ${esc(fN(k))}…</b></div>`);await sleep(60);try{await frImport(k,b)}finally{tt.remove()}return page()}
   if(t.id==='qpp'){QPP=t.value;return q6prev()}
   const f=t.dataset.f;if(!f)return;
   cfg[f]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(1,+t.value||1):t.type==='range'?+t.value:t.value;if(t.type==='range'){const o=t.parentNode.querySelector('output');o&&(o.textContent=t.value)}dirty();if(f==='prt'||f==='gdl'||f==='intro'||f==='vbOn')return page();if(f==='font'||t.type==='color'||f==='event'||f==='foot'||f==='dt')cfg.tpl=cfg.tpl;prev()}
@@ -3149,7 +3256,7 @@ async function act(e){
   if(a==='vbsel'){cfg.vb=k;dirty();document.querySelectorAll('.vbi').forEach(b=>b.classList.toggle('on',b.dataset.k===k));return vbPv()}
   if(a==='vbcat'){VBC=k;document.querySelectorAll('[data-a=vbcat]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('.vbi').forEach(b=>b.hidden=!(k==='Todos'||b.dataset.cat===k||b.dataset.k==='auto'||b.dataset.k==='custom'));return}
   if(a==='vbtest')return vbTest();
-  if(a==='frx'){if(!confirm(k==='bg'?'Remover a foto de fundo das molduras?':k==='logo'?'Remover o logo?':k==='vbg'?'Remover o plano de fundo importado?':'Remover a moldura PNG do formato '+fN(k)+'?'))return;delete newFr[k];FR[k]=null;delFr[k]=1;if(k==='vbg'&&cfg.vb==='custom')cfg.vb='auto';bgClear();dirty();return page()}
+  if(a==='frx'){if(!confirm(k==='bg'?'Remover a foto de fundo das molduras?':k==='logo'?'Remover o logo?':k==='vbg'?'Remover o plano de fundo importado?':'Remover a moldura PNG do formato '+fN(k)+'?'))return;delete newFr[k];FR[k]=null;delFr[k]=1;delete frSrc[k];delete newFrHD[k];if(cfg.frw&&cfg.frw[k]){cfg.frw={...cfg.frw};delete cfg.frw[k]}if(k==='vbg'&&cfg.vb==='custom')cfg.vb='auto';bgClear();dirty();return page()}
   if(a==='bgx'){BG.img=null;await kvSet('bg',BG);applyBG(BG);if(cfg.bgG)dirty();return page()}
   
   if(a==='tpl'){const m=allT().find(x=>x.id===k);if(!m)return;Object.assign(cfg,tc(m));dirty();if(dtab!=='tpl')return page();document.querySelectorAll('.tp').forEach(b=>b.classList.toggle('on',b.dataset.k===k));return prevNow()}
@@ -3403,7 +3510,7 @@ function xDraw(c,full,src){src=src||XV;const vw0=src.videoWidth||src.naturalWidt
   const fk=full?Math.min(1,XMAXW/Math.max(sw,sh)):1;
   if(full){c.width=Math.round(sw*fk);c.height=Math.round(sh*fk)}else{const R=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(R.width*dpr),H=Math.round(R.height*dpr);if(c.width!==W||c.height!==H){c.width=W;c.height=H}}
   /* prévia: a área que entra na foto (proporção da 1ª foto do formato) ocupa o máximo da tela; o resto aparece escurecido */
-  const B=!full&&XE&&FMT[XC.fmt]&&FMT[XC.fmt].B[0],a=B?B[2]/B[3]:sw/sh,rw=sw/sh>a?sh*a:sw,rh=sw/sh>a?sh:sw/a;
+  const B=!full&&XE&&FMT[XC.fmt]&&phBox(XC.fmt,0,XE.cfg),a=B?B[2]/B[3]:sw/sh,rw=sw/sh>a?sh*a:sw,rh=sw/sh>a?sh:sw/a;
   const x=c.getContext('2d'),k=full?fk:Math.min(c.width/rw,c.height/rh),dw=sw*k,dh=sh*k;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.setTransform(1,0,0,1,0,0);if(!full){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height)}
   x.save();x.translate(c.width/2,c.height/2);if(XC.mir)x.scale(-1,1);x.rotate(r*Math.PI/180);x.drawImage(src,sx,sy,vw,vh,-vw*k/2,-vh*k/2,vw*k,vh*k);x.restore();
   if(B){const gw=rw*k,gh=rh*k,gx=(c.width-gw)/2,gy=(c.height-gh)/2;
@@ -4003,7 +4110,7 @@ function resizeHQ(c,tw,th){if(tw>=c.width&&th>=c.height)return c;let cur=c,w=c.w
 function outSharpen(c,k){if(!k)return c;const W=c.width,H=c.height,x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,W,H),d=im.data,b1=boxBlur(d,W,H,1),bs=boxBlur(d,W,H,2);
   for(let p=0,i=0;p<W*H;p++,i+=4){const q=p*3,e=(b1[q]-bs[q]+b1[q+1]-bs[q+1]+b1[q+2]-bs[q+2])/3;if(Math.abs(e)>2){const v=e*k*1.5;d[i]+=v;d[i+1]+=v;d[i+2]+=v}}x.putImageData(im,0,0);return c}
 /* recorta só a área que entra na foto (proporção da caixa do formato) e reduz para o tamanho de impressão */
-function cropForPrint(c,fmt,idx){const F=FMT[fmt];if(!F)return c;const b=F.B[Math.min(idx||0,F.B.length-1)],a=b[2]/b[3];let cw=c.width,ch=c.height;if(cw/ch>a)cw=Math.round(ch*a);else ch=Math.round(cw/a);
+function cropForPrint(c,fmt,idx){const F=FMT[fmt];if(!F)return c;const b=phBox(fmt,idx),a=b[2]/b[3];let cw=c.width,ch=c.height;if(cw/ch>a)cw=Math.round(ch*a);else ch=Math.round(cw/a);
   let t=c;if(cw<c.width-1||ch<c.height-1){t=document.createElement('canvas');t.width=cw;t.height=ch;t.getContext('2d').drawImage(c,(c.width-cw)/2,(c.height-ch)/2,cw,ch,0,0,cw,ch);c.width=c.height=0}
   const need=Math.max(...F.B.map(bb=>Math.max(bb[2],bb[3]*a)))*rsFor(fmt,360)*1.05;if(need<t.width)t=resizeHQ(t,Math.round(need),Math.round(need/a));return t}
 const xEnhOpts=()=>({level:ENH[XC.enh]??.8,skin:XC.skin?.5:0});
@@ -4070,7 +4177,7 @@ function xGLInit(cv){try{const gl=cv.getContext('webgl',{antialias:false,premult
   return{gl,U,tV,tM,tP,pw:0,ph:0,first:1,P:{g:[1,1,1],E:1,lo:0,hi:1},at:0,fat:0,faces:[]}}catch(e){console.warn('WebGL indisponível',e);return null}}
 /* geometria da prévia (mesma do desenho comum): escala, giro, espelho e zoom digital */
 function xGeo(cw,ch,src){src=src||XV;const vw0=src.videoWidth,vh0=src.videoHeight;if(!vw0)return null;const dz=XZ.opt?1:Math.max(1,XZ.z),vw=vw0/dz,vh=vh0/dz,r=((+XC.rot%360)+360)%360,sw=r%180?vh:vw,sh=r%180?vw:vh;
-  const B=XE&&FMT[XC.fmt]&&FMT[XC.fmt].B[0],a=B?B[2]/B[3]:sw/sh,rw=sw/sh>a?sh*a:sw,rh=sw/sh>a?sh:sw/a,k=Math.min(cw/rw,ch/rh);return{vw0,vh0,vw,vh,r,sw,sh,rw,rh,k,B}}
+  const B=XE&&FMT[XC.fmt]&&phBox(XC.fmt,0,XE.cfg),a=B?B[2]/B[3]:sw/sh,rw=sw/sh>a?sh*a:sw,rh=sw/sh>a?sh:sw/a,k=Math.min(cw/rw,ch/rh);return{vw0,vh0,vw,vh,r,sw,sh,rw,rh,k,B}}
 /* camada por cima: escurece o que fica fora da foto e mostra a grade */
 function xOverlay(c){const R=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(R.width*dpr),H=Math.round(R.height*dpr);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
   const x=c.getContext('2d');x.clearRect(0,0,W,H);const g=xGeo(W,H);if(!g||!g.B)return;const gw=g.rw*g.k,gh=g.rh*g.k,gx=(W-gw)/2,gy=(H-gh)/2;
@@ -4210,7 +4317,7 @@ const evSig=E=>JSON.stringify([E.cfg,E.fr,E.bgg]);
      (limitada ao máximo que o iPad consegue desenhar), e baixa em PNG, sem perda. */
 let newFrHD={};
 const kvDel=k=>rq(st('kv',1).delete(k));
-function cropHD(c,fmt,idx){const F=FMT[fmt];if(!F||!c||!c.width)return null;const b=F.B[Math.min(idx||0,F.B.length-1)],a=b[2]/b[3];let cw=c.width,ch=c.height;if(cw/ch>a)cw=Math.round(ch*a);else ch=Math.round(cw/a);
+function cropHD(c,fmt,idx){const F=FMT[fmt];if(!F||!c||!c.width)return null;const b=phBox(fmt,idx),a=b[2]/b[3];let cw=c.width,ch=c.height;if(cw/ch>a)cw=Math.round(ch*a);else ch=Math.round(cw/a);
   const k=Math.min(1,4096/Math.max(cw,ch)),t=document.createElement('canvas');t.width=Math.round(cw*k);t.height=Math.round(ch*k);const x=t.getContext('2d');x.imageSmoothingQuality='high';
   x.drawImage(c,(c.width-cw)/2,(c.height-ch)/2,cw,ch,0,0,t.width,t.height);return cvURL(t,'image/jpeg',.96)}
 async function dlHD(name){const p=await pGet(name),H=await kvGet('hd:'+name);if(!p||!H||!H.shots)return alert('Esta foto não tem os originais guardados neste aparelho.');
