@@ -2561,14 +2561,83 @@ async function aiZip(){const ks=FK.filter(k=>cfg[k]),L=[],en=new TextEncoder();c
       L.push(await zFile('molduras-ia/'+nm+'-guia.png',bl,Date.now()));L.push(await zFile('molduras-ia/'+nm+'-pedido.txt',new Blob([aiPrompt(k).replace(/\n/g,'\r\n')]),Date.now()));leia+='• '+fN(k)+': '+nm+'-pedido.txt + '+nm+'-guia.png\r\n'}
     L.unshift(await zFile('molduras-ia/LEIA-ME.txt',new Blob([leia]),Date.now()));dlBlob(zipMake(L),'molduras-ia-'+(slug(cfg.event||'evento')||'evento')+'.zip')}finally{tt.remove()}}
 
+/* dados do evento sobre a moldura PNG importada: escritos na área livre abaixo das janelas (o mesmo espaço
+   que o guia da IA reserva para o título), em tamanho proporcional e com cor que contrasta com a arte */
+const frLumC=new WeakMap();
+function frLum(img,W,H,a){let m=frLumC.get(img);const key=a.join();if(m&&m[key]!=null)return m[key];if(!m){m={};frLumC.set(img,m)}
+  let L=.5;try{const c=document.createElement('canvas'),w=48,h=Math.max(4,Math.round(48*a[3]/a[2])),q=c.getContext('2d',{willReadFrequently:true});c.width=w;c.height=h;
+    q.drawImage(img,a[0]*img.width/W,a[1]*img.height/H,a[2]*img.width/W,a[3]*img.height/H,0,0,w,h);const d=q.getImageData(0,0,w,h).data;let t=0,n=0;
+    for(let i=0;i<d.length;i+=4){if(d[i+3]<40)continue;const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};t+=.2126*f(d[i])+.7152*f(d[i+1])+.0722*f(d[i+2]);n++}
+    if(n)L=t/n}catch(e){}return m[key]=L}
+/* ---------- quebra automática dos dados do evento ----------
+   txFit: quebra cada informação em linhas que cabem na largura disponível e, se o bloco não couber na
+   altura, diminui todas as fontes juntas. Palavra única maior que a largura diminui só aquela linha.
+   L = [[tamanho, texto, índice da linha], …]; fo(índice, tamanho) devolve a fonte. */
+function txFit(x,L,fo,aw,ah,gap=.32){const need=L.reduce((a,[s],i)=>a+s*(i?1+gap:1),0);let sc=Math.min(1.25,ah*.8/need),R=[],tot=0;
+  for(let it=0;it<60;it++){R=[];tot=0;
+    L.forEach(([s0,t,ii],li)=>{const s=s0*sc;x.font=fo(ii,s);const ws=String(t).split(/\s+/).filter(Boolean),rows=[];let cur='';
+      for(const w of ws){const tr=cur?cur+' '+w:w;if(!cur||x.measureText(tr).width<=aw)cur=tr;else{rows.push(cur);cur=w}}if(cur)rows.push(cur);
+      rows.forEach((r,ri)=>{const w=x.measureText(r).width,s2=w>aw?s*aw/w:s,gb=ri?s*.12:li?s*gap:0;R.push({t:r,s:s2,ii,gb});tot+=gb+s2})});
+    if(tot<=ah*.88||sc<.15)break;sc*=.94}
+  return{R,tot}}
+/* desenha o bloco centralizado em cx, no meio vertical da área [ay, ay+ah] */
+function txDraw(x,fit,fo,cx,ay,ah,paint){let y=ay+(ah-fit.tot)/2;fit.R.forEach(r=>{y+=r.gb+r.s*.8;x.font=fo(r.ii,r.s);paint(r.t,cx,y,r.s);y+=r.s*.2})}
+/* faixa horizontal livre da arte na área do texto (sem balões, flores e outros enfeites), a partir do centro */
+const frFreeC=new WeakMap();
+/* área livre da arte na zona do texto: faixa horizontal sem balões, flores etc. (a partir do centro) e,
+   dentro dela, a faixa vertical entre filetes/ornamentos do topo e da base. Devolve [x0,x1,y0,y1]. */
+function frFree(img,W,H,yb,aH){let m=frFreeC.get(img);const key=Math.round(yb)+':'+Math.round(aH);if(m&&m[key])return m[key];if(!m){m={};frFreeC.set(img,m)}
+  let res=[W*.2,W*.8,yb,yb+aH];
+  try{const cw=160,ch=Math.max(16,Math.min(220,Math.round(aH/2.5))),c=document.createElement('canvas'),q=c.getContext('2d',{willReadFrequently:true});c.width=cw;c.height=ch;
+    q.drawImage(img,0,yb*img.height/H,img.width,aH*img.height/H,0,0,cw,ch);const d=q.getImageData(0,0,cw,ch).data,l=new Float32Array(cw*ch);
+    for(let i=0;i<cw*ch;i++)l[i]=d[i*4+3]<40?-1:(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255;
+    const v=[...l].filter(a=>a>=0).sort((a,b)=>a-b),ref=v.length?v[v.length>>1]:0,B=i=>l[i]<0||Math.abs(l[i]-ref)>.12;
+    const busy=[];for(let xx=0;xx<cw;xx++){let n=0;for(let yy=0;yy<ch;yy++)if(B(yy*cw+xx))n++;busy.push(n/ch>.22)}
+    const mid=cw>>1;let a=Math.round(cw*.2),b=Math.round(cw*.8)-1;
+    if(!busy[mid]){a=b=mid;while(a>0&&!(busy[a-1]&&(a<2||busy[a-2])))a--;while(b<cw-1&&!(busy[b+1]&&(b>cw-3||busy[b+2])))b++;
+      const half=Math.min(mid-a,b+1-mid);a=mid-half;b=mid+half-1}
+    /* linhas ornamentais: linhas com muitos pixels de enfeite dentro da faixa livre, perto do topo ou da base */
+    let y0=0,y1=ch;const rb=yy=>{let n=0;for(let xx=a;xx<=b;xx++)if(B(yy*cw+xx))n++;return n/(b-a+1)>.2};
+    for(let yy=0;yy<ch*.35;yy++)if(rb(yy))y0=yy+1;
+    for(let yy=ch-1;yy>ch*.65;yy--)if(rb(yy))y1=yy;
+    res=[a/cw*W,(b+1)/cw*W,yb+y0/ch*aH,yb+y1/ch*aH]}catch(e){}
+  return m[key]=res}
+/* dados do evento sobre a moldura PNG importada: na área livre abaixo das janelas (o mesmo espaço que o
+   guia da IA reserva para o título), com quebra automática, sem encostar nos enfeites da arte nem no logo */
+function drawFrTx(x,W,H,F,c,B,f){if(c.frNoTx)return;
+  let yb=Math.max(...B.map(b=>b[1]+b[3])),aH=H-yb;if(aH<H*.06)return;
+  const dt=dtFmt(c),k=(c.sz||100)/100,U=v=>c.up?String(v).toUpperCase():String(v),tg=String(c.tag||'').trim(),
+    TX=tg?[c.event,tg,c.foot?c.foot+'   ·   '+dt:dt]:[c.event,c.foot,dt],
+    L=F.T.map(([sz,y],i)=>[i?sz*(tg&&i===1?1.2:1):sz*k,U(TX[i]||''),i]).filter(l=>l[1].trim());
+  if(!L.length)return;
+  /* largura livre: a faixa sem enfeites da arte, com respiro */
+  let [fx0,fx1,fy0,fy1]=FR[f]?frFree(FR[f],W,H,yb,aH):[W*.2,W*.8,yb,H];const pad=W*.03;fx0+=pad;fx1-=pad;
+  /* respiro entre o texto e os filetes da arte */
+  {const g=H*.006;if(fy1-fy0>aH*.45){yb=fy0+g;aH=fy1-fy0-2*g}}
+  if(fx1-fx0<W*.36){fx0=W*.32;fx1=W*.68}
+  /* logo dentro da área do texto: o texto desvia dele */
+  const Lg=FR.logo;if(Lg&&c.lgOn&&!c.nolg&&c.ly!=='country'&&c.ly!=='abcn'){const p=lgOf(f,c),lw=W*p.w/100,lh=lw*Lg.height/Lg.width,lx=W*p.x/100-lw/2,ly=H*p.y/100-lh/2;
+    if(ly<H&&ly+lh>yb&&lx<fx1&&lx+lw>fx0){const g=H*.01;
+      if(lx<W*.5&&lx+lw>W*.5){const up=ly-g-yb,dn=H-(ly+lh+g);if(up>=dn)aH=Math.max(0,up);else{yb=ly+lh+g;aH=Math.max(0,dn)}}
+      else if(lx+lw/2<W/2)fx0=Math.max(fx0,W-(fx1),lx+lw+g),fx1=W-fx0;else fx1=Math.min(fx1,lx-g),fx0=W-fx1;
+      if(aH<H*.04)return}}
+  const aw=fx1-fx0,fo=(ii,sz)=>(!ii||(tg&&ii===1)?'700 ':'')+(ii===2?sz*DK(c):sz)+'px '+(ii===2&&c.dfont||c.font);
+  /* cor: a do modelo, se tiver contraste com a arte; senão clara ou escura conforme o fundo */
+  const lum=FR[f]?frLum(FR[f],W,H,[fx0,yb,aw,aH]):.5,
+    tl=(()=>{try{const [r,g,b]=hx(c.text).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}catch(e){return 1}})(),
+    cr=(Math.max(lum,tl)+.05)/(Math.min(lum,tl)+.05),col=cr>=3?c.text:lum<.3?'#ffffff':'#1c1917';
+  x.save();x.fillStyle=col;x.textAlign='center';x.textBaseline='alphabetic';
+  x.shadowColor=lum<.3?'rgba(0,0,0,.55)':'rgba(255,255,255,.45)';x.shadowBlur=Math.max(4,H*.004);
+  const fit=txFit(x,L,fo,aw,aH);txDraw(x,fit,fo,W/2,yb,aH,(t,cx,y)=>x.fillText(t,cx,y));
+  x.restore()}
 function compose(f,s,c=cfg,S=1){CF=FMT[f]?f:'pola';const F=FMT[f]||FMT.pola,W=F.W,H=F.H,cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);const x=cv.getContext('2d');
   if(S!==1){x.scale(S,S);/* sombras não seguem a escala do canvas: corrige para ficarem iguais */for(const k of['shadowBlur','shadowOffsetX','shadowOffsetY']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);if(d)Object.defineProperty(x,k,{get(){return d.get.call(this)/S},set(v){d.set.call(this,v*S)},configurable:true})}}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,c.color);g.addColorStop(1,c.c2||c.color);x.fillStyle=g;x.fillRect(0,0,W,H);
   /* moldura importada com janelas: cada foto vai exatamente na sua janela e a arte por cima */
   {const FW=FR[f]&&!c.nofr&&c.frw?c.frw[f]:null,WB=FR[f]&&!c.nofr?frWins(f,c):null;
-    if(WB){WB.forEach((b,i)=>{if(s[i])cover(x,s[i],b[0]-2,b[1]-2,b[2]+4,b[3]+4)});x.drawImage(FR[f],0,0,W,H);drawLogo(x,W,H,f,c);return cv}
-    if(FW&&FW.m==='bg'){x.drawImage(FR[f],0,0,W,H);F.B.forEach((b,i)=>{x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=18;x.fillStyle='#fff';x.fillRect(b[0]-10,b[1]-10,b[2]+20,b[3]+20);x.restore();if(s[i]){x.save();x.beginPath();x.rect(...b);x.clip();cover(x,s[i],...b);x.restore()}});drawLogo(x,W,H,f,c);return cv}}
+    if(WB){WB.forEach((b,i)=>{if(s[i])cover(x,s[i],b[0]-2,b[1]-2,b[2]+4,b[3]+4)});x.drawImage(FR[f],0,0,W,H);drawFrTx(x,W,H,F,c,WB,f);drawLogo(x,W,H,f,c);return cv}
+    if(FW&&FW.m==='bg'){x.drawImage(FR[f],0,0,W,H);F.B.forEach((b,i)=>{x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=18;x.fillStyle='#fff';x.fillRect(b[0]-10,b[1]-10,b[2]+20,b[3]+20);x.restore();if(s[i]){x.save();x.beginPath();x.rect(...b);x.clip();cover(x,s[i],...b);x.restore()}});drawFrTx(x,W,H,F,c,F.B,f);drawLogo(x,W,H,f,c);return cv}}
   if(FR.bg&&c.bo>0)drawBg(x,W,H,c);deco(x,W,H,c);
   if(c.ly&&LYF[c.ly])LYF[c.ly](x,W,H,F.B.length,s,c);else{
   const bc=c.pb==='acc'?c.acc:'#fff',rd=c.rd||0,pd=c.pb==='none'?0:10;
@@ -2580,7 +2649,15 @@ function compose(f,s,c=cfg,S=1){CF=FMT[f]?f:'pola';const F=FMT[f]||FMT.pola,W=F.
     x.save();x.translate(R[0]-pd2,R[1]-pd2);IT.fg(x,R[2]-R[0]+2*pd2,R[3]-R[1]+2*pd2,c,uu);x.restore()}
   const dt=dtFmt(c),k=(c.sz||100)/100,U=v=>c.up?String(v).toUpperCase():v,tg=String(c.tag||'').trim(),TX=tg?[c.event,tg,c.foot?c.foot+'   ·   '+dt:dt]:[c.event,c.foot,dt],L=F.T.map(([sz,y],i)=>[i?sz*(tg&&i===1?1.2:1):sz*k,y,TX[i]]);
   x.save();x.fillStyle=c.text;x.textAlign='center';if(c.d==='neon'){x.shadowColor=c.acc;x.shadowBlur=22}
-  L.forEach(([sz,y,t],i)=>{if(t){x.font=(!i||(tg&&i===1)?'700 ':'')+(i===2?sz*DK(c):sz)+'px '+(i===2&&c.dfont||c.font);if(IT&&typeof c.color==='string'){x.save();x.shadowColor='transparent';x.lineJoin='round';x.lineWidth=sz*.22;x.strokeStyle=al(c.color,.82);x.strokeText(U(t),W/2,y,W*.64);x.restore()}x.fillText(U(t),W/2,y,IT?W*.64:W-80)}});x.restore()}
+  const fo=(i,sz)=>(!i||(tg&&i===1)?'700 ':'')+(i===2?sz*DK(c):sz)+'px '+(i===2&&c.dfont||c.font),mw=IT?W*.64:W-80,
+    paint=(t,cx,y,sz)=>{if(IT&&typeof c.color==='string'){x.save();x.shadowColor='transparent';x.lineJoin='round';x.lineWidth=sz*.22;x.strokeStyle=al(c.color,.82);x.strokeText(t,cx,y);x.restore()}x.fillText(t,cx,y)},
+    over=L.some(([sz,y,t],i)=>{if(!t)return false;x.font=fo(i,sz);return x.measureText(U(t)).width>mw});
+  if(!over)L.forEach(([sz,y,t],i)=>{if(t){x.font=fo(i,sz);paint(U(t),W/2,y,sz)}});
+  else{/* não cabe: quebra em linhas e reorganiza o bloco inteiro na área de texto, sem sobrepor as fotos */
+    const yb=Math.max(...BB.map(b=>b[1]+b[3]))+H*.008,top=yb,ah=H-top-H*.012,
+      LL=L.map(([sz,y,t],i)=>[sz,U(t||''),i]).filter(l=>l[1].trim()),fit=txFit(x,LL,fo,mw,ah);
+    txDraw(x,fit,fo,W/2,top,ah,(t,cx,y,sz)=>paint(t,cx,y,sz))}
+  x.restore()}
   if(FR[f]&&!c.nofr)x.drawImage(FR[f],0,0,W,H);drawLogo(x,W,H,f,c);return cv}
 
 /* ---------- início / rotas ---------- */
@@ -2969,6 +3046,8 @@ async function design(){
   png:`${aiCard()}<p class=m>Importe a arte da moldura (PNG ou JPG). O sistema adapta a arte ao formato sem distorcer e <b>encontra sozinho onde as fotos entram</b>: áreas <b>transparentes</b> da arte ou, em JPG, <b>retângulos brancos</b>. Cada foto é encaixada exatamente na sua janela.</p>
     <label>Ajuste da arte ao formato<select id=frfit>${FRF.map(([v,n])=>`<option value=${v} ${(cfg.frFit||'auto')===v?'selected':''}>${n}</option>`).join('')}</select></label>
     <p class=m style="font-size:12px;margin:-4px 0 12px">Automático: proporção igual ou quase igual preenche o formato inteiro; diferente, a arte entra inteira, sem cortar nem distorcer, e as sobras são completadas com um reflexo suave da própria arte.</p>
+    ${CK('frNoTx','Não escrever os dados do evento sobre a moldura PNG (use se a arte já tiver o título)')}
+    <p class=m style="font-size:12px;margin:-4px 0 12px">Normalmente o nome do evento, a frase e a data são escritos na área livre abaixo das fotos, centralizados e no tamanho proporcional ao espaço.</p>
     <label id=frmz class=frmz>${ico('image')} <span><b>Importar várias molduras de uma vez</b><br><small class=m style="display:block;margin:2px 0 8px">Selecione várias imagens ou um .zip (ou arraste para cá). Cada arte vai para o seu formato; você confere e importa uma por uma ou todas.</small></span><input type=file id=frm multiple accept="image/*,.zip,application/zip"></label>
     <label style="padding:12px;border:1px dashed var(--b);border-radius:12px">${ico('image')} Uma arte para todos os formatos ativos<input type=file id=fra accept=image/*></label>
     <p class=m style="font-size:12px;margin:-4px 0 14px">Ou envie uma arte própria para cada formato:</p>
