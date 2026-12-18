@@ -163,6 +163,8 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--m)}
 .stl li:last-child{border:0}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .thumbs img{width:100%;aspect-ratio:1/2;object-fit:cover;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.thumbs.tall{max-height:560px;overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 2px 2px;scrollbar-width:thin}
+.hday{font-size:14px;font-weight:650;margin:18px 0 10px;display:flex;align-items:baseline;gap:6px}.hday:first-child{margin-top:4px}.hday small{font-weight:400}.hist .qi .qmeta span span{white-space:normal}
 .thw{display:flex;flex-direction:column;gap:6px;min-width:0}.thw img{cursor:zoom-in}.thw .thp{width:100%;margin:0;justify-content:center;gap:5px;padding:6px 4px;font-size:12px;white-space:nowrap}.thw .thp svg{width:14px;height:14px;flex:none}.thw .thp:disabled{opacity:.55;cursor:default}
 #lbx .lbb.lbq{width:auto;padding:0 16px;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}#lbx .lbb.lbq[hidden]{display:none}#lbx .lbb.lbq:disabled{opacity:.6;cursor:default}#lbx .lbb.lbq:disabled:hover{background:rgba(255,255,255,.12)}
 
@@ -577,6 +579,13 @@ const openDb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('cabine',1);r.onup
 const rq=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const st=(s,w)=>db.transaction(s,w?'readwrite':'readonly').objectStore(s);
 const kvGet=k=>rq(st('kv').get(k)),kvSet=(k,v)=>rq(st('kv',1).put(v,k));
+/* histórico de impressões: guardado no store 'kv' com chaves "h:<data>-<id>" (não depende da fila: limpar a fila não apaga o histórico) */
+const HR=()=>IDBKeyRange.bound('h:','h:\uffff');
+function histEntry(p){const {img,hl,...rest}=p,at=Date.now();return {k:'h:'+String(at).padStart(14,'0')+'-'+Math.random().toString(36).slice(2,8),at,name:p.name,img:p.img,guest:p.guest,fmt:p.fmt,ev:p.ev,evn:p.evn||'',p:rest}}
+let HPER=0;const hPersist=()=>{if(HPER)return;HPER=1;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}};
+const hAll=()=>rq(st('kv').getAll(HR())),hClear=()=>rq(st('kv',1).delete(HR())),histAdd=p=>{hPersist();const e=histEntry(p);return kvSet(e.k,e)};
+/* marca a foto como impressa e grava no histórico na mesma transação (cada impressão = um registro, inclusive reimpressões) */
+async function pPrinted(p){p.status='printed';prMark(p);hPersist();const e=histEntry(p),t=db.transaction(['photos','kv'],'readwrite');t.objectStore('kv').put(e,e.k);await rq(t.objectStore('photos').put(p))}
 const pAll=()=>rq(st('photos').getAll()),pGet=n=>rq(st('photos').get(n)),pPut=p=>rq(st('photos',1).put(prMark(p))),pDel=n=>rq(st('photos',1).delete(n));
 
 /* ---------- GitHub Gist (sincronização entre aparelhos) ---------- */
@@ -2918,9 +2927,10 @@ async function events(){const ps=await pAll(),pc=g=>ps.filter(p=>p.status==='pen
   <div class=evl>${EVS.map(e=>{const on=e.gid===S.gid,n=pc(e.gid);return `<div class="evi ${on?'on':''} ${e.closed?'closed':''}"><div class=evh><b>${esc(e.name)}</b>${on?'<span class="ok tag"><i class=dot></i>editando</span>':''}${e.closed?'<span class="tag end">encerrado</span>':''}${n?`<span class="tag warn">${n} aguardando</span>`:''}</div>
     <small class=m>${e.closed?'Encerrado em '+new Date(e.closed).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+' · não recebe fotos novas':e.err?'Sem conexão com este evento':'Recebendo fotos'} · Gist ${esc(e.gid.slice(0,8))}…</small>
     <div class=qb>${on?`<button data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}QR Code</button>`:`<button class=pri data-a=evu data-k="${e.gid}">${ico('check')}Editar este evento</button>`}<button data-a=camo data-k="${e.gid}" title="Fotografar com a câmera deste aparelho, do cabo ou Wi-Fi">${ico('camera')}Câmera</button><button data-a=evl data-k="${e.gid}">${ico('conn')}Copiar link</button>${e.closed?`<button data-a=evz data-k="${e.gid}" title="Baixa de novo todas as fotos deste evento numa pasta .zip">${ico('download')}Baixar fotos (.zip)</button><button data-a=evo data-k="${e.gid}" title="O link/QR Code volta a aceitar fotos">${ico('reset')}Reabrir</button>`:`<button data-a=evx data-k="${e.gid}" title="Fecha o link dos convidados e baixa todas as fotos do evento numa pasta .zip">${ico('arq')}Encerrar evento</button>`}<button class="ic btn-del" title="Remover da lista" aria-label="Remover" data-a=evr data-k="${e.gid}">${ico('trash')}</button></div></div>`}).join('')||'<p class=m>Nenhum evento ainda. Informe o token em Conexão e QR Code e crie seu primeiro evento.</p>'}</div></div>`}
-const TABS=[['home','Visão geral','Painel'],['events','Meus eventos','Eventos'],['design','Modelos e molduras','Molduras'],['rules','Regras de uso','Regras'],['queue','Fila de impressão','Fila'],['cam','Câmera do evento','Câmera'],['imp','Impressoras Wi-Fi','Impressoras'],['prn','Tamanhos de impressão','Impressão'],['f34','Fotos 3x4','3x4'],['guests','Convidados','Convidados'],['bg','Plano de fundo','Fundo'],['conn','Conexão e QR Code','Conexão']];
+const TABS=[['home','Visão geral','Painel'],['events','Meus eventos','Eventos'],['design','Modelos e molduras','Molduras'],['rules','Regras de uso','Regras'],['queue','Fila de impressão','Fila'],['hist','Histórico de impressões','Histórico'],['cam','Câmera do evento','Câmera'],['imp','Impressoras Wi-Fi','Impressoras'],['prn','Tamanhos de impressão','Impressão'],['f34','Fotos 3x4','3x4'],['guests','Convidados','Convidados'],['bg','Plano de fundo','Fundo'],['conn','Conexão e QR Code','Conexão']];
 /* ---------- ícones vetoriais (SVG, traço 2px) ---------- */
 const ICONS={
+hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
 copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
 arq:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/>',
 imp:'<path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M15.5 1.8a5 5 0 013.5 2.2"/>',
@@ -3009,14 +3019,14 @@ function openMore(){closeMore();const d=document.createElement('div');d.classNam
   d.onclick=e=>{if(e.target===d)closeMore()};app.appendChild(d);requestAnimationFrame(()=>d.classList.add('in'))}
 function closeMore(){const m=$('#more');if(m)m.remove()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
-async function page(){const P={home,events,design,rules,prn,f34:f34tab,queue,cam:camtab,imp:imptab,guests,bg:bgtab,conn};const h=await P[tab]();if(!$('#pg'))return;$('#pg').innerHTML=h;if(tab==='design')prevNow();if(tab==='design'&&dtab==='ev')vbThumbs();if(tab==='conn')mkqr();if(tab==='f34')upd34();if(tab==='bg')updBGp();if(['queue','home'].includes(tab))geocode()}
+async function page(){const P={home,events,design,rules,prn,f34:f34tab,queue,hist,cam:camtab,imp:imptab,guests,bg:bgtab,conn};const h=await P[tab]();if(!$('#pg'))return;$('#pg').innerHTML=h;if(tab==='design')prevNow();if(tab==='design'&&dtab==='ev')vbThumbs();if(tab==='conn')mkqr();if(tab==='f34')upd34();if(tab==='bg')updBGp();if(['queue','home'].includes(tab))geocode()}
 
 async function home(){
   const Z=await zrGet(),ps=(await pAll()).filter(p=>(!S.gid||p.ev===S.gid)&&(!Z||(p.rx||p.ts)>Z.at)),pen=ps.filter(p=>p.status==='pending').length,ks0=GG?Object.keys(GG.files).filter(k=>k.startsWith('c-')):[],ST0=stOf(GG),zs=new Set(Z?Z.c:[]),ks=ks0.filter(k=>!zs.has(k)),ST={...ST0,tir:Math.max(0,(ST0.tir||0)-(Z?Z.tir:0)),dl:Math.max(0,(ST0.dl||0)-(Z?Z.dl:0)),sh:Math.max(0,(ST0.sh||0)-(Z?Z.sh:0))},zg=new Set(Z?Z.g:[]),gs=new Set([...ks.map(k=>k.split('-')[1]),...ST0.g.filter(g=>!zg.has(g))]).size,tp=allT().find(t=>t.id===cfg.tpl),key=JSON.stringify(cfg)+!!FR.pola+!!FR.bg+!!FR.logo+pvv;
   if(key!==HK){HK=key;HP=cvURL(compose('pola',[getDM()]),'image/jpeg',.6)}
   const ok=(b,t,w)=>`<li><i class="dot ${b?'':'w'}"></i>${b?t:w}</li>`;
   return `${pen?`<div class='card alert'><div class=al><span class=ai>${ico('bell')}</span><div><b>${pen} foto(s) aguardando liberação</b><br><span class=m>Revise e escolha quais imprimir.</span></div></div><button class=pri data-a=gq>${ico('print')}Revisar e imprimir</button></div>`:''}<div class="stats st6">${[['Fotos tiradas',ks.length+(ST.tir||0),'camera','#6366f1'],['Baixadas',ST.dl||0,'download','#0ea5e9'],['Compartilhadas',ST.sh||0,'conn','#8b5cf6'],['Aguardando',pen,'clock','#f59e0b'],['Impressas',ps.length-pen,'print','#10b981'],['Convidados',gs,'users','#ec4899']].map(([a,b,c,d])=>`<div class="card st"><i style="background:${d}22;color:${d}">${ico(c)}</i><div><b>${b}</b><small class=m>${a}</small></div></div>`).join('')}</div>
-  <div class=zrb><span class=m>${Z?'Contando desde '+new Date(Z.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Contadores e últimas fotos deste evento'}</span>${Z?`<button class=sm data-a=zu>${ico('eye'in ICONS?'eye':'reset')}Mostrar tudo de novo</button>`:''}<button class=sm data-a=zc>${ico('reset')}Zerar contadores</button></div><div class=g21><div class=card><h2>Últimas fotos</h2><div class=thumbs>${ps.sort((a,b)=>b.ts-a.ts).slice(0,12).map(p=>`<div class=thw><img src="${p.img}" data-k="${esc(p.name)}" data-st="${p.status}" title="${esc(nm(p.guest))} · ${new Date(p.at||p.ts).toLocaleString('pt-BR')}${p.addr?' · '+esc(p.addr):''}"><button class="sm thp" data-a=rq data-k="${esc(p.name)}" ${p.status==='pending'?'disabled title="Esta foto já está na fila de impressão"':'title="Devolve a foto para a fila de impressão (segue as regras de impressão)"'}>${ico('print')}${p.status==='pending'?'Na fila':'Imprimir'}</button></div>`).join('')||'<p class=m>Nenhuma foto ainda.</p>'}</div></div>
+  <div class=zrb><span class=m>${Z?'Contando desde '+new Date(Z.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Contadores e últimas fotos deste evento'}</span>${Z?`<button class=sm data-a=zu>${ico('eye'in ICONS?'eye':'reset')}Mostrar tudo de novo</button>`:''}<button class=sm data-a=zc>${ico('reset')}Zerar contadores</button></div><div class=g21><div class=card><h2>Últimas fotos <small class=m>${ps.length}</small></h2><div class="thumbs tall">${ps.sort((a,b)=>b.ts-a.ts).map(p=>`<div class=thw><img loading=lazy decoding=async src="${p.img}" data-k="${esc(p.name)}" data-st="${p.status}" title="${esc(nm(p.guest))} · ${new Date(p.at||p.ts).toLocaleString('pt-BR')}${p.addr?' · '+esc(p.addr):''}"><button class="sm thp" data-a=rq data-k="${esc(p.name)}" ${p.status==='pending'?'disabled title="Esta foto já está na fila de impressão"':'title="Devolve a foto para a fila de impressão (segue as regras de impressão)"'}>${ico('print')}${p.status==='pending'?'Na fila':'Imprimir'}</button></div>`).join('')||'<p class=m>Nenhuma foto ainda.</p>'}</div>${ps.length>8?'<p class=m style="font-size:12.5px;margin:10px 0 0">Role para ver todas. Clique numa foto para ver uma a uma (setas, rodinha do mouse ou deslizar o dedo).</p>':''}</div>
   <div><div class=card><h2>Evento atual</h2><img class=evp src="${HP}"><p><b>${esc(cfg.event)}</b><br><span class=m>${tp?tp.n:'Personalizado'} · ${PRT()?cfg.max+' foto(s) por convidado':'sem limite'}<br>${PRT()?'Impressão ligada':'Impressão desligada'} · ${DLD()?'Download ligado':'Download desligado'}</span></p><button class=pri data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}Ver QR Code</button><button data-a=camo data-k="${S.gid||''}" ${S.gid?'':'disabled'}>${ico('camera')}Abrir câmera</button>${S.gid?((EVS.find(e=>e.gid===S.gid)||{}).closed||cfg.closed?`<p class=m style="font-size:12.5px;margin:10px 0 6px"><span class="tag end" style="margin:0 6px 0 0">encerrado</span>O link dos convidados não aceita fotos novas.</p><button data-a=evz data-k="${S.gid}">${ico('download')}Baixar fotos (.zip)</button><button data-a=evo data-k="${S.gid}">${ico('reset')}Reabrir evento</button>`:`<button data-a=evx data-k="${S.gid}" title="Fecha o link dos convidados e baixa todas as fotos do evento numa pasta .zip">${ico('arq')}Encerrar evento</button>`):''}</div>
   <div class=card><h2>Status do sistema</h2><ul class=stl>${ok(S.gid,'Sincronização conectada','Sincronização não configurada')}${ok(!AUTO,'Impressão com aprovação manual','Impressão automática ativa (sem aprovação)')}${ok(!dirt,'Alterações publicadas','Há alterações não publicadas')}${'Notification' in window?ok(Notification.permission==='granted','Notificações do navegador ativas','Notificações do navegador desligadas <button class=sm data-a=notif>'+ico('bell')+'Ativar</button>'):''}</ul></div></div></div>`}
 
@@ -3131,9 +3141,9 @@ function printSheet(src,pw,ph){const f=document.createElement('iframe');f.style.
 let GH=[];const setGH=v=>{GH=v;kvSet('gh',v)};
 async function grpList(k,pend){const h=[];for(const n of GH){const p=await pGet(n);if(p&&p.fmt===k)h.push(p)}return[...h,...pend.filter(p=>p.fmt===k&&!GH.includes(p.name))]}
 async function printGroup(k,g){const G=grpGeo(k);if(!G)return alert('A foto '+fN(k)+' não cabe no papel escolhido para agrupar.');
-  setGH(GH.filter(n=>!g.some(p=>p.name===n)));printSheet((await grpSheet(k,g.map(p=>p.img))).toDataURL('image/jpeg',.95),G.pw,G.ph);for(const p of g){p.status='printed';await pPut(p)}}
+  setGH(GH.filter(n=>!g.some(p=>p.name===n)));printSheet((await grpSheet(k,g.map(p=>p.img))).toDataURL('image/jpeg',.95),G.pw,G.ph);for(const p of g){await pPrinted(p)}}
 /* imprime em folhas de N; o grupo incompleto que sobrar só sai se solo=true (senão é devolvido) */
-async function printGrouped(k,list,solo){if(!grpOn(k)){for(const p of list.filter(p=>p.fmt===k&&p.status==='pending')){printImg(p.img,p.fmt);p.status='printed';await pPut(p);await sleep(3000)}return[]}const N=grpN();
+async function printGrouped(k,list,solo){if(!grpOn(k)){for(const p of list.filter(p=>p.fmt===k&&p.status==='pending')){printImg(p.img,p.fmt);await pPrinted(p);await sleep(3000)}return[]}const N=grpN();
   for(let i=0;i<list.length;i+=N){const g=list.slice(i,i+N);if(g.length<N&&!solo)return g;await printGroup(k,g);await sleep(3000)}return[]}
 function sheet(k){if(grpOn(k)){const G=grpGeo(k);if(!G)return '<p class="err wr">'+ico('warn')+'Não cabe na folha escolhida. Diminua a margem ou o espaço entre as fotos.</p>';
   const b=G.pos.map(([x,y])=>`<i style="position:absolute;left:${x/G.pw*100}%;top:${y/G.ph*100}%;width:${G.w/G.pw*100}%;height:${G.h/G.ph*100}%"></i>`).join('');
@@ -3521,7 +3531,7 @@ async function act(e){
   if(a==='notif'){await Notification.requestPermission();return page()}
   if(a==='pa'){const pq=(await pAll()).filter(p=>p.status==='pending'&&qf(p)).sort((x,y)=>x.ts-y.ts),po=grpOn();
     if(po){if(grpOn('strip')&&!await stripBatch(pq.filter(p=>p.fmt==='strip')))return;for(const kd of FK)if(kd!=='strip'||!grpOn('strip'))await printGrouped(kd,await grpList(kd,pq),1)}
-    for(const p of pq.filter(p=>!po)){printImg(p.img,p.fmt);p.status='printed';await pPut(p);await sleep(3000)}await badge();return page()}
+    for(const p of pq.filter(p=>!po)){printImg(p.img,p.fmt);await pPrinted(p);await sleep(3000)}await badge();return page()}
   if(a==='auto'){AUTO=t.checked;await kvSet('auto',AUTO);if(AUTO)autoRun();return page()}
   if(a==='gon'){PR.gOn=t.checked;kvSet('pr',PR);return page()}
   if(a==='gcut'){PR.gC=t.checked;kvSet('pr',PR);return}
@@ -3529,7 +3539,7 @@ async function act(e){
     if(grpOn('strip')){if(!await stripBatch(ps))return;await badge();return page()}
     if(!confirm('Imprimir '+ps.length+' tirinha(s) agrupadas em '+packN(ps)+' folha(s)?\nAs tirinhas ocupam o papel configurado em Impressão (sem papel definido, usa A4).'))return;
     const L=lay('strip',1);if(!L.cap){alert('A tirinha não cabe no papel escolhido. Ajuste em Impressão.');return}
-    for(let i=0;i<ps.length;i+=L.cap){const g=ps.slice(i,i+L.cap);printGrid(L,g.map(p=>p.img));for(const p of g){p.status='printed';await pPut(p)}await sleep(3000)}
+    for(let i=0;i<ps.length;i+=L.cap){const g=ps.slice(i,i+L.cap);printGrid(L,g.map(p=>p.img));for(const p of g){await pPrinted(p)}await sleep(3000)}
     await badge();return page()}
   if(a==='inst')return instGo();
   if(a==='sv')return save();
@@ -3537,6 +3547,12 @@ async function act(e){
   if(a==='dl'){const p=await pGet(k);if(p)await dlBest(p);return}
   if(a==='dla'){const ps=(await pAll()).sort((x,y)=>x.ts-y.ts);if(!ps.length||!confirm('Baixar '+ps.length+' foto(s) com moldura?\nSe o navegador perguntar, permita vários downloads.'))return;for(const p of ps){await dlBest(p);await sleep(400)}return}
   if(a==='rq'){await requeue(k);return}
+  if(a==='hrq'){await histRequeue(k);return}
+  if(a==='hdl'){const e=await kvGet(k);if(e)await dlBest({...e.p,img:e.img});return}
+  if(a==='hdel'){if(confirm('Remover esta impressão do histórico?')){await kvDel(k);page()}return}
+  if(a==='hclr'){const n=(await hAll()).length;if(n&&confirm('Apagar o histórico de '+n+' impressão(ões) deste aparelho?\n\nIsso não pode ser desfeito. As fotos da Fila de impressão não são apagadas.')){await hClear();HLIM=60;toast(`<span class=ti>${ico('trash')}</span><div><b>Histórico apagado</b></div>`);page()}return}
+  if(a==='hmore'){HLIM+=60;return page()}
+  if(a==='hqe'){HQE=k;HLIM=60;return page()}
   if(a==='pr'){const p=await pGet(k);if(!p)return;await printPhoto(p,'ask');await badge();return page()}
   if(a==='prs'){const p=await pGet(k);if(!p)return;await printPhoto(p,'solo');await badge();return page()}
   if(a==='hx'){const hs=await grpList(k,[]);setGH(GH.filter(n=>!hs.some(p=>p.name===n)));return page()}
@@ -3863,7 +3879,7 @@ async function xAct(e){const b=e.target.closest('[data-x]');if(!b||b.disabled&&b
   if(a==='rvok'||a==='rvno'){if(XRV)XRV(a==='rvok'?'ok':'redo');return}
   if(a==='rshd'){clearTimeout(XRST);if(XLAST)dlHD(XLAST.p.name);return}
   if(a==='rsx'){clearTimeout(XRST);const r=$('#xres2');r.hidden=true;r.innerHTML='';return}
-  if(a==='rsp'){clearTimeout(XRST);if(XLAST){if(grpOn(XLAST.p.fmt)){await copyAct('cpn',XLAST.p.name);b.disabled=true;b.lastChild.textContent='Cópia na fila'}else{printImg(XLAST.p.img,XLAST.p.fmt);b.disabled=true;b.lastChild.textContent='Enviada de novo'}}return}
+  if(a==='rsp'){clearTimeout(XRST);if(XLAST){if(grpOn(XLAST.p.fmt)){await copyAct('cpn',XLAST.p.name);b.disabled=true;b.lastChild.textContent='Cópia na fila'}else{printImg(XLAST.p.img,XLAST.p.fmt);histAdd(XLAST.p).catch(()=>{});b.disabled=true;b.lastChild.textContent='Enviada de novo'}}return}
   if(a==='rsp2'){clearTimeout(XRST);if(XLAST){await copyAct('cp2',XLAST.p.name);b.disabled=true;b.lastChild.textContent='Enviada'}return}
   if(a==='wcopy'){const l=wLink();try{await navigator.clipboard.writeText(l);b.textContent='Link copiado'}catch(er){prompt('Copie o link e abra no celular:',l)}return}
   if(a==='wnew'){XC.wsid=Math.random().toString(36).slice(2,10);xSave();return xStart()}
@@ -4151,6 +4167,28 @@ async function requeue(k){const p=k&&await pGet(k);
   try{if(['home','queue'].includes(tab)&&$('#pg'))page()}catch(e){}
   return 'ok'}
 
+/* ---------- HISTÓRICO DE IMPRESSÕES ----------
+   Toda foto que sai para a impressora (fila, automática, agrupada, cópias, reimpressões) ganha um registro no IndexedDB
+   deste aparelho, com a imagem impressa. Fica guardado até o gestor clicar em "Limpar histórico". */
+let HLIM=60,HQE='all';
+async function hist(){hPersist();const all=(await hAll()).reverse(),evs=[...new Map(all.map(e=>[e.ev||'',e.evn||evName(e.ev)||'Evento'])).entries()],L=all.filter(e=>HQE==='all'||(e.ev||'')===HQE),sh=L.slice(0,HLIM);
+  let est='';try{if(navigator.storage&&navigator.storage.estimate){const q=await navigator.storage.estimate();if(q&&q.usage)est=' · espaço usado neste aparelho: '+(q.usage/1048576).toFixed(0)+' MB'}}catch(e){}
+  const fd=t=>new Date(t).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}),ft=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+  const days=[];sh.forEach(e=>{const d=fd(e.at),l=days[days.length-1];if(l&&l.d===d)l.L.push(e);else days.push({d,L:[e]})});
+  const cnt=d=>L.filter(e=>fd(e.at)===d).length;
+  const card=e=>`<div class=qi><img loading=lazy decoding=async src="${e.img}" data-h="${esc(e.k)}"><b>${esc(nm(e.guest))}</b><span class=m>${esc(fN(e.fmt))}</span>${evs.length>1?`<span class=evt>${esc(e.evn||evName(e.ev)||'Evento')}</span>`:''}${e.p&&e.p.copy?'<span class=evt>Cópia</span>':''}<div class=qmeta><span>${ico('print')}<span>Impressa em ${ft(e.at)}</span></span><span>${ico('camera')}<span>Foto de ${ft(e.p&&(e.p.at||e.p.ts)||e.at)}</span></span></div><div class=qb><button class=pri data-a=hrq data-k="${esc(e.k)}" title="Devolve a foto para a fila de impressão (segue as regras de impressão)">${ico('print')}Reimprimir</button><button class=ic title="Baixar" aria-label="Baixar" data-a=hdl data-k="${esc(e.k)}">${ico('download')}</button><button class="ic btn-del" title="Remover do histórico" aria-label="Remover do histórico" data-a=hdel data-k="${esc(e.k)}">${ico('x')}</button></div></div>`;
+  return `${evs.length>1?`<div class="chips qev">${[['all','Todos os eventos',all.length],...evs.map(([g,n])=>[g,n,all.filter(e=>(e.ev||'')===g).length])].map(([g,n,c])=>`<button class="chip ${HQE===g?'on':''}" data-a=hqe data-k="${esc(g)}">${esc(n)} · ${c}</button>`).join('')}</div>`:''}
+  <div class="card hist"><div class=ph><h2>Histórico de impressões <small class=m>${L.length}</small></h2><span><button class=btn-del data-a=hclr ${all.length?'':'disabled'}>${ico('trash')}Limpar histórico</button></span></div>
+  <p class=m style="font-size:13px;margin:0 0 6px">Cada foto enviada para a impressora fica registrada aqui, neste aparelho, até você clicar em <b>Limpar histórico</b>. Limpar a Fila de impressão ou zerar os contadores não apaga o histórico.${est}</p>
+  <div class=hall>${days.map(g=>`<h3 class=hday>${esc(g.d)} <small class=m>· ${cnt(g.d)} impressão(ões)</small></h3><div class=qg>${g.L.map(card).join('')}</div>`).join('')||'<p class=m>Nenhuma impressão registrada ainda.</p>'}</div>
+  ${L.length>sh.length?`<p style="text-align:center;margin-top:14px"><button data-a=hmore>Mostrar mais (${L.length-sh.length} restantes)</button></p>`:''}</div>`}
+/* "Imprimir de novo" no histórico: se a foto ainda está neste aparelho, usa a mesma regra do botão Imprimir das Últimas fotos;
+   se a fila já foi limpa, recria a foto a partir do histórico e devolve para a fila */
+async function histRequeue(hk){const e=await kvGet(hk);if(!e){toast(`<span class=ti>${ico('warn')}</span><div><b>Registro não encontrado</b></div>`);return 'none'}
+  if(await pGet(e.name))return requeue(e.name);
+  const {pat,hold,wt,...r}=e.p||{};await rq(st('photos',1).put({...r,name:e.name,img:e.img,status:'printed'}));
+  const res=await requeue(e.name);if(res==='cancel'||res==='none')await pDel(e.name).catch(()=>{});return res}
+
 /* imprime uma foto da fila (mesma regra do botão Imprimir: respeita o agrupamento). Devolve 'held' quando fica esperando completar a folha.
    mode 'ask': o gestor pediu uma tirinha sozinha → pergunta se espera outra tirinha para agrupar ou imprime assim mesmo; 'solo': imprime sem perguntar */
 async function printPhoto(p,mode){
@@ -4161,7 +4199,7 @@ async function printPhoto(p,mode){
     else if(g.length<N&&mode!=='solo'&&R.solo==='dup')g=dupFill(g,N);
     for(const x of g)if(x.hold&&!x.copy){delete x.hold;delete x.wt}
     await printGroup(p.fmt,g);return 'printed'}
-  p.status='printed';await pPut(p);printImg(p.img,p.fmt);return 'printed'}
+  await pPrinted(p);printImg(p.img,p.fmt);return 'printed'}
 
 /* ---------- CÂMERA WI-FI: lado do painel (recebe a imagem) ---------- */
 const wLink=()=>lanM()?(XLANS||pubBase())+'#rc='+XGID+'.L.'+XC.wsid:pubBase()+'#rc='+XGID+'.'+S.tok+'.'+XC.wsid+(XSG?'.'+XSG:''),wSend=m=>{try{if(WDC&&WDC.readyState==='open')WDC.send(JSON.stringify(m))}catch(e){}tSend(m)};
@@ -4716,7 +4754,7 @@ function autoRun(wait){if(!navigator.locks)return autoRun0();return navigator.lo
 async function autoRun0(){if(ARB){ARA=1;return}ARB=1;let printed=0;
   try{do{ARA=0;const pq=(await pAll()).filter(p=>p.status==='pending').sort((a,b)=>(a.rx||a.ts)-(b.rx||b.ts));
     for(const k of FK){const R=arule(k),L=pq.filter(p=>p.fmt===k);if(!R.on||!L.length)continue;
-      if(!R.grp){for(const p of L){printImg(p.img,p.fmt);p.status='printed';await pPut(p);printed++;await sleep(2500)}continue}
+      if(!R.grp){for(const p of L){printImg(p.img,p.fmt);await pPrinted(p);printed++;await sleep(2500)}continue}
       const N=grpN();let i=0;for(;i+N<=L.length;i+=N){await printGroup(k,L.slice(i,i+N));printed++;await sleep(3000)}
       const left=L.slice(i);if(!left.length||left.every(p=>p.hold))continue;/* cópias extras esperam o par (próxima foto nova ou outra cópia) */
       if(R.solo==='alone'){await printGroup(k,left);printed++}
@@ -5468,13 +5506,15 @@ function prFailUI(ps,err){
     try{await badge()}catch(e){}try{if(typeof tab!=='undefined'&&tab==='queue')page()}catch(e){}})}
 if(!ICONS.maximize)ICONS.maximize='<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
 function lbCap(im){const q=im.closest('.qi');if(q){const b=q.querySelector('b'),m=q.querySelector(':scope>.m'),d=q.querySelector('.qmeta span span');return [b&&b.textContent,m&&m.textContent,d&&d.textContent].filter(Boolean).join(' · ')}return im.title||''}
-function lbOpen(im){const grp=im.closest('.qg,.thumbs,.card')||document,L=[...grp.querySelectorAll(LBSEL)].filter(x=>x.src);LB={L,i:Math.max(0,L.indexOf(im)),z:0};
+function lbOpen(im){const grp=im.closest('.hall,.qg,.thumbs,.card')||document,L=[...grp.querySelectorAll(LBSEL)].filter(x=>x.src);LB={L,i:Math.max(0,L.indexOf(im)),z:0};
   let o=document.getElementById('lbx');if(!o){o=document.createElement('div');o.id='lbx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Foto em tamanho grande');
     o.innerHTML=`<div class=lbs><img alt=""></div><div class=lbt><span class=lbc></span><span class=lbn></span><button class="lbb lbq" data-lb=rq hidden></button><a class=lbb data-lb=dl title="Baixar esta foto" aria-label="Baixar">${ico('download')}</a><button class=lbb data-lb=fs title="Tela cheia (F)" aria-label="Tela cheia">${ico('maximize')}</button><button class=lbb data-lb=x title="Fechar (Esc)" aria-label="Fechar">${ico('x')}</button></div><button class="lbb lbp" data-lb=p aria-label="Foto anterior">‹</button><button class="lbb lbnx" data-lb=n aria-label="Próxima foto">›</button>`;
     document.body.appendChild(o);
     o.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){const a=b.dataset.lb;if(a==='x')return lbClose();if(a==='p')return lbGo(-1);if(a==='n')return lbGo(1);if(a==='fs')return lbFull();if(a==='rq')return lbRequeue(b);return}
       if(e.target===o||e.target.classList.contains('lbs'))lbClose()});
     o.querySelector('.lbs').addEventListener('dblclick',e=>{if(e.target.tagName!=='IMG')return;LB.z=!LB.z;lbShow(e)});
+    /* rodinha do mouse / touchpad: uma foto por movimento */
+    let lw=0;o.addEventListener('wheel',e=>{if(!LB||LB.z)return;e.preventDefault();const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<6)return;const n=Date.now();if(n-lw<380)return;lw=n;lbGo(d>0?1:-1)},{passive:false});
     let sx=0,sy=0;o.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
     o.addEventListener('touchend',e=>{if(LB.z||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)lbGo(dx<0?1:-1)},{passive:true});
     document.addEventListener('fullscreenchange',()=>{const f=document.getElementById('lbx');if(f)f.classList.toggle('fs',document.fullscreenElement===f)});
@@ -5487,10 +5527,10 @@ function lbShow(ev){const o=document.getElementById('lbx');if(!o||!LB)return;con
   const d=o.querySelector('[data-lb=dl]');d.href=im.src;d.download='foto-'+(LB.i+1)+(/^data:image\/png/.test(im.src)?'.png':'.jpg');
   if(LB.z&&ev){requestAnimationFrame(()=>{const r=s.getBoundingClientRect();s.scrollLeft=(v.scrollWidth-r.width)*((ev.clientX-r.left)/r.width);s.scrollTop=(v.scrollHeight-r.height)*((ev.clientY-r.top)/r.height)})}}
 /* botão "Imprimir" do visualizador: só aparece nas fotos que têm a chave da fila (Últimas fotos) */
-function lbQBtn(o,im){const b=o.querySelector('[data-lb=rq]');if(!b)return;const k=im&&im.dataset.k;b.hidden=!k;if(!k)return;
+function lbQBtn(o,im){const b=o.querySelector('[data-lb=rq]');if(!b)return;if(im&&im.dataset.h){b.hidden=false;b.disabled=false;b.title='Devolve a foto para a fila de impressão (segue as regras de impressão)';b.innerHTML=ico('print')+'<span>Imprimir de novo</span>';return}const k=im&&im.dataset.k;b.hidden=!k;if(!k)return;
   const pend=im.dataset.st==='pending';b.disabled=pend;b.title=pend?'Esta foto já está na fila de impressão':'Devolve a foto para a fila de impressão (segue as regras de impressão)';
   b.innerHTML=ico(pend?'check':'print')+'<span>'+(pend?'Na fila de impressão':'Imprimir')+'</span>'}
-async function lbRequeue(b){if(!LB)return;const im=LB.L[LB.i];if(!im||!im.dataset.k)return;b.disabled=true;
+async function lbRequeue(b){if(!LB)return;const im=LB.L[LB.i];if(!im)return;if(im.dataset.h){b.disabled=true;try{const r=await histRequeue(im.dataset.h);if(r==='ok'||r==='already'){b.innerHTML=ico('check')+'<span>Na fila de impressão</span>';return}}catch(e){console.warn('requeue',e)}b.disabled=false;return}if(!im.dataset.k)return;b.disabled=true;
   let r='none';try{r=await requeue(im.dataset.k)}catch(e){console.warn('requeue',e)}
   if(r==='ok'||r==='already'){LB.L.forEach(x=>{if(x.dataset.k===im.dataset.k)x.dataset.st='pending'})}
   const o=document.getElementById('lbx');if(o&&LB&&LB.L[LB.i]===im)lbQBtn(o,im)}
