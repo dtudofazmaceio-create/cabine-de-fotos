@@ -165,6 +165,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--m)}
 .thumbs img{width:100%;aspect-ratio:1/2;object-fit:cover;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 .thumbs.tall{max-height:560px;overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 2px 2px;scrollbar-width:thin}
 .hday{font-size:14px;font-weight:650;margin:18px 0 10px;display:flex;align-items:baseline;gap:6px}.hday:first-child{margin-top:4px}.hday small{font-weight:400}.hist .qi .qmeta span span{white-space:normal}
+.pvs:not(.lgm) img[data-pk],img.evp{cursor:zoom-in}
 .thw{display:flex;flex-direction:column;gap:6px;min-width:0}.thw img{cursor:zoom-in}.thw .thp{width:100%;margin:0;justify-content:center;gap:5px;padding:6px 4px;font-size:12px;white-space:nowrap}.thw .thp svg{width:14px;height:14px;flex:none}.thw .thp:disabled{opacity:.55;cursor:default}
 #lbx .lbb.lbq{width:auto;padding:0 16px;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}#lbx .lbb.lbq[hidden]{display:none}#lbx .lbb.lbq:disabled{opacity:.6;cursor:default}#lbx .lbb.lbq:disabled:hover{background:rgba(255,255,255,.12)}
 
@@ -3029,7 +3030,7 @@ async function home(){
   const ok=(b,t,w)=>`<li><i class="dot ${b?'':'w'}"></i>${b?t:w}</li>`;
   return `${pen?`<div class='card alert'><div class=al><span class=ai>${ico('bell')}</span><div><b>${pen} foto(s) aguardando liberação</b><br><span class=m>Revise e escolha quais imprimir.</span></div></div><button class=pri data-a=gq>${ico('print')}Revisar e imprimir</button></div>`:''}<div class="stats st6">${[['Fotos tiradas',ks.length+(ST.tir||0),'camera','#6366f1'],['Baixadas',ST.dl||0,'download','#0ea5e9'],['Compartilhadas',ST.sh||0,'conn','#8b5cf6'],['Aguardando',pen,'clock','#f59e0b'],['Impressas',ps.length-pen,'print','#10b981'],['Convidados',gs,'users','#ec4899']].map(([a,b,c,d])=>`<div class="card st"><i style="background:${d}22;color:${d}">${ico(c)}</i><div><b>${b}</b><small class=m>${a}</small></div></div>`).join('')}</div>
   <div class=zrb><span class=m>${Z?'Contando desde '+new Date(Z.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Contadores e últimas fotos deste evento'}</span>${Z?`<button class=sm data-a=zu>${ico('eye'in ICONS?'eye':'reset')}Mostrar tudo de novo</button>`:''}<button class=sm data-a=zc>${ico('reset')}Zerar contadores</button></div><div class=g21><div class=card><h2>Últimas fotos <small class=m>${ps.length}</small></h2><div class="thumbs tall">${ps.sort((a,b)=>b.ts-a.ts).map(p=>`<div class=thw><img loading=lazy decoding=async src="${p.img}" data-k="${esc(p.name)}" data-st="${p.status}" title="${esc(nm(p.guest))} · ${new Date(p.at||p.ts).toLocaleString('pt-BR')}${p.addr?' · '+esc(p.addr):''}"><button class="sm thp" data-a=rq data-k="${esc(p.name)}" ${p.status==='pending'?'disabled title="Esta foto já está na fila de impressão"':'title="Devolve a foto para a fila de impressão (segue as regras de impressão)"'}>${ico('print')}${p.status==='pending'?'Na fila':'Imprimir'}</button></div>`).join('')||'<p class=m>Nenhuma foto ainda.</p>'}</div>${ps.length>8?'<p class=m style="font-size:12.5px;margin:10px 0 0">Role para ver todas. Clique numa foto para ver uma a uma (setas, rodinha do mouse ou deslizar o dedo).</p>':''}</div>
-  <div><div class=card><h2>Evento atual</h2><img class=evp src="${HP}"><p><b>${esc(cfg.event)}</b><br><span class=m>${tp?tp.n:'Personalizado'} · ${PRT()?cfg.max+' foto(s) por convidado':'sem limite'}<br>${PRT()?'Impressão ligada':'Impressão desligada'} · ${DLD()?'Download ligado':'Download desligado'}</span></p><button class=pri data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}Ver QR Code</button><button data-a=camo data-k="${S.gid||''}" ${S.gid?'':'disabled'}>${ico('camera')}Abrir câmera</button>${S.gid?((EVS.find(e=>e.gid===S.gid)||{}).closed||cfg.closed?`<p class=m style="font-size:12.5px;margin:10px 0 6px"><span class="tag end" style="margin:0 6px 0 0">encerrado</span>O link dos convidados não aceita fotos novas.</p><button data-a=evz data-k="${S.gid}">${ico('download')}Baixar fotos (.zip)</button><button data-a=evo data-k="${S.gid}">${ico('reset')}Reabrir evento</button>`:`<button data-a=evx data-k="${S.gid}" title="Fecha o link dos convidados e baixa todas as fotos do evento numa pasta .zip">${ico('arq')}Encerrar evento</button>`):''}</div>
+  <div><div class=card><h2>Evento atual</h2><img class=evp src="${HP}"><p><b>${esc(cfg.event)}</b><br><span class=m>${tp?tp.n:'Personalizado'} · ${PRT()?cfg.max+' foto(s) por convidado':'sem limite'}<br>${PRT()?'Impressão ligada':'Impressão desligada'} · ${DLD()?'Download ligado':'Download desligado'}</span></p><button data-a=pvbig>${ico('maximize')}Ver modelos em tamanho grande</button><button class=pri data-a=tab data-k=design>${ico('design')}Editar modelo</button><button data-a=tab data-k=conn>${ico('qr')}Ver QR Code</button><button data-a=camo data-k="${S.gid||''}" ${S.gid?'':'disabled'}>${ico('camera')}Abrir câmera</button>${S.gid?((EVS.find(e=>e.gid===S.gid)||{}).closed||cfg.closed?`<p class=m style="font-size:12.5px;margin:10px 0 6px"><span class="tag end" style="margin:0 6px 0 0">encerrado</span>O link dos convidados não aceita fotos novas.</p><button data-a=evz data-k="${S.gid}">${ico('download')}Baixar fotos (.zip)</button><button data-a=evo data-k="${S.gid}">${ico('reset')}Reabrir evento</button>`:`<button data-a=evx data-k="${S.gid}" title="Fecha o link dos convidados e baixa todas as fotos do evento numa pasta .zip">${ico('arq')}Encerrar evento</button>`):''}</div>
   <div class=card><h2>Status do sistema</h2><ul class=stl>${ok(S.gid,'Sincronização conectada','Sincronização não configurada')}${ok(!AUTO,'Impressão com aprovação manual','Impressão automática ativa (sem aprovação)')}${ok(!dirt,'Alterações publicadas','Há alterações não publicadas')}${'Notification' in window?ok(Notification.permission==='granted','Notificações do navegador ativas','Notificações do navegador desligadas <button class=sm data-a=notif>'+ico('bell')+'Ativar</button>'):''}</ul></div></div></div>`}
 
 async function design(){
@@ -3039,7 +3040,7 @@ async function design(){
   ev:`<div style="margin-top:12px">${cfg.ly==='abcn'?`${F('event','Nome da escola (vai na faixa amarela do selo)','placeholder="Ex.: Escola Pequeno Saber"')}${F('foot','Título grande colorido','placeholder="Ex.: ABC - 2026"')}<label>Nomes dos alunos (um por linha ou separados por vírgula): aparecem escritos à mão no fundo, cada um sempre da mesma cor<textarea data-f=nomes rows=7 placeholder="Alice&#10;Miguel&#10;Helena&#10;Arthur">${esc(cfg.nomes||'')}</textarea></label>${R('nmz','Tamanho dos nomes no fundo (%)',60,160)}<p class=m style="font-size:12px;margin:2px 0 10px">Enquanto a lista estiver vazia, a prévia usa nomes de exemplo. O logo da escola vai dentro do selo azul (aba <b>Logo</b>).</p>`:`${F('event','Título do evento','placeholder="Ex.: Ana &amp; Pedro"')}${F('foot','Mensagem de rodapé','placeholder="Ex.: Obrigado por celebrar conosco"')}`}${F('dt','Data ou local (vazio = data de hoje)','placeholder="Ex.: 15/11/2026 · Maceió"')}<button data-a=today>${ico('calendar')}Usar a data de hoje</button>${F('ig','Instagram do dono da festa (aparece nos modelos Instagram e Story e é mencionado na legenda ao publicar)','placeholder="Ex.: @suaempresa"')}${F('tag','Hashtag do evento (sai impressa em todos os modelos)','placeholder="Ex.: #Convencao2026"')}${CK('up','Título em MAIÚSCULAS')}${R('sz','Tamanho do título (%)',70,130)}
     <div class=fg><label>Fonte da data<select data-f=dfont><option value='' ${!cfg.dfont?'selected':''}>Igual à do modelo</option>${FONTS.map(([n,v])=>`<option value='${v}' ${v===cfg.dfont?'selected':''}>${n}</option>`).join('')}</select></label>
     <label>Formato da data<select data-f=dfmt>${DTF.map(([v,n])=>`<option value=${v} ${v===(cfg.dfmt||'num')?'selected':''}>${n}</option>`).join('')}</select></label></div>
-    ${R('dsz','Tamanho da data (%)',80,200)}
+    ${R('dsz','Tamanho da data (%)',50,800)}<div class=chips style="margin:-2px 0 12px"><button class=chip data-a=dszp data-k=100>Normal</button><button class=chip data-a=dszp data-k=200>2×</button><button class=chip data-a=dszt data-k=100 title="Calcula o tamanho para a data ficar igual ao título no formato da prévia">Igual ao título</button><button class=chip data-a=dszt data-k=130 title="Data 30% maior que o título">Maior que o título</button></div>
     <div class=card style="margin-top:14px"><h2>Introdução de boas-vindas</h2><p class=m style="margin:0 0 6px">Aparece por 5 segundos, com confetes, balões e luzes, assim que o convidado abre o link e antes de abrir a câmera.</p>${CK('intro','<b>Exibir a introdução</b>')}${cfg.intro!==false?`<label>Mensagem de agradecimento (a primeira linha vira o título)<textarea data-f=introMsg rows=4 placeholder="Seja bem-vindo à minha festinha!&#10;Estou muito feliz com a sua presença!">${esc(cfg.introMsg||'')}</textarea></label>${F('introSig','Assinatura (opcional)','placeholder="Ex.: Com carinho, Ana"')}<p class=lbl style="margin:14px 0 0">Efeitos (desmarque todos para ficar só a mensagem)</p>${CK('introConf','Confetes')}${CK('introBal','Balões')}${CK('introLuz','Luzes piscando')}<button data-a=introPv>${ico('play')}Ver introdução</button>`:''}</div>${vbCard()}</div>`,
   sty:`<div class=row4 style="margin-top:12px">${CL('color','Fundo 1')}${CL('c2','Fundo 2')}${CL('text','Texto')}${CL('acc','Destaque')}</div>
     <label>Layout<select data-f=ly>${LYN.map(([v,n])=>`<option value=${v} ${v===(cfg.ly||'classic')?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -3068,7 +3069,7 @@ async function design(){
     `};
   return `<div class=studio><div class=card><div class=seg>${DT.map(([k,n,i])=>`<button class="${k===dtab?'on':''}" data-a=sub data-k=${k}>${ico(i)}${n}</button>`).join('')}</div>${P[dtab]}</div>
   <aside class="card pvc"><div class=ph><h2>Prévia ao vivo</h2><div class=seg>${[['all','Todas'],...FK.map(k=>[k,FMT[k].n])].map(([k,n])=>`<button class="${k===pf?'on':''}" data-a=pf data-k=${k}>${n}</button>`).join('')}</div></div>
-  <div class=stage><div class="pvs ${dtab==='logo'&&FR.logo&&cfg.ly!=='country'&&cfg.ly!=='abcn'?'lgm':''}" data-pf=${pf}>${FK.map(k=>`<img data-pk=${k} class="${k===pf?'on':''}" style="flex:${(FMT[k].W/FMT[k].H).toFixed(3)} 1 0">`).join('')}</div></div><p class=m style="font-size:12px;margin:12px 0 0">Alterações só chegam aos convidados após “Salvar e publicar” (Ctrl+S).</p></aside></div>`}
+  <div class=stage><div class="pvs ${dtab==='logo'&&FR.logo&&cfg.ly!=='country'&&cfg.ly!=='abcn'?'lgm':''}" data-pf=${pf}>${FK.map(k=>`<img data-pk=${k} class="${k===pf?'on':''}" style="flex:${(FMT[k].W/FMT[k].H).toFixed(3)} 1 0">`).join('')}</div></div><button class=sm data-a=pvbig data-k="${pf}" style="margin-top:10px">${ico('maximize')}Ver modelos do evento em tamanho grande</button><p class=m style="font-size:12px;margin:12px 0 0">Alterações só chegam aos convidados após “Salvar e publicar” (Ctrl+S).</p></aside></div>`}
 /* cartão "Plano de fundo da câmera" (Dados do evento) */
 function vbCard(){const sel=cfg.vb==='custom'&&!FR.vbg?'auto':(cfg.vb||'auto'),L=vbList(),cats=['Todos',...new Set(L.slice(FR.vbg?2:1).map(i=>i.k))];
   return `<div class=card style="margin-top:14px"><h2>Plano de fundo da câmera</h2><p class=m style="margin:0 0 6px">Enquanto o convidado tira a foto, o fundo real (parede, salão…) é trocado pelo plano de fundo do evento, e a foto já sai com ele. O recorte da pessoa é feito no próprio celular do convidado.</p>
@@ -3548,6 +3549,9 @@ async function act(e){
   if(a==='dlhd')return dlHD(k);
   if(a==='dl'){const p=await pGet(k);if(p)await dlBest(p);return}
   if(a==='dla'){const ps=(await pAll()).sort((x,y)=>x.ts-y.ts);if(!ps.length||!confirm('Baixar '+ps.length+' foto(s) com moldura?\nSe o navegador perguntar, permita vários downloads.'))return;for(const p of ps){await dlBest(p);await sleep(400)}return}
+  if(a==='dszp'){cfg.dsz=+k;dirty();return page()}
+  if(a==='dszt'){return dszTitle(+k||100)}
+  if(a==='pvbig'){t.disabled=true;try{await pvBig(k)}finally{t.disabled=false}return}
   if(a==='rq'){await requeue(k);return}
   if(a==='hrq'){await histRequeue(k);return}
   if(a==='hdl'){const e=await kvGet(k);if(e)await dlBest({...e.p,img:e.img});return}
@@ -5377,7 +5381,7 @@ TPL.unshift(...[['mpp1','Meus Primeiros Passos','Escola Meus Primeiros Passos','
 /* ---------- DATA: formato, fonte e tamanho próprios ---------- */
 var WDT={on:false};
 const DTF=[['num','12/12/2026'],['ext','12 de dezembro de 2026'],['sem','Sábado, 12 de dezembro de 2026'],['mes','Dezembro de 2026'],['pto','12.12.2026'],['cur','12/12/26']];
-const DK=c=>Math.max(.5,Math.min(3,(+(c&&c.dsz)||100)/100));
+const DK=c=>Math.max(.5,Math.min(8,(+(c&&c.dsz)||100)/100));
 function dtFmt(c){c=c||{};let t=String(c.dt||'').trim(),d=null,rest='';
   if(!t)d=new Date();else{const m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(.*)$/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];d=new Date(y,+m[2]-1,+m[1]);rest=m[4];if(isNaN(d)||d.getDate()!==+m[1])return t}else return t}
   const p2=n=>String(n).padStart(2,'0'),dd=p2(d.getDate()),mm=p2(d.getMonth()+1),yy=d.getFullYear(),
@@ -5443,12 +5447,12 @@ LYF.exl=function(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,f=c.font||EXF,U
   for(let i=0;i<6;i++)exFoil(x,W*(.04+rnd()*.25),m+rnd()*(H-fh)*.25,(1.1+rnd())*u,rnd()*Math.PI,rnd());
   /* rodapé montado de baixo para cima: logo primeiro, textos no espaço que sobra */
   const cx=W/2,mw=W-2*m-(narrow?4*u:br*2.4),lw=Math.min(W*(narrow?.64:.42),fh*.95),lf=lw*.165,ly=H-m-lf*.62,ltop=ly-lf*1.42-lw*.07;
-  let ts=(narrow?10:7.2)*u*k,ss=(narrow?5:4.2)*u,ds=(narrow?2.9:2.3)*u;const tot=()=>(c.event?ts*1.12:0)+(c.foot?ss*1.3:0)+ds*2.2;
+  let ts=(narrow?10:7.2)*u*k,ss=(narrow?5:4.2)*u,ds=(narrow?2.9:2.3)*u;const dK=DK(c),tot=()=>(c.event?ts*1.12:0)+(c.foot?ss*1.3:0)+ds*(1.1+dK*1.1);
   const av=ltop-(fy+fh*.06)-2*u;if(tot()>av){const q=av/tot();ts*=q;ss*=q;ds*=q}
   let y=fy+fh*.06+Math.max(0,(av-tot())*.35);
   if(c.event){y+=ts*.82;x.save();x.font='400 '+ts+'px '+f;x.textAlign='center';x.fillStyle=exGold(x,cx-W*.3,y-ts,cx+W*.3,y);x.fillText(U(c.event),cx,y,mw);x.restore();y+=ts*.3}
   if(c.foot){y+=ss*1.05;x.save();x.font='400 '+ss+'px '+f;x.textAlign='center';x.fillStyle=ink;x.fillText(U(c.foot),cx,y,mw);x.restore();y+=ss*.25}
-  y+=ds*1.8;wr(x,[dt,tg].filter(Boolean).join('  ·  '),cx,y,ds,{c:ink,a:'center',m:mw,f:EXM,w:'500',al:.85});
+  y+=ds*(1+dK*.8);wr(x,[dt,tg].filter(Boolean).join('  ·  '),cx,y,ds,{c:ink,a:'center',m:mw,f:EXM,w:'500',al:.85});
   exLogo(x,cx,ly,lw,ink,'#c49a5a')};
 LYN.push(['exl','Excelência Lingerie (balões dourados, rosas e coroa)']);
 FONTS.push(['Elegante fina (Italiana)',EXF],['Moderna (Montserrat)',EXM]);
@@ -5520,14 +5524,17 @@ LYF.exc=function(x,W,H,N,s,c){const u=uOf(W,H),k=(c.sz||100)/100,narrow=W/H<.5,s
   const CC=['#E9C47A','#F5E2B8','#C9A061','#E8B4A6'];for(let i=0;i<(narrow?12:16);i++){const sd2=rnd(),bw2=W*(narrow?.06:.13),px=sd2<.5?m+rnd()*bw2:W-m-rnd()*bw2,py=fy+fh*(.04+rnd()*.5);ecConf(x,px,py,(.45+rnd()*.5)*u,rnd()*Math.PI,CC[i%4],.5+rnd()*.4)}
   /* textos: logo embaixo, título e linhas no espaço que sobra */
   const cx=W/2,lw=W*(narrow?.42:sq?.24:.27),lh=lw*.62,ltop=H-m-1.8*u-lh,tw=W*(narrow?.74:sq?.56:.6);
-  const ttl=String(c.event||'').trim(),ft=String(c.foot||'').trim().toUpperCase(),ln=[dt,tg].filter(Boolean).join('  ·  ');
+  const ttl=String(c.event||'').trim(),ft=String(c.foot||'').trim().toUpperCase(),dk=DK(c),big=dk>1.05,ln=big?dt:[dt,tg].filter(Boolean).join('  ·  '),ln2=big?tg:'';
   x.font='italic 500 100px '+tf;let ts=ttl?Math.min(fh*(narrow?.2:.23)*k,tw/Math.max(1,x.measureText(ttl).width)*100):0,ss=Math.max(ts*.17,(narrow?2.3:2)*u),ds=ss*.88;
-  const tot=()=>(ttl?ts*1.02:0)+(ft?ss*2.1:0)+(ln?ds*2:0),av=ltop-(fy+fh*.07)-1.5*u;if(tot()>av){const q=av/tot();ts*=q;ss*=q;ds*=q}
+  const tot=()=>(ttl?ts*1.02:0)+(ft?ss*2.1:0)+(ln?ds*dk*(big?1.25:2):0)+(ln2?ds*1.9:0),av=ltop-(fy+fh*.07)-1.5*u;if(tot()>av){const q=av/tot();ts*=q;ss*=q;ds*=q}
   let y=fy+fh*.07+Math.max(0,(av-tot())*.42);
   if(ttl){y+=ts*.78;x.save();x.font='italic 500 '+ts+'px '+tf;x.textAlign='center';x.fillStyle=ecGold(x,cx,y-ts*.8,cx,y+ts*.2);x.fillText(ttl,cx,y);x.restore();y+=ts*.24}
   if(ft){y+=ss*1.35;x.save();x.font='400 '+ss+'px '+EXJ;x.fillStyle=ink;let fw=ecSpW(x,ft,ss*.34);const mxw=tw*.78;if(fw>mxw){const q=mxw/fw;x.font='400 '+(ss*q)+'px '+EXJ;fw=ecSp(x,ft,cx,y,ss*q*.34)}else ecSp(x,ft,cx,y,ss*.34);
     x.strokeStyle='#CDAE72';x.lineWidth=Math.max(1,ss*.06);const ry=y-ss*.34,gp=ss*1.1,rl=Math.min(ss*3.2,(tw-fw)/2-gp);if(rl>ss*.6){x.beginPath();x.moveTo(cx-fw/2-gp-rl,ry);x.lineTo(cx-fw/2-gp,ry);x.moveTo(cx+fw/2+gp,ry);x.lineTo(cx+fw/2+gp+rl,ry);x.stroke()}x.restore();y+=ss*.75}
-  if(ln){y+=ds*1.55;x.save();x.font='400 '+ds+'px '+EXJ;x.fillStyle=ink;x.globalAlpha=.72;let lw2=ecSpW(x,ln,ds*.12);if(lw2>tw){x.font='400 '+ds*tw/lw2+'px '+EXJ}ecSp(x,ln,cx,y,ds*.12);x.restore()}
+  if(ln){const d1=ds*dk,df=c.dfont?'400 '+d1+'px '+c.dfont:'400 '+d1+'px '+EXJ;y+=big?d1*(dk>1.6?.95:1.1):d1*1.55;x.save();x.font=df;x.textAlign='center';
+    if('letterSpacing' in x)x.letterSpacing=(dk>1.6?0:d1*.12)+'px';const w2=x.measureText(ln).width;if(w2>tw)x.font=df.replace(d1+'px',d1*tw/w2+'px');
+    if(dk>1.6)x.fillStyle=ecGold(x,cx,y-d1*.8,cx,y+d1*.2);else{x.fillStyle=ink;x.globalAlpha=.72}x.fillText(ln,cx,y);x.restore();y+=big?d1*.3:0}
+  if(ln2){y+=ds*1.55;x.save();x.font='400 '+ds+'px '+EXJ;x.fillStyle=ink;x.globalAlpha=.72;ecSp(x,ln2,cx,y,ds*.12);x.restore()}
   ecLogo(x,cx,ltop,lw,ink);
   /* frente: taças brindando à esquerda e cacho de balões à direita, sem cobrir textos nem fotos */
   const fs=narrow?Math.min(fh*.34/320,W*.0009):Math.min(fh*.6/320,W*.002),fx=W*(narrow?.075:.1),fd=fs*188;
@@ -5593,7 +5600,7 @@ function prFailUI(ps,err){
     try{await badge()}catch(e){}try{if(typeof tab!=='undefined'&&tab==='queue')page()}catch(e){}})}
 if(!ICONS.maximize)ICONS.maximize='<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
 function lbCap(im){const q=im.closest('.qi');if(q){const b=q.querySelector('b'),m=q.querySelector(':scope>.m'),d=q.querySelector('.qmeta span span');return [b&&b.textContent,m&&m.textContent,d&&d.textContent].filter(Boolean).join(' · ')}return im.title||''}
-function lbOpen(im){const grp=im.closest('.hall,.qg,.thumbs,.card')||document,L=[...grp.querySelectorAll(LBSEL)].filter(x=>x.src);LB={L,i:Math.max(0,L.indexOf(im)),z:0};
+function lbOpen(im,list){const grp=list?null:im.closest('.hall,.qg,.thumbs,.card')||document,L=list||[...grp.querySelectorAll(LBSEL)].filter(x=>x.src);LB={L,i:Math.max(0,L.indexOf(im)),z:0};
   let o=document.getElementById('lbx');if(!o){o=document.createElement('div');o.id='lbx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Foto em tamanho grande');
     o.innerHTML=`<div class=lbs><img alt=""></div><div class=lbt><span class=lbc></span><span class=lbn></span><button class="lbb lbq" data-lb=rq hidden></button><a class=lbb data-lb=dl title="Baixar esta foto" aria-label="Baixar">${ico('download')}</a><button class=lbb data-lb=fs title="Tela cheia (F)" aria-label="Tela cheia">${ico('maximize')}</button><button class=lbb data-lb=x title="Fechar (Esc)" aria-label="Fechar">${ico('x')}</button></div><button class="lbb lbp" data-lb=p aria-label="Foto anterior">‹</button><button class="lbb lbnx" data-lb=n aria-label="Próxima foto">›</button>`;
     document.body.appendChild(o);
@@ -5621,6 +5628,26 @@ async function lbRequeue(b){if(!LB)return;const im=LB.L[LB.i];if(!im)return;if(i
   let r='none';try{r=await requeue(im.dataset.k)}catch(e){console.warn('requeue',e)}
   if(r==='ok'||r==='already'){LB.L.forEach(x=>{if(x.dataset.k===im.dataset.k)x.dataset.st='pending'})}
   const o=document.getElementById('lbx');if(o&&LB&&LB.L[LB.i]===im)lbQBtn(o,im)}
+/* ---------- DATA DO TAMANHO DO TÍTULO ----------
+   Desenha o formato da prévia uma vez, mede o tamanho real do título e da data (cada modelo usa tamanhos próprios)
+   e ajusta "Tamanho da data (%)" para a data ficar igual ao título (pct=100) ou maior (pct>100). */
+function dszTitle(pct){const k=(typeof pf!=='undefined'&&FMT[pf])?pf:(FK.find(f=>cfg[f])||'pola'),dl=dtFmt(cfg).trim().toLowerCase(),ev=String(cfg.event||'').trim().toLowerCase();
+  if(!ev){alert('Preencha o título do evento (Dados do evento) para igualar a data a ele.');return}
+  const old=cfg.dsz,P=CanvasRenderingContext2D.prototype,of=P.fillText;let tS=0,dS=0;cfg.dsz=100;
+  P.fillText=function(t,...a){try{const v=String(t).trim().toLowerCase(),px=(parseFloat((String(this.font).match(/([\d.]+)px/)||[])[1])||0)*Math.abs(this.getTransform().a||1);
+    if(v===ev)tS=Math.max(tS,px);else if(dl&&v.includes(dl))dS=Math.max(dS,px)}catch(e){}return of.call(this,t,...a)};
+  try{compose(k,fill(k,getDM()))}catch(e){}finally{P.fillText=of;cfg.dsz=old}
+  if(!tS||!dS){alert('Não consegui medir o título neste modelo. Use o controle "Tamanho da data (%)" (vai até 800%).');return}
+  cfg.dsz=Math.round(Math.max(50,Math.min(800,tS/dS*100*pct/100)));dirty();page();
+  toast(`<span class=ti>${ico('calendar')}</span><div><b>Data ${pct>100?'maior que o':'do tamanho do'} título</b><br><span class=m>Tamanho da data: ${cfg.dsz}% (medido no formato ${esc(fN(k))}). Datas longas diminuem sozinhas para caber.</span></div>`)}
+
+/* ---------- MODELOS DO EVENTO EM TAMANHO GRANDE ----------
+   Gera cada formato ligado no evento (com o modelo, textos, logo e moldura atuais) na resolução de impressão
+   e abre no visualizador: setas/rodinha passam de um formato para o outro, F põe em tela cheia, dá para baixar. */
+async function pvBig(k0){const on=FK.filter(k=>cfg[k]),L=on.length?on:FK,d=getDM(),tp=allT().find(t=>t.id===cfg.tpl),tn=tp?tp.n:'Personalizado',ims=[];
+  for(const k of L){const im=new Image();im.src=cvURL(compose(k,fill(k,d)),'image/jpeg',.92);im.title=tn+' · '+fN(k)+' ('+FMT[k].W+'×'+FMT[k].H+' px)'+(on.length?'':' · nenhum formato ligado: mostrando todos');ims.push(im);await sleep(0)}
+  if(ims.length)lbOpen(ims[Math.max(0,L.indexOf(k0))],ims)}
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.pvs:not(.lgm) img[data-pk],img.evp');if(!im||e.target.closest('#lbx'))return;e.preventDefault();pvBig(im.dataset.pk||cfg.fmt||'')});
 function lbGo(d){if(!LB||LB.L.length<2)return;LB.i=(LB.i+d+LB.L.length)%LB.L.length;LB.z=0;lbShow()}
 function lbFull(){const o=document.getElementById('lbx');if(!o)return;const fe=document.fullscreenElement||document.webkitFullscreenElement;
   if(fe){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const rq=o.requestFullscreen||o.webkitRequestFullscreen;if(rq)Promise.resolve(rq.call(o)).catch(()=>o.classList.toggle('fs'));else o.classList.toggle('fs')}}
